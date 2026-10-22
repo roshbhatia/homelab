@@ -1,0 +1,19 @@
+manifests/media-ingest/cronjob-ebook-ingest.yaml
+  s_3d98c416076504::t_8380ee6179d819 61-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "851bb12735bf2284a50c28ad222a865d6d72e31e",
+  "prompts": {},
+  "sessions": {
+    "s_3d98c416076504": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fc004c3f-76e7-4a6e-8e77-67aa130b41d9",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
