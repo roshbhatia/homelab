@@ -1,0 +1,21 @@
+dependencies.yaml
+  s_3d98c416076504::t_b829b6d3987261 377
+manifests/apps/app-cilium.yaml
+  s_3d98c416076504::t_a174bb3ab28cc4 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a337cb8157a52be21e78b32bafa67005873795cc",
+  "prompts": {},
+  "sessions": {
+    "s_3d98c416076504": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fc004c3f-76e7-4a6e-8e77-67aa130b41d9",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
