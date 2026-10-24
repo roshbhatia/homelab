@@ -1,0 +1,21 @@
+dependencies.yaml
+  s_3d98c416076504::t_2a1c481a3215e4 470,488,497,506,515,524,533,542,551,560,578,587,596,605,614,623
+apps/paseo/Dockerfile
+  s_3d98c416076504::t_2a1c481a3215e4 7,22,59,68-69,72-76,102,113-115,161-162
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a1572a7cfd2cfb7d0bcae7fa163f52d4525770b5",
+  "prompts": {},
+  "sessions": {
+    "s_3d98c416076504": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fc004c3f-76e7-4a6e-8e77-67aa130b41d9",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
