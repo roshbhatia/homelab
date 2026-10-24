@@ -1,0 +1,65 @@
+apps/media-ingest/Dockerfile
+  s_df142d9d9da5a3::t_75e895c7d7504f 1
+dependencies.yaml
+  s_df142d9d9da5a3::t_845f3518ef393a 21,30,38-39,43,70,124,162,185,223,232,263,312,643-669
+manifests/audiobookbay-automated/force-start-cronjob.yaml
+  s_df142d9d9da5a3::t_14faef34522639 24
+manifests/beets/cronjob.yaml
+  s_df142d9d9da5a3::t_dea05c67d9c20f 27
+manifests/beets/flac-to-mp3-job.yaml
+  s_df142d9d9da5a3::t_368e87d1e38059 22
+manifests/deemix/importer-deployment.yaml
+  s_df142d9d9da5a3::t_b098d80390cf8b 27
+manifests/deemix/watchdog-cronjob.yaml
+  s_df142d9d9da5a3::t_a3241c0a5265d1 133
+manifests/deemix/watcher-cronjob.yaml
+  s_df142d9d9da5a3::t_0a1e23caef76c8 262
+manifests/grimmory/deployment.yaml
+  s_df142d9d9da5a3::t_1c58276bb45a8e 120,306
+manifests/homepage/deployment.yaml
+  s_df142d9d9da5a3::t_5bb2cb242e98d1 20
+manifests/lidarr/album-art-job.yaml
+  s_df142d9d9da5a3::t_95b635c495b6b6 22
+manifests/lidarr/normalize-library-job.yaml
+  s_df142d9d9da5a3::t_7379ea1d1a4d6c 29
+manifests/lidarr/purge-low-bitrate-job.yaml
+  s_df142d9d9da5a3::t_e478789ad8dd67 24
+manifests/lidarr/values.yaml
+  s_df142d9d9da5a3::t_3d9c9a3f5766b9 1-4
+manifests/prowlarr/deployment.yaml
+  s_df142d9d9da5a3::t_5aec6748bb533c 26
+manifests/qbittorrent/values.yaml
+  s_df142d9d9da5a3::t_a74826202df335 1-4
+manifests/romm/deployment.yaml
+  s_df142d9d9da5a3::t_00a87234f2c39c 55
+manifests/sabnzbd/deployment.yaml
+  s_df142d9d9da5a3::t_a470dffa3262b8 22
+manifests/shelfmark/deployment.yaml
+  s_df142d9d9da5a3::t_2956f2d43b6466 20
+manifests/slskd/deployment.yaml
+  s_df142d9d9da5a3::t_48bcbf960778b3 70
+manifests/slskd/requeue-cronjob.yaml
+  s_df142d9d9da5a3::t_fd919092189378 236
+manifests/slskd/search-cleanup-cronjob.yaml
+  s_df142d9d9da5a3::t_9df9566b41d0cb 79
+manifests/slskd/soularr-cronjob.yaml
+  s_df142d9d9da5a3::t_f78f0a700db988 61
+manifests/slskd/watchdog-cronjob.yaml
+  s_df142d9d9da5a3::t_67bacf00c7f71a 139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8904ee88a8571fb676e71fb7536299090e7540d7",
+  "prompts": {},
+  "sessions": {
+    "s_df142d9d9da5a3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a16643-3c4e-7a42-bf10-32b8d3ca1f79",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
