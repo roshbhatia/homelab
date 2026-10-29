@@ -1,0 +1,19 @@
+openspec/changes/frame-tv-art-gallery/tasks.md
+  s_54cce5e03f1dbf::t_4cba073f104a01 8,14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3e2ee552f0b3758f0d4bab6ce079068cfc15343e",
+  "prompts": {},
+  "sessions": {
+    "s_54cce5e03f1dbf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a185b7-7da6-7ec0-8716-53a98e12a497",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
