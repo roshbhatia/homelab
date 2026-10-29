@@ -1,0 +1,71 @@
+manifests/apps/app-frame-art-import.yaml
+  s_54cce5e03f1dbf::t_733d1ab3d384ad 1-32
+openspec/changes/frame-tv-art-gallery/proposal.md
+  s_54cce5e03f1dbf::t_7816268354e60a 12
+  s_54cce5e03f1dbf::t_a1ca451b6ef3c6 9-10,24-25
+  s_54cce5e03f1dbf::t_66b9af310a8b29 1-8,11,13-23,26
+manifests/frame-art-import/service.yaml
+  s_54cce5e03f1dbf::t_e1ca005fbe51b7 1-14
+manifests/frame-art-import/cronjob.yaml
+  s_54cce5e03f1dbf::t_b56decd98033c1 32-38
+  s_54cce5e03f1dbf::t_e1ca005fbe51b7 1-14,16-31,39-46,48-73
+  s_54cce5e03f1dbf::t_9b50df611d834e 15,47
+openspec/changes/frame-tv-art-gallery/tasks.md
+  s_54cce5e03f1dbf::t_a1ca451b6ef3c6 6-7,14
+  s_54cce5e03f1dbf::t_5522063293d9ba 18
+  s_54cce5e03f1dbf::t_d80f37201d86c8 5,19-20
+  s_54cce5e03f1dbf::t_66b9af310a8b29 1-2,8-11,13,15-17
+  s_54cce5e03f1dbf::t_f0ff3f48bf482a 3-4,12
+openspec/changes/frame-tv-art-gallery/design.md
+  s_54cce5e03f1dbf::t_66b9af310a8b29 1-6,11-16,20-25
+  s_54cce5e03f1dbf::t_1eb47ac7a018c5 9,17,26
+  s_54cce5e03f1dbf::t_7e4cb9fe180dd0 10,19
+  s_54cce5e03f1dbf::t_1b235c86960f3b 18
+  s_54cce5e03f1dbf::t_5522063293d9ba 7-8
+manifests/docent/deployment.yaml
+  s_54cce5e03f1dbf::t_66b9af310a8b29 1-19,28-33,39-91
+  s_54cce5e03f1dbf::t_f9c97e6a9888b2 20-27,34-38
+manifests/frame-art-import/deployment.yaml
+  s_54cce5e03f1dbf::t_000571061811f4 37-40
+  s_54cce5e03f1dbf::t_e1ca005fbe51b7 1-32,34-36,41-83
+  s_54cce5e03f1dbf::t_8d1d2a53729e7e 33
+manifests/docent/service.yaml
+  s_54cce5e03f1dbf::t_66b9af310a8b29 1-16
+openspec/changes/frame-tv-art-gallery/specs/frame-art-gallery/spec.md
+  s_54cce5e03f1dbf::t_66b9af310a8b29 1-30
+  s_54cce5e03f1dbf::t_8eae68671c62f8 31-36,38-49
+  s_54cce5e03f1dbf::t_0b11457dc6dac3 37
+manifests/apps/app-docent.yaml
+  s_54cce5e03f1dbf::t_66b9af310a8b29 1-32
+manifests/frame-art-import/pvc.yaml
+  s_54cce5e03f1dbf::t_e1ca005fbe51b7 1-12
+manifests/frame-art-import/sync-configmap.yaml
+  s_54cce5e03f1dbf::t_6cb743a40b4220 141-142,150-151
+  s_54cce5e03f1dbf::t_e1ca005fbe51b7 1-80,82-86,100-138,144-149,152-168,170-185
+  s_54cce5e03f1dbf::t_9b50df611d834e 81
+  s_54cce5e03f1dbf::t_bacfe65f067797 87-99,139-140,143,169
+manifests/docent/pvc.yaml
+  s_54cce5e03f1dbf::t_66b9af310a8b29 1-12
+manifests/frame-art-import/README.md
+  s_54cce5e03f1dbf::t_5b20fc451939fa 1-9
+openspec/changes/frame-tv-art-gallery/.openspec.yaml
+  s_54cce5e03f1dbf::t_8b7ccbc1220786 1-3
+openspec/changes/frame-tv-art-gallery/README.md
+  s_54cce5e03f1dbf::t_b51c561e0e97fc 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f9e707ecc457f4c9e8bc481497b0c35e595186de",
+  "prompts": {},
+  "sessions": {
+    "s_54cce5e03f1dbf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a185b7-7da6-7ec0-8716-53a98e12a497",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
