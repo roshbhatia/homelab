@@ -1,0 +1,19 @@
+ansible/playbooks/01-k0s/01-k0s-install.yaml
+  s_54cce5e03f1dbf::t_d9e5a0d57a861d 60-73,79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ca75d27dc0cb53cf4029fab3a6a9a8b76eda12c6",
+  "prompts": {},
+  "sessions": {
+    "s_54cce5e03f1dbf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a185b7-7da6-7ec0-8716-53a98e12a497",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
