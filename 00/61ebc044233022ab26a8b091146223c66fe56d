@@ -1,0 +1,21 @@
+openspec/changes/frame-tv-art-gallery/tasks.md
+  s_54cce5e03f1dbf::t_f20de1c29815a3 8
+ansible/playbooks/01-k0s/01-k0s-install.yaml
+  s_54cce5e03f1dbf::t_68c3d09d5146c4 44-47,52,64-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0061ebc044233022ab26a8b091146223c66fe56d",
+  "prompts": {},
+  "sessions": {
+    "s_54cce5e03f1dbf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a185b7-7da6-7ec0-8716-53a98e12a497",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
