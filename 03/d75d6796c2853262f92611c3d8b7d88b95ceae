@@ -1,0 +1,21 @@
+manifests/apps/app-frame-art-import.yaml
+  s_54cce5e03f1dbf::t_f046f23cc6956b 21
+manifests/docent/deployment.yaml
+  s_54cce5e03f1dbf::t_ca43abde7ba935 49-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "03d75d6796c2853262f92611c3d8b7d88b95ceae",
+  "prompts": {},
+  "sessions": {
+    "s_54cce5e03f1dbf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a185b7-7da6-7ec0-8716-53a98e12a497",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
