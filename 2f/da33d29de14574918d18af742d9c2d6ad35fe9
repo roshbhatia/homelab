@@ -1,0 +1,21 @@
+dependencies.yaml
+  s_8680d1b5147c01::t_befd701022972c 388
+manifests/apps/app-cilium.yaml
+  s_8680d1b5147c01::t_55e6990df46929 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2fda33d29de14574918d18af742d9c2d6ad35fe9",
+  "prompts": {},
+  "sessions": {
+    "s_8680d1b5147c01": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20bb3-c9d2-79b0-95de-9322d62dbfa8",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
