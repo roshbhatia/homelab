@@ -1,0 +1,19 @@
+README.md
+  s_8680d1b5147c01::t_1c5a0991f90230 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "37bcf0d5cedee331a4d393c29cd9945421b6b5c9",
+  "prompts": {},
+  "sessions": {
+    "s_8680d1b5147c01": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20bb3-c9d2-79b0-95de-9322d62dbfa8",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
