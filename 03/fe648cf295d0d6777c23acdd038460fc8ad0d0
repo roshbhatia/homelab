@@ -1,0 +1,27 @@
+ansible/playbooks/00-system/02-wezterm.yaml
+  s_04f8d7cec6ba65::t_cb3957865e7fd3 10
+ansible/playbooks/00-system/tasks/wezterm.yaml
+  s_04f8d7cec6ba65::t_cb3957865e7fd3 41
+ansible/playbooks/00-system/14-k9s.yaml
+  s_04f8d7cec6ba65::t_cb3957865e7fd3 16,145,147,152,182,271
+ansible/playbooks/00-system/files/k9s-skin-rose-pine.yaml
+  s_04f8d7cec6ba65::t_df0bc47b6dfcff 1-80
+ansible/playbooks/00-system/vars/ttyd-terminal.yaml
+  s_04f8d7cec6ba65::t_7f77a0e21d0777 8-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "03fe648cf295d0d6777c23acdd038460fc8ad0d0",
+  "prompts": {},
+  "sessions": {
+    "s_04f8d7cec6ba65": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21538-a5ac-77e3-ab71-dbf377a37f1b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
