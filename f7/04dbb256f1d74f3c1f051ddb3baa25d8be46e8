@@ -1,0 +1,19 @@
+manifests/audiobookshelf/kustomization.yaml
+  s_04f8d7cec6ba65::t_edaa15ba5c4c5c 10-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f704dbb256f1d74f3c1f051ddb3baa25d8be46e8",
+  "prompts": {},
+  "sessions": {
+    "s_04f8d7cec6ba65": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21538-a5ac-77e3-ab71-dbf377a37f1b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
