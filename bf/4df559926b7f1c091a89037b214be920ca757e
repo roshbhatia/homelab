@@ -1,0 +1,27 @@
+manifests/tsidp/egress.yaml
+  s_04f8d7cec6ba65::t_1a3907a676e7dd 1-28
+tailscale/acl.jsonc
+  s_04f8d7cec6ba65::t_1a3907a676e7dd 13-15,53-59
+  s_04f8d7cec6ba65::t_673e76b0ba320a 60-61
+manifests/apps/app-tsidp.yaml
+  s_04f8d7cec6ba65::t_1a3907a676e7dd 1-16,22-25
+  s_04f8d7cec6ba65::t_179390f8caec54 17-21,26-27
+manifests/tsidp/deployment.yaml
+  s_04f8d7cec6ba65::t_1a3907a676e7dd 1-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bf4df559926b7f1c091a89037b214be920ca757e",
+  "prompts": {},
+  "sessions": {
+    "s_04f8d7cec6ba65": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21538-a5ac-77e3-ab71-dbf377a37f1b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
