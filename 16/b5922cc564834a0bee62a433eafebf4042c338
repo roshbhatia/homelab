@@ -1,0 +1,23 @@
+manifests/navidrome/deployment.yaml
+  s_04f8d7cec6ba65::t_d956656cf42c30 37-38
+manifests/feishin/deployment.yaml
+  s_04f8d7cec6ba65::t_d956656cf42c30 34-37
+manifests/homepage/index.html
+  s_04f8d7cec6ba65::t_c0c58b5c62b485 31-41,45-46,59,64,68,76,80,90,99,104,108,115,126-127,141,158,163,167,177-178,184-185,189,202,208,217,315,325
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "16b5922cc564834a0bee62a433eafebf4042c338",
+  "prompts": {},
+  "sessions": {
+    "s_04f8d7cec6ba65": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21538-a5ac-77e3-ab71-dbf377a37f1b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
