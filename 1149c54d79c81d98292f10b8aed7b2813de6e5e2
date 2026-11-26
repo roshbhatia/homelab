@@ -1,0 +1,19 @@
+manifests/apps/app-paseo.yaml
+  s_8680d1b5147c01::t_c9edb6c567ba11 6-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1149c54d79c81d98292f10b8aed7b2813de6e5e2",
+  "prompts": {},
+  "sessions": {
+    "s_8680d1b5147c01": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20bb3-c9d2-79b0-95de-9322d62dbfa8",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

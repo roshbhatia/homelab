@@ -1,0 +1,21 @@
+tailscale/acl.jsonc
+  s_04f8d7cec6ba65::t_f6f45fdae74614 59-63
+manifests/audiobookshelf/values.yaml
+  s_04f8d7cec6ba65::t_f6f45fdae74614 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "32a0833827ca7f57ddcf149a62cc93f7a9b3ca26",
+  "prompts": {},
+  "sessions": {
+    "s_04f8d7cec6ba65": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21538-a5ac-77e3-ab71-dbf377a37f1b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

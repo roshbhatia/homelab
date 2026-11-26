@@ -1,0 +1,24 @@
+manifests/apps/app-kubevirt.yaml
+  s_8680d1b5147c01::t_3f9aac321842f8 24
+manifests/kubevirt/kustomization.yaml
+  s_8680d1b5147c01::t_3f9aac321842f8 4,6,8
+ansible/playbooks/01-k0s/07-runner-tools.yaml
+  s_8680d1b5147c01::t_3f9aac321842f8 36,38
+  s_8680d1b5147c01::t_f2139815352e58 24-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1cf3bac7fc367a9c49c6ce077a1a76c382f7f2ca",
+  "prompts": {},
+  "sessions": {
+    "s_8680d1b5147c01": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20bb3-c9d2-79b0-95de-9322d62dbfa8",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

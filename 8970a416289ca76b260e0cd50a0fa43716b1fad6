@@ -1,0 +1,91 @@
+manifests/slskd/transfers-cleanup-cronjob.yaml
+  s_8680d1b5147c01::t_8223f5ed2484a5 91
+manifests/flaresolverr/deployment.yaml
+  s_8680d1b5147c01::t_bf4ccfe0bf5f57 22
+manifests/slskd/watchdog-cronjob.yaml
+  s_8680d1b5147c01::t_e4ae6843f667b1 139
+manifests/lidarr/values.yaml
+  s_8680d1b5147c01::t_b9ea97337ac1e7 3
+manifests/deemix/deployment.yaml
+  s_8680d1b5147c01::t_9a319d6e322118 26
+  s_8680d1b5147c01::t_b9ea97337ac1e7 50
+manifests/deemix/importer-deployment.yaml
+  s_8680d1b5147c01::t_e4ae6843f667b1 27
+manifests/beets/flac-to-mp3-job.yaml
+  s_8680d1b5147c01::t_37a1eef97151cb 22
+manifests/shelfmark/deployment.yaml
+  s_8680d1b5147c01::t_37a1eef97151cb 20
+manifests/lidarr/normalize-library-job.yaml
+  s_8680d1b5147c01::t_37a1eef97151cb 29
+manifests/romm/deployment.yaml
+  s_8680d1b5147c01::t_9a319d6e322118 26,46
+manifests/local-path-zfs/local-path-zfs.yaml
+  s_8680d1b5147c01::t_9a319d6e322118 98
+dependencies.yaml
+  s_8680d1b5147c01::t_8223f5ed2484a5 202-205
+  s_8680d1b5147c01::t_b84689eef59a73 12,21,30,43,52,61,70,79,106,180,207,216,225,227,229,298,459,485-495
+manifests/deemix/watcher-cronjob.yaml
+  s_8680d1b5147c01::t_e4ae6843f667b1 262
+manifests/gateway/lan-expose.yaml
+  s_8680d1b5147c01::t_e4ae6843f667b1 231
+manifests/glances/deployment.yaml
+  s_8680d1b5147c01::t_bf4ccfe0bf5f57 21
+manifests/grimmory/deployment.yaml
+  s_8680d1b5147c01::t_e4ae6843f667b1 120,306
+  s_8680d1b5147c01::t_9a319d6e322118 36,42
+  s_8680d1b5147c01::t_37a1eef97151cb 65
+apps/media-ingest/Dockerfile
+  s_8680d1b5147c01::t_9a319d6e322118 1
+manifests/sonarr/deployment.yaml
+  s_8680d1b5147c01::t_e4ae6843f667b1 22
+manifests/sabnzbd/deployment.yaml
+  s_8680d1b5147c01::t_37a1eef97151cb 22
+manifests/slskd/search-cleanup-cronjob.yaml
+  s_8680d1b5147c01::t_e4ae6843f667b1 79
+manifests/audiobookshelf/values.yaml
+  s_8680d1b5147c01::t_37a1eef97151cb 3
+manifests/slskd/requeue-cronjob.yaml
+  s_8680d1b5147c01::t_e4ae6843f667b1 236
+manifests/frame-art-import/deployment.yaml
+  s_8680d1b5147c01::t_bf4ccfe0bf5f57 30
+manifests/homepage/discovery.yaml
+  s_8680d1b5147c01::t_e4ae6843f667b1 166
+manifests/homepage/deployment.yaml
+  s_8680d1b5147c01::t_e4ae6843f667b1 20
+manifests/lidarr/purge-low-bitrate-job.yaml
+  s_8680d1b5147c01::t_9a319d6e322118 14
+  s_8680d1b5147c01::t_e4ae6843f667b1 24
+manifests/frame-art-import/cronjob.yaml
+  s_8680d1b5147c01::t_8223f5ed2484a5 29
+manifests/audiobookbay-automated/force-start-cronjob.yaml
+  s_8680d1b5147c01::t_e4ae6843f667b1 24
+manifests/adguard/statefulset.yaml
+  s_8680d1b5147c01::t_b9ea97337ac1e7 31
+  s_8680d1b5147c01::t_e4ae6843f667b1 19
+manifests/vpn-egress/node-label-job.yaml
+  s_8680d1b5147c01::t_e4ae6843f667b1 16
+manifests/beets/cronjob.yaml
+  s_8680d1b5147c01::t_37a1eef97151cb 27
+manifests/lidarr/album-art-job.yaml
+  s_8680d1b5147c01::t_37a1eef97151cb 22
+manifests/uptime-kuma/deployment.yaml
+  s_8680d1b5147c01::t_b9ea97337ac1e7 22
+manifests/deemix/watchdog-cronjob.yaml
+  s_8680d1b5147c01::t_e4ae6843f667b1 133
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8970a416289ca76b260e0cd50a0fa43716b1fad6",
+  "prompts": {},
+  "sessions": {
+    "s_8680d1b5147c01": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20bb3-c9d2-79b0-95de-9322d62dbfa8",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

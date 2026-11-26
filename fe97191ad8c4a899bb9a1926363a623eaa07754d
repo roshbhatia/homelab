@@ -1,0 +1,31 @@
+ansible/playbooks/00-system/06-helm.yaml
+  s_8680d1b5147c01::t_9c00cf174ed944 4-5,13,18-19
+ansible/playbooks/00-system/15-backup.yaml
+  s_8680d1b5147c01::t_bf4ccfe0bf5f57 5-6
+ansible/playbooks/01-k0s/05-kubecolor.yaml
+  s_8680d1b5147c01::t_bf4ccfe0bf5f57 5
+ansible/playbooks/00-system/11-opencode.yaml
+  s_8680d1b5147c01::t_bf4ccfe0bf5f57 5
+ansible/playbooks/00-system/14-k9s.yaml
+  s_8680d1b5147c01::t_bf4ccfe0bf5f57 11-14
+ansible/playbooks/01-k0s/00-kubectl.yaml
+  s_8680d1b5147c01::t_9c00cf174ed944 4-5,26,33-37,42
+dependencies.yaml
+  s_8680d1b5147c01::t_ab3fd9d046de82 425,434,443,452,461
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fe97191ad8c4a899bb9a1926363a623eaa07754d",
+  "prompts": {},
+  "sessions": {
+    "s_8680d1b5147c01": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20bb3-c9d2-79b0-95de-9322d62dbfa8",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

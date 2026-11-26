@@ -1,0 +1,21 @@
+.github/workflows/finances-deploy.yml
+  s_8680d1b5147c01::t_e1b1c39845e653 27,29-30,46-56,65
+dependencies.yaml
+  s_8680d1b5147c01::t_e1b1c39845e653 142,149-158,160,167
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "67d6766963adc71e0fa2a4c6eb1c4dd5dcc92411",
+  "prompts": {},
+  "sessions": {
+    "s_8680d1b5147c01": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20bb3-c9d2-79b0-95de-9322d62dbfa8",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

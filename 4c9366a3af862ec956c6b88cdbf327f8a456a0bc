@@ -1,0 +1,23 @@
+manifests/apps/app-nanohive.yaml
+  s_04f8d7cec6ba65::t_480ec3d23325fc 1-9,14-20
+  s_04f8d7cec6ba65::t_234d117118eae9 10-13
+manifests/nanohive/deployment.yaml
+  s_04f8d7cec6ba65::t_480ec3d23325fc 1-7,10-46,62-74
+  s_04f8d7cec6ba65::t_234d117118eae9 8-9,47-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4c9366a3af862ec956c6b88cdbf327f8a456a0bc",
+  "prompts": {},
+  "sessions": {
+    "s_04f8d7cec6ba65": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21538-a5ac-77e3-ab71-dbf377a37f1b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

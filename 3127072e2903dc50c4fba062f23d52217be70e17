@@ -1,0 +1,32 @@
+manifests/audiobookshelf/values.yaml
+  s_04f8d7cec6ba65::t_0614e22e45b2b8 7-10,20-21
+manifests/shelfmark/deployment.yaml
+  s_04f8d7cec6ba65::t_d23f3010d1faf7 18-21
+manifests/grimmory/deployment.yaml
+  s_04f8d7cec6ba65::t_d23f3010d1faf7 30-33
+  s_04f8d7cec6ba65::t_f48eed49f0dc42 80-81
+manifests/apps/app-shelfmark.yaml
+  s_04f8d7cec6ba65::t_0614e22e45b2b8 22
+charts/service-ingress/templates/ingress.yaml
+  s_04f8d7cec6ba65::t_0614e22e45b2b8 7,9-11
+manifests/apps/app-grimmory.yaml
+  s_04f8d7cec6ba65::t_0614e22e45b2b8 22
+charts/service-ingress/values.yaml
+  s_04f8d7cec6ba65::t_0614e22e45b2b8 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3127072e2903dc50c4fba062f23d52217be70e17",
+  "prompts": {},
+  "sessions": {
+    "s_04f8d7cec6ba65": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21538-a5ac-77e3-ab71-dbf377a37f1b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
