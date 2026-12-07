@@ -1,0 +1,21 @@
+manifests/homepage/directory.css
+  s_61fb394f8d817d::t_038bcb01bdfc3f 195-198
+manifests/homepage/index.html
+  s_61fb394f8d817d::t_89ad1f24394232 28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2e081b57403ac0ae474a546a45853726c36b7de3",
+  "prompts": {},
+  "sessions": {
+    "s_61fb394f8d817d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eb3-a721-7020-aed5-afa1e91d6010",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
