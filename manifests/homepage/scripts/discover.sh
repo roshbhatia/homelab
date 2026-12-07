@@ -55,6 +55,7 @@ jq -n \
           internal: ( "http://" + .metadata.name + "."
                       + .metadata.namespace + ".svc.cluster.local:"
                       + ( .spec.ports[0].port | tostring ) ) } ]
+  + [{ name: "k9s", ts: ("https://k9s." + $ts), note: "KUBERNETES TERMINAL" }]
   | group_by(.name)
   | map( add
          | . + { label: ( .name | ascii_upcase | gsub("-"; " ") ),

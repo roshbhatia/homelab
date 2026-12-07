@@ -1,8 +1,0 @@
-name: k9s
-namespace: k9s
-ingresses:
-  - releaseName: k9s-ingress
-    values:
-      name: k9s
-      port: 7682
-      lan: false

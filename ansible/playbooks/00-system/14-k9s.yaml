@@ -6,6 +6,7 @@
   vars:
     wezterm_session: "k9s"
     ttyd_port: 7682
+    k9s_tailscale_socket: /run/tailscaled-k9s/tailscaled.sock
     k9s_version: "v0.51.0"
     k9s_sha256: "c3752ad51a5a4015a113819c4eeb6e55a4d0e4b8e652494797532f6fc8161dd7"
     argocd_version: "v3.6.2"
@@ -288,42 +289,57 @@
         use_proxy: false
       tags: [browser-access]
 
-    - name: Install the K9s socket proxy units
+    - name: Install the dedicated K9s Tailscale service
       copy:
-        dest: "/etc/systemd/system/{{ item.name }}"
-        content: "{{ item.content }}"
+        dest: /etc/systemd/system/tailscaled-k9s.service
         mode: '0644'
-      loop:
-        - name: ttyd-k9s-proxy.socket
-          content: |
-            [Socket]
-            ListenStream=/run/ttyd-k9s-proxy/terminal.sock
-            SocketUser={{ ansible_user }}
-            SocketMode=0600
-            RemoveOnStop=yes
+        content: |
+          [Unit]
+          Description=Tailscale for the K9s browser terminal
+          Wants=network-online.target
+          After=network-online.target ttyd-k9s.service
 
-            [Install]
-            WantedBy=sockets.target
-        - name: ttyd-k9s-proxy.service
-          content: |
-            [Unit]
-            Requires=ttyd-k9s.service
-            After=ttyd-k9s.service
+          [Service]
+          RuntimeDirectory=tailscaled-k9s
+          StateDirectory=tailscaled-k9s
+          StateDirectoryMode=0700
+          ExecStart=/usr/sbin/tailscaled --tun=userspace-networking --port=0 --socket={{ k9s_tailscale_socket }} --state=/var/lib/tailscaled-k9s/tailscaled.state
+          Restart=on-failure
 
-            [Service]
-            ExecStart=/usr/lib/systemd/systemd-socket-proxyd 127.0.0.1:{{ ttyd_port }}
-            DynamicUser=yes
-      loop_control:
-        label: "{{ item.name }}"
-      notify: Restart the K9s socket proxy
+          [Install]
+          WantedBy=multi-user.target
+      notify: Restart the dedicated K9s Tailscale service
       tags: [browser-access]
 
-    - name: Enable the K9s socket proxy
+    - name: Enable the dedicated K9s Tailscale service
       systemd:
-        name: ttyd-k9s-proxy.socket
-        daemon_reload: yes
-        enabled: yes
+        name: tailscaled-k9s.service
+        enabled: true
         state: started
+        daemon_reload: true
+      tags: [browser-access]
+
+    - name: Read the K9s Tailscale enrollment state
+      command: "tailscale --socket={{ k9s_tailscale_socket }} status --json"
+      register: k9s_tailscale_status
+      changed_when: false
+      tags: [browser-access]
+
+    - name: Read the K9s Tailscale Serve configuration
+      command: "tailscale --socket={{ k9s_tailscale_socket }} serve status --json"
+      register: k9s_serve_status
+      changed_when: false
+      when: (k9s_tailscale_status.stdout | from_json).BackendState == 'Running'
+      tags: [browser-access]
+
+    - name: Serve K9s over Tailscale HTTPS
+      command: "tailscale --socket={{ k9s_tailscale_socket }} serve --bg --https=443 http://127.0.0.1:{{ ttyd_port }}"
+      vars:
+        k9s_serve_host: "k9s.__HOMELAB_SITE_TAILNET_DOMAIN_2__:443"
+        k9s_serve_config: "{{ k9s_serve_status.stdout | from_json }}"
+      when:
+        - (k9s_tailscale_status.stdout | from_json).BackendState == 'Running'
+        - k9s_serve_config.get('Web', {}).get(k9s_serve_host, {}).get('Handlers', {}).get('/', {}).get('Proxy') != 'http://127.0.0.1:' ~ (ttyd_port | string)
       tags: [browser-access]
 
     - name: Resolve the terminal account UID
@@ -362,10 +378,10 @@
         state: absent
 
   handlers:
-    - name: Restart the K9s socket proxy
+    - name: Restart the dedicated K9s Tailscale service
       systemd:
-        name: ttyd-k9s-proxy.socket
-        daemon_reload: yes
+        name: tailscaled-k9s.service
+        daemon_reload: true
         state: restarted
 
     - name: Restart ttyd-k9s
