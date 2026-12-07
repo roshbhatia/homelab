@@ -4,6 +4,7 @@ resources:
   - database.yaml
   - deployment.yaml
   - service.yaml
+  - storage.yaml
 configMapGenerator:
   - name: grimmory-bookdrop-auto-import
     namespace: grimmory

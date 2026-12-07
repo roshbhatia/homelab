@@ -5,7 +5,6 @@ image:
 podSecurityContext:
   runAsUser: 1000
   runAsGroup: 1000
-  fsGroup: 1000
 
 env:
   TZ: UTC
@@ -40,8 +39,8 @@ ingress:
 persistence:
   config:
     enabled: true
-    type: hostPath
-    hostPath: /storage/services/lidarr/config
+    type: pvc
+    existingClaim: lidarr-config
     mountPath: /config
   music:
     enabled: true

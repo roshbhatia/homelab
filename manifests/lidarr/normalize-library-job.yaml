@@ -50,5 +50,5 @@ spec:
                 name: normalize-library-script
                 defaultMode: 0755
             - name: lidarr-config
-              hostPath:
-                path: /storage/services/lidarr/config
+              persistentVolumeClaim:
+                claimName: lidarr-config

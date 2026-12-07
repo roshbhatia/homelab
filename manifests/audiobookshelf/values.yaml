@@ -30,13 +30,13 @@ ingress:
 persistence:
   config:
     enabled: true
-    type: hostPath
-    hostPath: /storage/services/audiobookshelf/config
+    type: pvc
+    existingClaim: audiobookshelf-config
     mountPath: /config
   metadata:
     enabled: true
-    type: hostPath
-    hostPath: /storage/services/audiobookshelf/metadata
+    type: pvc
+    existingClaim: audiobookshelf-metadata
     mountPath: /metadata
   media:
     enabled: true

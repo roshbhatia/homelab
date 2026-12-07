@@ -149,9 +149,8 @@ spec:
               readOnly: true
       volumes:
         - name: data
-          hostPath:
-            path: /storage/services/grimmory/data
-            type: DirectoryOrCreate
+          persistentVolumeClaim:
+            claimName: grimmory-data
         - name: books
           hostPath:
             path: /storage/services/books/library

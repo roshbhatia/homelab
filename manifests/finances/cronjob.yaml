@@ -49,5 +49,5 @@ spec:
                   mountPath: /data
           volumes:
             - name: data
-              hostPath:
-                path: /storage/services/finances/data
+              persistentVolumeClaim:
+                claimName: finances-data
