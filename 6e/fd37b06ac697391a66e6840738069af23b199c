@@ -1,0 +1,31 @@
+manifests/homepage/scripts/descriptions.json
+  s_61fb394f8d817d::t_9eb931db0abbcf 9
+manifests/k9s/deployment.yaml
+  s_61fb394f8d817d::t_9eb931db0abbcf 1-48
+manifests/k9s/service.yaml
+  s_61fb394f8d817d::t_9eb931db0abbcf 1-11
+manifests/k9s/network-policy.yaml
+  s_61fb394f8d817d::t_9eb931db0abbcf 1-22
+ansible/playbooks/00-system/14-k9s.yaml
+  s_61fb394f8d817d::t_9eb931db0abbcf 291-318,321-326,365-370
+dependencies.yaml
+  s_61fb394f8d817d::t_ebd6fab5ea8bfe 264-272
+manifests/apps/services/k9s.yaml
+  s_61fb394f8d817d::t_9eb931db0abbcf 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6efd37b06ac697391a66e6840738069af23b199c",
+  "prompts": {},
+  "sessions": {
+    "s_61fb394f8d817d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eb3-a721-7020-aed5-afa1e91d6010",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
