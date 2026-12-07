@@ -258,7 +258,7 @@
           [Service]
           Environment=KUBECONFIG={{ kubeconfig }}
           Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-          ExecStart=/usr/local/bin/ttyd -i lo -p {{ ttyd_port }} -W -O -I {{ ttyd_index }} -t 'theme={{ ttyd_theme | to_json }}' -t 'fontFamily={{ ttyd_font_family }}' -t fontSize={{ ttyd_font_size }} -t cursorBlink=true /usr/bin/wezterm-remote attach {{ wezterm_session }} -- /usr/local/bin/k9s-session
+          ExecStart=/usr/local/bin/ttyd -i lo -p {{ ttyd_port }} -W -O -H tailscale-user-login -I {{ ttyd_index }} -t 'theme={{ ttyd_theme | to_json }}' -t 'fontFamily={{ ttyd_font_family }}' -t fontSize={{ ttyd_font_size }} -t cursorBlink=true /usr/bin/wezterm-remote attach {{ wezterm_session }} -- /usr/local/bin/k9s-session
           Restart=always
           User={{ ansible_user }}
           Group={{ ansible_user }}
@@ -268,16 +268,39 @@
           WantedBy=multi-user.target
         mode: '0644'
       notify: Restart ttyd-k9s
-      tags: [terminal-theme]
+      tags: [terminal-theme, browser-access]
 
     - name: Enable and start the k9s ttyd service
       systemd:
         name: ttyd-k9s
         enabled: yes
         state: started
+      tags: [browser-access]
 
     - name: Apply the native mux service dependency before removing zmx
       meta: flush_handlers
+      tags: [browser-access]
+
+    - name: Verify K9s requires the Tailscale identity header
+      uri:
+        url: "http://127.0.0.1:{{ ttyd_port }}/"
+        status_code: 407
+        use_proxy: false
+      tags: [browser-access]
+
+    - name: Read the Tailscale Serve configuration
+      command: tailscale serve status --json
+      register: k9s_serve_status
+      changed_when: false
+      tags: [browser-access]
+
+    - name: Serve K9s over Tailscale HTTPS
+      command: "tailscale serve --bg --https=443 http://127.0.0.1:{{ ttyd_port }}"
+      vars:
+        k9s_serve_host: "{{ inventory_hostname }}.__HOMELAB_SITE_TAILNET_DOMAIN_2__:443"
+        k9s_serve_config: "{{ k9s_serve_status.stdout | from_json }}"
+      when: k9s_serve_config.get('Web', {}).get(k9s_serve_host, {}).get('Handlers', {}).get('/', {}).get('Proxy') != 'http://127.0.0.1:' ~ (ttyd_port | string)
+      tags: [browser-access]
 
     - name: Resolve the terminal account UID
       command: "id -u {{ ansible_user }}"
