@@ -1,0 +1,21 @@
+site/README.md
+  s_61fb394f8d817d::t_01dba17c018225 10-27
+ansible/playbooks/01-k0s/01-k0s-install.yaml
+  s_61fb394f8d817d::t_b854f63e2ad643 25-36,47-49,62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8ece31d3b60dcc2e2ba90e474ec729b25a8d8580",
+  "prompts": {},
+  "sessions": {
+    "s_61fb394f8d817d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eb3-a721-7020-aed5-afa1e91d6010",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
