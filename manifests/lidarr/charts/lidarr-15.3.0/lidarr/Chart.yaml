@@ -1,0 +1,30 @@
+annotations:
+  artifacthub.io/changes: |-
+    - kind: changed
+      description: Upgrade common chart to 4.5.3
+    - kind: changed
+      description: Update minimum k8s version
+    - kind: changed
+      description: Fix home url
+apiVersion: v2
+appVersion: 3.1.2
+dependencies:
+- name: common
+  repository: https://k8s-home-lab.github.io/helm-charts/
+  version: 4.5.3
+description: Looks and smells like Sonarr but made for music
+home: https://github.com/k8s-home-lab/helm-charts/tree/master/charts/stable/lidarr
+icon: https://github.com/lidarr/Lidarr/blob/develop/Logo/512.png?raw=true
+keywords:
+- lidarr
+- torrent
+- usenet
+kubeVersion: '>=1.32.0'
+maintainers:
+- email: admin@aste.tools
+  name: k8s-home-lab
+name: lidarr
+sources:
+- https://github.com/Lidarr/Lidarr
+- https://github.com/home-operations/containers
+version: 15.3.0

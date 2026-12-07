@@ -1,0 +1,432 @@
+dependencies:
+  - name: radarr
+    version: 7.0.3.10918-ls328
+    scheme: semver
+    upstream:
+      flavour: container
+      url: lscr.io/linuxserver/radarr
+    refPaths:
+      - path: manifests/radarr/deployment.yaml
+        match: 'lscr.io/linuxserver/radarr:'
+  - name: sonarr
+    version: 4.0.20.3014-ls6
+    scheme: semver
+    upstream:
+      flavour: container
+      url: lscr.io/linuxserver/sonarr
+    refPaths:
+      - path: manifests/sonarr/deployment.yaml
+        match: 'lscr.io/linuxserver/sonarr:'
+  - name: sabnzbd
+    version: 5.1.3-ls282
+    scheme: semver
+    upstream:
+      flavour: container
+      url: lscr.io/linuxserver/sabnzbd
+    refPaths:
+      - path: manifests/sabnzbd/deployment.yaml
+        match: 'lscr.io/linuxserver/sabnzbd:'
+  - name: beets
+    version: 2.14.1-ls361
+    scheme: semver
+    upstream:
+      flavour: container
+      url: lscr.io/linuxserver/beets
+    refPaths:
+      - path: manifests/beets/cronjob.yaml
+        match: 'lscr.io/linuxserver/beets:'
+      - path: manifests/lidarr/album-art-job.yaml
+        match: 'lscr.io/linuxserver/beets:'
+      - path: manifests/lidarr/normalize-library-job.yaml
+        match: 'lscr.io/linuxserver/beets:'
+  - name: ffmpeg
+    version: 9.0.2-cli-ls90
+    scheme: semver
+    upstream:
+      flavour: container
+      url: lscr.io/linuxserver/ffmpeg
+    refPaths:
+      - path: manifests/beets/flac-to-mp3-job.yaml
+        match: 'linuxserver/ffmpeg:'
+  - name: shelfmark
+    version: 1.7.0
+    scheme: semver
+    upstream:
+      flavour: container
+      url: ghcr.io/calibrain/shelfmark
+    refPaths:
+      - path: manifests/shelfmark/deployment.yaml
+        match: 'ghcr.io/calibrain/shelfmark:'
+  - name: grimmory
+    version: v3.5.1
+    scheme: semver
+    upstream:
+      flavour: container
+      url: docker.io/grimmory/grimmory
+    refPaths:
+      - path: manifests/grimmory/deployment.yaml
+        match: 'grimmory/grimmory:'
+  - name: feishin
+    version: 1.17.0
+    scheme: semver
+    upstream:
+      flavour: container
+      url: ghcr.io/jeffvli/feishin
+    refPaths:
+      - path: manifests/feishin/deployment.yaml
+        match: 'ghcr.io/jeffvli/feishin:'
+  - name: audiobookshelf
+    version: 2.38.0
+    scheme: semver
+    upstream:
+      flavour: container
+      url: ghcr.io/advplyr/audiobookshelf
+    refPaths:
+      - path: manifests/audiobookshelf/values.yaml
+        match: '  tag: '
+  - name: podgrab
+    version: bce133f3f5111381f63d9341313fa7ce7e16209068e8a06e6db2c4ed33972b87
+    scheme: semver
+    upstream:
+      flavour: container
+      url: docker.io/akhilrex/podgrab
+    refPaths:
+      - path: manifests/podgrab/deployment.yaml
+        match: 'akhilrex/podgrab:latest@sha256:'
+  - name: audiobookbay-automated
+    version: be58c8a0c2ef4ec4c1a1cc6714791b5b72c8bf62a24774ee8c784257c87a2678
+    scheme: semver
+    upstream:
+      flavour: container
+      url: ghcr.io/jamesry96/audiobookbay-automated
+    refPaths:
+      - path: manifests/audiobookbay-automated/deployment.yaml
+        match: 'audiobookbay-automated:latest@sha256:'
+  - name: soularr
+    version: 61ee506de5fb1447f3abd4a5a47e2537fad152ddf8c7e0392a36ef00b4f1c3d9
+    scheme: semver
+    upstream:
+      flavour: container
+      url: docker.io/mrusse08/soularr
+    refPaths:
+      - path: manifests/slskd/soularr-cronjob.yaml
+        match: 'mrusse08/soularr:latest@sha256:'
+  - name: finances-web
+    version: 56454d7ac6265d0d63da36b0c33e98aee53b71c6
+    scheme: semver
+    upstream:
+      flavour: container
+      url: ghcr.io/roshbhatia/finances-web
+    refPaths:
+      - path: manifests/finances/deployment.yaml
+        match: 'finances-web:'
+  - name: finances-portfolio
+    version: 56454d7ac6265d0d63da36b0c33e98aee53b71c6
+    scheme: semver
+    upstream:
+      flavour: container
+      url: ghcr.io/roshbhatia/finances-portfolio
+    refPaths:
+      - path: manifests/finances/portfolio-deployment.yaml
+        match: 'finances-portfolio:'
+  - name: finances-updater
+    version: 56454d7ac6265d0d63da36b0c33e98aee53b71c6
+    scheme: semver
+    upstream:
+      flavour: container
+      url: ghcr.io/roshbhatia/finances-updater
+    refPaths:
+      - path: manifests/finances/cronjob.yaml
+        match: 'finances-updater:'
+  - name: media-ingest
+    version: b1783c9e74229cdede6b82b7275e2428223f646f5d7372775d371ad85c43320b
+    scheme: semver
+    upstream:
+      flavour: container
+      url: ghcr.io/roshbhatia/homelab/media-ingest
+    refPaths:
+      - path: manifests/media-ingest/cronjob-ebook-ingest.yaml
+        match: 'media-ingest:latest@sha256:'
+      - path: manifests/media-ingest/cronjob-audiobook-ingest.yaml
+        match: 'media-ingest:latest@sha256:'
+  - name: python-3.12-alpine
+    version: c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+    scheme: semver
+    upstream:
+      flavour: container
+      url: docker.io/library/python
+    refPaths:
+      - path: manifests/lidarr/purge-low-bitrate-job.yaml
+        match: 'python:3.12-alpine@sha256:'
+  - name: python-3.12-slim
+    version: 5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+    scheme: semver
+    upstream:
+      flavour: container
+      url: docker.io/library/python
+    refPaths:
+      - path: manifests/audiobookbay-automated/force-start-cronjob.yaml
+        match: 'python:3.12-slim@sha256:'
+      - path: manifests/grimmory/deployment.yaml
+        match: 'python:3.12-slim@sha256:'
+      - path: manifests/slskd/requeue-cronjob.yaml
+        match: 'python:3.12-slim@sha256:'
+      - path: manifests/slskd/search-cleanup-cronjob.yaml
+        match: 'python:3.12-slim@sha256:'
+      - path: manifests/slskd/transfers-cleanup-cronjob.yaml
+        match: 'python:3.12-slim@sha256:'
+      - path: manifests/slskd/download-quarantine-cronjob.yaml
+        match: 'python:3.12-slim@sha256:'
+      - path: manifests/slskd/watchdog-cronjob.yaml
+        match: 'python:3.12-slim@sha256:'
+      - path: manifests/frame-art-import/cronjob.yaml
+        match: 'python:3.12-slim@sha256:'
+  - name: busybox-1.37
+    version: a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+    scheme: semver
+    upstream:
+      flavour: container
+      url: docker.io/library/busybox
+    refPaths:
+      - path: manifests/adguard/statefulset.yaml
+        match: 'busybox:1.37@sha256:'
+      - path: manifests/grimmory/deployment.yaml
+        match: 'busybox:1.37@sha256:'
+  - name: alpine-3.24
+    version: f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+    scheme: semver
+    upstream:
+      flavour: container
+      url: docker.io/library/alpine
+    refPaths:
+      - path: manifests/lidarr/purge-low-bitrate-job.yaml
+        match: 'alpine:3.24@sha256:'
+      - path: apps/media-ingest/Dockerfile
+        match: 'alpine:3.24@sha256:'
+  - name: caddy-2-alpine
+    version: 003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    scheme: semver
+    upstream:
+      flavour: container
+      url: docker.io/library/caddy
+    refPaths:
+      - path: manifests/homepage/deployment.yaml
+        match: 'caddy:2-alpine@sha256:'
+      - path: manifests/grimmory/deployment.yaml
+        match: 'caddy:2-alpine@sha256:'
+  - name: dagger-helm
+    version: 0.21.12
+    scheme: semver
+    upstream:
+      flavour: helm
+      name: dagger-helm
+      url: oci://registry.dagger.io
+    refPaths:
+      - path: manifests/dagger/kustomization.yaml
+        match: '    version: '
+  - name: argo-cd
+    version: 10.18.3
+    scheme: semver
+    upstream:
+      flavour: helm
+      name: argo-cd
+      url: https://argoproj.github.io/argo-helm
+    refPaths:
+      - path: ansible/playbooks/02-k8s/01-argocd-install.yaml
+        match: 'argo/argo-cd --version '
+  - name: slskd
+    version: 0.26.2
+    scheme: semver
+    upstream:
+      flavour: container
+      url: slskd/slskd
+    refPaths:
+      - path: manifests/slskd/deployment.yaml
+        match: 'slskd/slskd:'
+  - name: gluetun
+    version: v3.41.3
+    scheme: semver
+    upstream:
+      flavour: container
+      url: ghcr.io/qdm12/gluetun
+    refPaths:
+      - path: manifests/components/gluetun-protonvpn/gluetun-container.yaml
+        match: 'ghcr.io/qdm12/gluetun:'
+  - name: navidrome
+    version: 0.64.2
+    scheme: semver
+    upstream:
+      flavour: container
+      url: deluan/navidrome
+    refPaths:
+      - path: manifests/navidrome/deployment.yaml
+        match: 'deluan/navidrome:'
+  - name: alpine-k8s
+    version: 1.37.2
+    scheme: semver
+    upstream:
+      flavour: container
+      url: docker.io/alpine/k8s
+    refPaths:
+      - path: manifests/homepage/discovery.yaml
+        match: 'alpine/k8s:'
+      - path: manifests/gateway/lan-expose.yaml
+        match: 'alpine/k8s:'
+  - name: romm
+    version: 5.4.1
+    scheme: semver
+    upstream:
+      flavour: container
+      url: docker.io/rommapp/romm
+    refPaths:
+      - path: manifests/romm/deployment.yaml
+        match: 'rommapp/romm:'
+  - name: local-path-provisioner
+    version: v0.0.37
+    scheme: semver
+    upstream:
+      flavour: container
+      url: docker.io/rancher/local-path-provisioner
+    refPaths:
+      - path: manifests/local-path-zfs/local-path-zfs.yaml
+        match: 'rancher/local-path-provisioner:'
+  - name: opstree-redis
+    version: v8.10.1
+    scheme: semver
+    upstream:
+      flavour: container
+      url: quay.io/opstree/redis
+    refPaths:
+      - path: manifests/romm/datastores.yaml
+        match: 'opstree/redis:'
+  - name: mariadb-operator
+    version: 26.10.2
+    scheme: semver
+    upstream:
+      flavour: helm
+      name: mariadb-operator
+      url: https://mariadb-operator.github.io/mariadb-operator
+    refPaths:
+      - path: manifests/apps/app-mariadb-operator.yaml
+        match: '    targetRevision: '
+      - path: manifests/apps/app-mariadb-operator-crds.yaml
+        match: '    targetRevision: '
+  - name: redis-operator
+    version: 0.27.0
+    scheme: semver
+    upstream:
+      flavour: helm
+      name: redis-operator
+      url: https://ot-container-kit.github.io/helm-charts
+    refPaths:
+      - path: manifests/apps/app-redis-operator.yaml
+        match: '    targetRevision: '
+  - name: redis-operator-image
+    version: v0.27.0
+    scheme: semver
+    upstream:
+      flavour: container
+      url: quay.io/opstree/redis-operator
+    refPaths:
+      - path: manifests/apps/app-redis-operator.yaml
+        match: '          imageTag: '
+  - name: cilium
+    version: 1.20.5
+    scheme: semver
+    upstream:
+      flavour: helm
+      name: cilium
+      url: https://helm.cilium.io
+    refPaths:
+      - path: manifests/apps/app-cilium.yaml
+        match: '    targetRevision: '
+  - name: ttyd
+    version: 1.7.7
+    scheme: semver
+    upstream:
+      flavour: github
+      url: tsl0922/ttyd
+    refPaths:
+      - path: ansible/playbooks/00-system/08-ttyd.yaml
+        match: ttyd/releases/download/
+  - name: ioskeley-mono
+    version: v2.2.0
+    scheme: semver
+    upstream:
+      flavour: github
+      url: ahatem/IoskeleyMono
+    refPaths:
+      - path: ansible/playbooks/00-system/08-ttyd.yaml
+        match: 'ioskeley_version: '
+  - name: k9s
+    version: v0.51.0
+    scheme: semver
+    upstream:
+      flavour: github
+      url: derailed/k9s
+    refPaths:
+      - path: ansible/playbooks/00-system/14-k9s.yaml
+        match: 'k9s_version: '
+  - name: argocd-cli
+    version: v3.6.2
+    scheme: semver
+    upstream:
+      flavour: github
+      url: argoproj/argo-cd
+    refPaths:
+      - path: ansible/playbooks/00-system/14-k9s.yaml
+        match: 'argocd_version: '
+  - name: cmctl
+    version: v2.6.2
+    scheme: semver
+    upstream:
+      flavour: github
+      url: cert-manager/cmctl
+    refPaths:
+      - path: ansible/playbooks/00-system/14-k9s.yaml
+        match: 'cmctl_version: '
+  - name: kubecolor
+    version: 0.9.0
+    scheme: semver
+    upstream:
+      flavour: github
+      url: kubecolor/kubecolor
+    refPaths:
+      - path: ansible/playbooks/01-k0s/05-kubecolor.yaml
+        match: 'kubecolor_version: '
+  - name: opencode
+    version: 1.19.6
+    scheme: semver
+    upstream:
+      flavour: github
+      url: sst/opencode
+    refPaths:
+      - path: ansible/playbooks/00-system/11-opencode.yaml
+        match: 'opencode_version: '
+  - name: lidarr
+    version: 3.2.1
+    scheme: semver
+    upstream:
+      flavour: container
+      url: ghcr.io/home-operations/lidarr
+    refPaths:
+      - path: manifests/lidarr/values.yaml
+        match: '  tag: '
+  - name: qbittorrent
+    version: 5.3.0
+    scheme: semver
+    upstream:
+      flavour: container
+      url: ghcr.io/home-operations/qbittorrent
+    refPaths:
+      - path: manifests/qbittorrent/values.yaml
+        match: '  tag: '
+  - name: prowlarr
+    version: 3.1.0.5799-ls170
+    scheme: semver
+    upstream:
+      flavour: container
+      url: lscr.io/linuxserver/prowlarr
+    refPaths:
+      - path: manifests/prowlarr/deployment.yaml
+        match: 'lscr.io/linuxserver/prowlarr:'

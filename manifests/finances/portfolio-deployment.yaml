@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portfolio-web
+  namespace: finances
+  labels:
+    app: portfolio-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: portfolio-web
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: portfolio-web
+      annotations:
+        deploy.homelab/deployed-sha: "56454d7ac6265d0d63da36b0c33e98aee53b71c6"
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull-secret
+      containers:
+        - name: web
+          image: ghcr.io/roshbhatia/finances-portfolio:56454d7ac6265d0d63da36b0c33e98aee53b71c6
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 4321
+              name: http
+          env:
+            - name: HOST
+              value: "0.0.0.0"
+            - name: PORT
+              value: "4321"
+            - name: PORTFOLIO_DATA_DIR
+              value: /data/analytics
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 4321
+            initialDelaySeconds: 5
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 4321
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          volumeMounts:
+            - name: data
+              mountPath: /data
+              readOnly: true
+      volumes:
+        - name: data
+          hostPath:
+            path: /storage/services/finances/data

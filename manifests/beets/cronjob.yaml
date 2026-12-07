@@ -1,0 +1,143 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: beets
+  namespace: beets
+spec:
+  schedule: "0 */2 * * *"
+  suspend: true # paused 2026-07-02: music-library triage in progress, keep /music static
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+          restartPolicy: OnFailure
+          dnsConfig:
+            options:
+              - name: ndots
+                value: "1"
+          containers:
+            - name: beets
+              image: lscr.io/linuxserver/beets:2.14.1-ls361
+              command: ["bash", "-c"]
+              args:
+                - |
+                  cp /beets-config/config.yaml /config/config.yaml
+
+                  beet import -q /downloads-slskd || true
+                  beet import -qA /music || true
+
+                  beet update || true
+
+                  beet move || true
+
+                  beet duplicates -d || true
+
+                  find /music -name "*.flac" -type f > /tmp/flaclist.txt
+                  n_flac=$(wc -l < /tmp/flaclist.txt)
+                  if [ "$n_flac" -gt 0 ]; then
+                    echo "Converting $n_flac FLAC files to MP3-320..."
+                    while IFS= read -r src; do
+                      dst="${src%.flac}.mp3"
+                      if [ -f "$dst" ]; then
+                        rm -f "$src"
+                      elif ffmpeg -i "$src" -y -vn -b:a 320k -map_metadata 0 \
+                          -id3v2_version 3 "$dst" </dev/null 2>/dev/null; then
+                        rm -f "$src"
+                      else
+                        echo "FLAC convert error: $src"
+                      fi
+                    done < /tmp/flaclist.txt
+                    echo "FLAC conversion done."
+                  fi
+
+                  _all_aa=$(beet ls -f '$albumartist' 2>/dev/null | sort -u | grep -v '^$') || true
+
+                  for _primary in \
+                      "21 Savage" "Boldy James" "LaRussell" "Rome Streetz" \
+                      "Conway the Machine" "Freddie Gibbs" "Larry June" "Juicy J" \
+                      "Mach-Hommy" "RXKNephew" "Raekwon" "Nas" "Sauce Walka" \
+                      "JPEGMAFIA" "KEY!" "Armand Hammer" "Stove God Cooks" \
+                      "Havoc" "Big Ghost Ltd." "Drake" "French Montana" \
+                      "Young Nudy" "Roc Marciano" "Earl Sweatshirt" "KAYTRAMINÉ" \
+                      "Madlib" "BADBADNOTGOOD" "Drakeo the Ruler" "Concrete Boys" \
+                      "ShittyBoyz" "Duke Deuce" "Cam'Ron"; do
+                    _pq=$(printf '%s' "$_primary" | sed 's/[.+*?^${}()|[\]\\]/\\&/g')
+                    printf '%s\n' "$_all_aa" | grep -E "^${_pq}," | while IFS= read -r _collab; do
+                      _exact=$(printf '%s' "$_collab" | sed 's/[.+*?^${}()|[\]\\]/\\&/g')
+                      echo "Collapsing collab: '$_collab' -> '$_primary'"
+                      beet modify -y "albumartist=${_primary}" "albumartist::^${_exact}\$" 2>/dev/null || true
+                    done
+                  done
+
+                  printf '%s\n' "$_all_aa" | grep -E '^\([0-9]{4}\) ' | while IFS= read -r _aa; do
+                    _corrected=$(printf '%s' "$_aa" | sed 's/^([0-9][0-9][0-9][0-9]) //')
+                    [ "$_aa" != "$_corrected" ] || continue
+                    echo "Stripping year prefix: '$_aa' -> '$_corrected'"
+                    _exact=$(printf '%s' "$_aa" | sed 's/[.+*?^${}()|[\]\\]/\\&/g')
+                    beet modify -y "albumartist=$_corrected" "albumartist::^${_exact}\$" 2>/dev/null || true
+                  done
+
+                  printf '%s\n' "$_all_aa" | grep -E '^(Various|Compilations|VA)$' | while IFS= read -r _va; do
+                    echo "Consolidating '$_va' -> 'Various Artists'"
+                    beet modify -y 'albumartist=Various Artists' "albumartist::^${_va}\$" 2>/dev/null || true
+                  done
+
+                  _norm_move_log=$(beet move 2>&1 || true)
+                  [ -n "$_norm_move_log" ] && echo "$_norm_move_log"
+                  if [ -n "$_norm_move_log" ]; then _norm_moved=1; else _norm_moved=0; fi
+
+                  beet fetchart
+                  beet embedart -y
+                  beet mbsync
+
+                  LIDARR_KEY=$(grep -o '<ApiKey>[^<]*</ApiKey>' /lidarr-config/config.xml 2>/dev/null | sed 's/<[^>]*>//g' || true)
+                  if [ -n "$LIDARR_KEY" ] && { [ "${n_flac:-0}" -gt 0 ] || [ "${_norm_moved:-0}" -gt 0 ]; }; then
+                    curl -sf -X POST \
+                      -H "X-Api-Key: $LIDARR_KEY" \
+                      -H "Content-Type: application/json" \
+                      -d '{"name":"RescanFolders"}' \
+                      "http://lidarr.lidarr.svc.cluster.local:8686/api/v1/command" \
+                      && echo "Lidarr rescan triggered." || echo "WARNING: Lidarr rescan failed."
+                  fi
+              env:
+                - name: PUID
+                  value: "1000"
+                - name: PGID
+                  value: "1000"
+                - name: TZ
+                  value: America/Los_Angeles
+              volumeMounts:
+                - name: beets-config
+                  mountPath: /beets-config
+                - name: config
+                  mountPath: /config
+                - name: music
+                  mountPath: /music
+                - name: slskd-downloads
+                  mountPath: /downloads-slskd
+                - name: lidarr-config
+                  mountPath: /lidarr-config
+                  readOnly: true
+          volumes:
+            - name: beets-config
+              configMap:
+                name: beets-config
+            - name: config
+              hostPath:
+                path: /storage/services/beets/config
+            - name: music
+              hostPath:
+                path: /storage/services/lidarr/music
+            - name: slskd-downloads
+              hostPath:
+                path: /storage/services/slskd/data/downloads
+            - name: lidarr-config
+              hostPath:
+                path: /storage/services/lidarr/config

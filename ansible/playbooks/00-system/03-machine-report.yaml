@@ -1,0 +1,34 @@
+- name: Setup machine report login display
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  tasks:
+    - name: Download machine_report.sh
+      get_url:
+        url: https://raw.githubusercontent.com/usgraphics/usgc-machine-report/master/machine_report.sh
+        dest: /home/{{ ansible_user }}/.machine_report.sh
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: '0755'
+    - name: Configure machine report title
+      lineinfile:
+        path: /home/{{ ansible_user }}/.machine_report.sh
+        regexp: '^report_title='
+        line: 'report_title="__HOMELAB_SITE_SITE_HOST_1__"'
+    - name: Set up machine report and simple prompt in bashrc
+      blockinfile:
+        path: /home/{{ ansible_user }}/.bashrc
+        block: |
+          if [ -n "$SSH_CONNECTION" ] && [ -z "$MACHINE_REPORT_SHOWN" ]; then
+            export MACHINE_REPORT_SHOWN=1
+            ~/.machine_report.sh
+          fi
+
+          PS1='\u@\h:\w\$ '
+        marker: "# {mark} ANSIBLE MANAGED BLOCK"
+    - name: Create .hushlogin to disable MOTD
+      file:
+        path: /home/{{ ansible_user }}/.hushlogin
+        state: touch
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: '0644'

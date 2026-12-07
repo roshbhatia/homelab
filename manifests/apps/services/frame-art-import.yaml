@@ -1,0 +1,12 @@
+name: frame-art-import
+namespace: docent
+ingresses:
+  - releaseName: frame-art-import-ingress
+    values:
+      name: frame-art
+      backend: frame-art-import
+      port: 3923
+      funnel: false
+      lan: false
+networkPolicy:
+  allowFromNamespaces: []

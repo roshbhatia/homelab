@@ -1,0 +1,11 @@
+- name: Enable accept_local for Cilium L7 proxy return path
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  tasks:
+    - name: Set net.ipv4.conf.all.accept_local=1
+      sysctl:
+        name: net.ipv4.conf.all.accept_local
+        value: "1"
+        state: present
+        sysctl_file: /etc/sysctl.d/99-cilium-proxy-return.conf
+        reload: yes

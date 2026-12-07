@@ -1,0 +1,75 @@
+image:
+  repository: ghcr.io/home-operations/qbittorrent
+  tag: 5.3.0
+
+env:
+  TZ: UTC
+  PUID: "1000"
+  PGID: "1000"
+podLabels: {}
+controller:
+  labels:
+    homelab/vpn: gluetun
+additionalContainers:
+  gluetun:
+    name: gluetun
+    env:
+      - name: FIREWALL_INPUT_PORTS
+        value: "8080"
+      - name: VPN_PORT_FORWARDING_UP_COMMAND
+        value: |-
+          /bin/sh -c 'for i in 1 2 3 4 5 6; do P=$(cat /tmp/gluetun/forwarded_port 2>/dev/null); if [ -n "$P" ]; then wget -q -O- --post-data="json=%7B%22listen_port%22%3A$P%2C%22current_network_interface%22%3A%22tun0%22%2C%22current_interface_address%22%3A%22%22%7D" http://127.0.0.1:8080/api/v2/app/setPreferences && break; fi; sleep 10; done'
+    livenessProbe:
+      exec:
+        command:
+          - sh
+          - -c
+          - >-
+            wget -qO- -T5 http://127.0.0.1:8080/api/v2/transfer/info
+            | grep -q '"connection_status":"connected"'
+      initialDelaySeconds: 300
+      periodSeconds: 60
+      timeoutSeconds: 10
+      failureThreshold: 10
+podSecurityContext:
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+service:
+  main:
+    ports:
+      http:
+        port: 8080
+  bittorrent:
+    enabled: true
+    type: ClusterIP
+    ports:
+      bittorrent:
+        enabled: true
+        port: 6881
+        protocol: TCP
+        targetPort: 6881
+ingress:
+  main:
+    enabled: false
+persistence:
+  config:
+    enabled: true
+    type: hostPath
+    hostPath: /storage/services/qbittorrent/config
+    mountPath: /config
+  downloads:
+    enabled: true
+    type: hostPath
+    hostPath: /storage/services/qbittorrent/downloads
+    mountPath: /downloads
+  ebook-ingest:
+    enabled: true
+    type: hostPath
+    hostPath: /storage/services/books/ingest
+    mountPath: /downloads/ebooks
+  audiobook-library:
+    enabled: true
+    type: hostPath
+    hostPath: /storage/services/audiobookshelf/audiobooks
+    mountPath: /downloads/audiobooks

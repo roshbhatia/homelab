@@ -1,0 +1,10 @@
+hack/.assets
+apps/*/node_modules
+apps/*/dist
+apps/lib/design-tokens/dist
+apps/lib/ui-components/dist
+apps/lib/ui-components/storybook-static
+
+manifests/*/charts/
+
+.devbox/

@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: feishin
+  namespace: feishin
+  labels:
+    app: feishin
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: feishin
+  template:
+    metadata:
+      labels:
+        app: feishin
+    spec:
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+      containers:
+        - name: feishin
+          image: ghcr.io/jeffvli/feishin:1.17.0
+          env:
+            - name: SERVER_NAME
+              value: "__HOMELAB_SITE_SITE_HOST_3__"
+            - name: SERVER_TYPE
+              value: "navidrome"
+            - name: SERVER_URL
+              value: "https://navidrome.__HOMELAB_SITE_TAILNET_DOMAIN_2__"
+            - name: SERVER_LOCK
+              value: "true"
+            - name: FS_GENERAL_THEME
+              value: rosePine
+            - name: FS_GENERAL_USE_THEME_ACCENT_COLOR
+              value: "true"
+          ports:
+            - containerPort: 9180
+              name: http
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 9180
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 9180
+            initialDelaySeconds: 5
+            periodSeconds: 10

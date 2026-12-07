@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: tsidp-state
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: zfs-path
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tsidp
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: tsidp
+  template:
+    metadata:
+      labels:
+        app: tsidp
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 1001
+      containers:
+        - name: tsidp
+          image: ghcr.io/tailscale/tsidp:v0.0.21
+          env:
+            - name: TAILSCALE_USE_WIP_CODE
+              value: "1"
+            - name: TS_HOSTNAME
+              value: tsidp
+            - name: TS_STATE_DIR
+              value: /data
+            - name: TS_AUTHKEY_FILE
+              value: /run/tsidp/authkey
+          volumeMounts:
+            - name: state
+              mountPath: /data
+            - name: enrollment
+              mountPath: /run/tsidp
+              readOnly: true
+      volumes:
+        - name: state
+          persistentVolumeClaim:
+            claimName: tsidp-state
+        - name: enrollment
+          secret:
+            secretName: tsidp-enrollment
+            optional: true

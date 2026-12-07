@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - certificate.yaml
+  - gateway.yaml
+  - https-redirect.yaml
+  - lan-expose.yaml
+configMapGenerator:
+  - name: lan-expose
+    namespace: gateway
+    files:
+      - scripts/reconcile.sh
+      - scripts/ingress-routes.jq
+    options:
+      disableNameSuffixHash: true

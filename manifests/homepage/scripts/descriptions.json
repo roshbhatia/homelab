@@ -1,0 +1,21 @@
+{
+  "argocd": "GITOPS CD",
+  "audiobookbay-automated": "AUDIOBOOK DL",
+  "audiobookshelf": "AUDIOBOOKS",
+  "grimmory": "EBOOK LIBRARY",
+  "feishin": "MUSIC CLIENT",
+  "finances": "FINANCES",
+  "homepage": "YOU ARE HERE",
+  "lidarr": "MUSIC",
+  "navidrome": "MUSIC STREAM",
+  "podgrab": "PODCASTS",
+  "prowlarr": "INDEXERS",
+  "pushread": "BOOX OPDS",
+  "qbittorrent": "TORRENTS",
+  "radarr": "MOVIES",
+  "readarr": "BOOKS",
+  "sabnzbd": "USENET",
+  "shelfmark": "BOOKMARKS",
+  "slskd": "SOULSEEK",
+  "sonarr": "TV"
+}

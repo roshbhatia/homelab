@@ -1,0 +1,13 @@
+- name: Create ArgoCD Application (app-of-apps)
+  hosts: localhost
+  gather_facts: yes
+  tasks:
+    - name: Create root Application from local manifests
+      ansible.builtin.command:
+        argv:
+          - kubectl
+          - apply
+          - -f
+          - "{{ playbook_dir }}/../../../manifests/app-of-apps.yaml"
+      register: root_application
+      changed_when: "'created' in root_application.stdout or 'configured' in root_application.stdout"

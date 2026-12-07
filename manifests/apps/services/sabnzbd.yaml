@@ -1,0 +1,9 @@
+name: sabnzbd
+namespace: sabnzbd
+ingresses:
+  - releaseName: sabnzbd-ingress
+    values:
+      name: sabnzbd
+      port: 8080
+networkPolicy:
+  allowFromNamespaces: []

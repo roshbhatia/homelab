@@ -1,0 +1,80 @@
+- name: Install base packages
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+    - name: Upgrade all packages
+      apt:
+        upgrade: yes
+        autoremove: yes
+    - name: Install GPG tools packages
+      apt:
+        name:
+          - gnupg
+          - gpgv
+          - make
+          - tree
+        state: present
+        update_cache: no
+      ignore_errors: no
+    - name: Install unattended-upgrades
+      apt:
+        name:
+          - unattended-upgrades
+          - apt-listchanges
+        state: present
+        update_cache: no
+    - name: Configure unattended-upgrades
+      block:
+        - name: Create 20auto-upgrades file
+          copy:
+            dest: /etc/apt/apt.conf.d/20auto-upgrades
+            content: |
+              APT::Periodic::Update-Package-Lists "1";
+              APT::Periodic::Unattended-Upgrade "1";
+              APT::Periodic::Download-Upgradeable-Packages "1";
+              APT::Periodic::AutocleanInterval "7";
+            mode: '0644'
+        - name: Configure unattended-upgrades preferences
+          copy:
+            dest: /etc/apt/apt.conf.d/50unattended-upgrades
+            content: |
+              Unattended-Upgrade::Allowed-Origins {
+                "${distro_id}:${distro_codename}";
+                "${distro_id}:${distro_codename}-security";
+                "${distro_id}:${distro_codename}-updates";
+              };
+              Unattended-Upgrade::Package-Blacklist {
+              };
+              Unattended-Upgrade::AutoFixInterruptedDpkg "true";
+              Unattended-Upgrade::MinimalSteps "true";
+              Unattended-Upgrade::InstallOnShutdown "false";
+              Unattended-Upgrade::Remove-Unused-Dependencies "true";
+              Unattended-Upgrade::Automatic-Reboot "false";
+            mode: '0644'
+        - name: Enable unattended-upgrades service
+          systemd:
+            name: unattended-upgrades
+            enabled: yes
+            state: started
+    - name: Fix permission issues
+      file:
+        path: /dev/null
+        mode: '0666'
+    - name: Fix broken packages
+      command: "apt-get -f install -y"
+      changed_when: true
+    - name: Clean up apt lists
+      file:
+        path: /var/lib/apt/lists
+        state: absent
+    - name: Create apt lists directory
+      file:
+        path: /var/lib/apt/lists
+        state: directory
+        mode: '0755'
+    - name: Refresh apt lists
+      apt:
+        update_cache: yes

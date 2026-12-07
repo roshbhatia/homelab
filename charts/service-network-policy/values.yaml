@@ -1,0 +1,12 @@
+name: ""
+
+sharedSourceNamespaces:
+  - tailscale
+  - homepage
+
+allowFromNamespaces: []
+
+allowFromEntities:
+  - host
+  - remote-node
+  - ingress

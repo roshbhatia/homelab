@@ -1,0 +1,4 @@
+name: media-ingest
+namespace: media-ingest
+networkPolicy:
+  allowFromNamespaces: []

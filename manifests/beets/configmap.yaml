@@ -1,0 +1,60 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: beets-config
+  namespace: beets
+data:
+  config.yaml: |
+    directory: /music
+    library: /config/beets.db
+
+    import:
+      move: yes
+      copy: no
+      write: yes
+      autotag: yes
+      timid: no
+      incremental: yes
+      quiet_fallback: asis
+      log: /config/import.log
+
+    plugins:
+      - fetchart
+      - embedart
+      - lastgenre
+      - mbsync
+      - duplicates
+
+    fetchart:
+      auto: yes
+      cautious: yes
+      minwidth: 500
+      maxwidth: 1500
+      sources:
+        - filesystem
+        - coverart
+        - itunes
+
+    embedart:
+      auto: yes
+      maxwidth: 1000
+      compare_threshold: 0
+
+    lastgenre:
+      auto: yes
+      sources:
+        - mb
+
+    musicbrainz:
+      searchlimit: 5
+
+    duplicates:
+      delete: yes
+      format: $albumartist $album $title
+      keys:
+        - mb_trackid
+        - albumartist
+        - album
+        - title
+      tiebreak:
+        format: "flac"

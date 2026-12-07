@@ -1,0 +1,66 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: slskd-download-quarantine
+spec:
+  schedule: "15 4 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 1200
+      backoffLimit: 0
+      template:
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: quarantine
+              image: python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+              command: [sh, -ec]
+              args:
+                - |
+                  SLSKD_API_KEY=$(awk '/key:/{print $2; exit}' /app/slskd.yml)
+                  export SLSKD_API_KEY
+                  exec python3 -B /scripts/download-quarantine.py --apply
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 32Mi
+                limits:
+                  cpu: 500m
+                  memory: 128Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: script
+                  mountPath: /scripts
+                  readOnly: true
+                - name: slskd-data
+                  mountPath: /app
+                - name: library
+                  mountPath: /music
+                  readOnly: true
+          volumes:
+            - name: script
+              configMap:
+                name: slskd-download-quarantine-script
+            - name: slskd-data
+              hostPath:
+                path: /storage/services/slskd/data
+                type: Directory
+            - name: library
+              hostPath:
+                path: /storage/services/lidarr/music
+                type: Directory

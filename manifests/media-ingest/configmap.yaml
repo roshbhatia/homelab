@@ -1,0 +1,288 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: media-ingest-scripts
+  namespace: media-ingest
+data:
+  ingest-ebooks.sh: |
+    #!/bin/sh
+    set -eu
+
+    umask 002
+
+    DOWNLOADS_DIR="${DOWNLOADS_DIR:-/downloads}"
+    SLSKD_DOWNLOADS_DIR="${SLSKD_DOWNLOADS_DIR:-}"
+    EBOOK_INGEST_DIR="${EBOOK_INGEST_DIR:-/calibre-ingest}"
+    SLSKD_INCOMPLETE_DIR="${SLSKD_INCOMPLETE_DIR:-}"
+    SETTLE_MINUTES="${SETTLE_MINUTES:-60}"
+
+    EBOOK_EXTS="epub pdf mobi azw azw3 kepub cbz cbr cb7 cbc fb2 fbz djvu kfx"
+    AUDIO_PATTERN='\.(flac|mp3|m4a|wav|ape|ogg|opus|wma|aiff|aif|dsf|wv)$'
+
+    has_audio() {
+      find "$@" -type f 2>/dev/null | grep -qiE "$AUDIO_PATTERN"
+    }
+
+    release_dir() {
+      rel="${1#"$2"/}"
+      top="${rel%%/*}"
+      if [ "$top" != "$rel" ]; then
+        echo "$2/$top"
+      fi
+    }
+
+    is_stable() {
+      if lsof "$1" >/dev/null 2>&1; then
+        return 1
+      fi
+      s1="$(stat -c '%s' "$1" 2>/dev/null || echo 0)"
+      sleep 3
+      s2="$(stat -c '%s' "$1" 2>/dev/null || echo 0)"
+      [ "$s1" = "$s2" ] && [ "$s1" -gt 0 ]
+    }
+
+    mkdir -p "$EBOOK_INGEST_DIR"
+
+    find_expr=""
+    for ext in $EBOOK_EXTS; do
+      if [ -z "$find_expr" ]; then
+        find_expr="-iname *.$ext"
+      else
+        find_expr="$find_expr -o -iname *.$ext"
+      fi
+    done
+
+    PRUNE_DIRS="ebooks audiobooks .grab"
+
+    scan_dir() {
+      root="$1"
+      [ -d "$root" ] || return 0
+      echo "[ebook-ingest] scanning $root for ebook files..."
+
+      prune_expr=""
+      for d in $PRUNE_DIRS; do
+        prune_expr="$prune_expr -name $d -o"
+      done
+
+      eval "find \"$root\" \\( $prune_expr -false \\) -prune -o \
+        -type f \\( $find_expr \\) \
+        ! -iname '*.part' ! -iname '*.tmp' ! -iname '*.crdownload' ! -iname '*.download' \
+        -print0" | while IFS= read -r -d '' f; do
+
+        base="$(basename "$f")"
+        dest="$EBOOK_INGEST_DIR/$base"
+
+        if [ -e "$dest" ]; then
+          echo "[ebook-ingest] already exists, skipping: $base"
+          continue
+        fi
+
+        release="$(release_dir "$f" "$root")"
+        if [ -z "$release" ]; then
+          if has_audio "$(dirname "$f")" -maxdepth 1; then
+            echo "[ebook-ingest] skipping music-release file: $f"
+            continue
+          fi
+        elif has_audio "$release"; then
+          echo "[ebook-ingest] skipping music-release file: $f"
+          continue
+        elif [ -n "$SLSKD_INCOMPLETE_DIR" ] && [ -d "$SLSKD_INCOMPLETE_DIR/$(basename "$release")" ]; then
+          echo "[ebook-ingest] release still downloading, skipping: $f"
+          continue
+        elif [ -n "$(find "$release" -mmin -"$SETTLE_MINUTES" 2>/dev/null | head -n 1)" ]; then
+          echo "[ebook-ingest] release changed within ${SETTLE_MINUTES}m, skipping: $f"
+          continue
+        fi
+
+        if ! is_stable "$f"; then
+          echo "[ebook-ingest] not stable yet, skipping: $f"
+          continue
+        fi
+
+        echo "[ebook-ingest] moving: $f -> $dest"
+        mv -n -- "$f" "$dest" || true
+      done
+    }
+
+    scan_dir "$DOWNLOADS_DIR"
+
+    if [ -n "$SLSKD_DOWNLOADS_DIR" ]; then
+      scan_dir "$SLSKD_DOWNLOADS_DIR"
+    fi
+
+    echo "[ebook-ingest] done"
+
+  ingest-audiobooks.sh: |
+    #!/bin/sh
+    set -eu
+
+    umask 002
+
+    DOWNLOADS_DIR="${DOWNLOADS_DIR:-/downloads}"
+    SLSKD_DOWNLOADS_DIR="${SLSKD_DOWNLOADS_DIR:-}"
+    AUDIOBOOKS_DIR="${AUDIOBOOKS_DIR:-/audiobooks}"
+
+    IO_PRESSURE_MAX="${IO_PRESSURE_MAX:-40}"
+    if [ -r /host-pressure/io ]; then
+      _iop="$(awk '$1 == "some" { for (i = 2; i <= NF; i++) if ($i ~ /^avg60=/) { sub(/^avg60=/, "", $i); print $i; exit } }' /host-pressure/io 2>/dev/null)"
+      case "${_iop:-}" in
+        '' | *[!0-9.]*) ;;
+        *)
+          if [ "${_iop%%.*}" -ge "$IO_PRESSURE_MAX" ]; then
+            echo "[audiobook-ingest] io pressure ${_iop}% >= ${IO_PRESSURE_MAX}%, skipping run"
+            exit 0
+          fi
+          ;;
+      esac
+    fi
+
+    is_stable() {
+      if lsof "$1" >/dev/null 2>&1; then
+        return 1
+      fi
+      s1="$(stat -c '%s' "$1" 2>/dev/null || echo 0)"
+      sleep 3
+      s2="$(stat -c '%s' "$1" 2>/dev/null || echo 0)"
+      [ "$s1" = "$s2" ] && [ "$s1" -gt 0 ]
+    }
+
+    sanitize() {
+      printf '%s' "$1" \
+        | tr -d '\r' \
+        | sed \
+            -e 's#[/\\]#-#g' \
+            -e 's/^[[:space:]]*//' \
+            -e 's/[[:space:]]*$//' \
+            -e 's/[[:cntrl:]]//g' \
+            -e 's/[[:space:]]\{2,\}/ /g'
+    }
+
+    get_tag() {
+      tag_name="$1"
+      tags_blob="$2"
+      printf '%s\n' "$tags_blob" \
+        | awk -F= -v key="TAG:${tag_name}" \
+          '$1 == key { print substr($0, index($0, "=") + 1); exit }'
+    }
+
+    dir_total_duration() {
+      d="$1"
+      key="$(printf '%s' "$d" | cksum | cut -d' ' -f1)"
+      cache="$_DUR_CACHE_DIR/$key"
+      if [ -f "$cache" ]; then
+        cat "$cache"
+        return
+      fi
+      total=0
+      for af in "$d"/*; do
+        case "$af" in
+          *.m4b | *.M4B | *.m4a | *.M4A) ;;
+          *) continue ;;
+        esac
+        [ -f "$af" ] || continue
+        ad="$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$af" 2>/dev/null || true)"
+        adi="${ad%%.*}"
+        case "${adi:-}" in '' | *[!0-9]*) adi=0 ;; esac
+        total=$((total + adi))
+      done
+      printf '%s' "$total" > "$cache"
+      printf '%s' "$total"
+    }
+
+    ingest_dir() {
+      scan_dir="$1"
+      echo "[audiobook-ingest] scanning $scan_dir for audiobook files..."
+
+      find "$scan_dir" -type f \
+        \( -iname '*.m4b' -o -iname '*.m4a' \) \
+        ! -iname '*.part' ! -iname '*.tmp' ! -iname '*.crdownload' ! -iname '*.download' \
+        -print0 | while IFS= read -r -d '' f; do
+
+        MIN_DURATION_SECS="${MIN_DURATION_SECS:-10800}"
+        folder_secs="$(dir_total_duration "$(dirname "$f")")"
+        if [ "${folder_secs:-0}" -lt "$MIN_DURATION_SECS" ]; then
+          echo "[audiobook-ingest] skipping short folder (${folder_secs}s < ${MIN_DURATION_SECS}s): $f"
+          continue
+        fi
+
+        tags="$(ffprobe -v error -show_entries format_tags -of default=nw=1 "$f" 2>/dev/null || true)"
+
+        case "$f" in
+          *.m4a | *.M4A)
+            genre="$(get_tag genre "$tags" | tr '[:upper:]' '[:lower:]')"
+            case "$genre" in
+              *audiobook* | *speech*) : ;;
+              *)
+                echo "[audiobook-ingest] skipping music (.m4a, genre='${genre:-none}'): $f"
+                continue
+                ;;
+            esac
+            ;;
+        esac
+
+        author="$(get_tag artist "$tags")"
+        [ -n "${author:-}" ] || author="$(get_tag album_artist "$tags")"
+        [ -n "${author:-}" ] || author="$(get_tag composer "$tags")"
+        [ -n "${author:-}" ] || author="Unknown Author"
+
+        title="$(get_tag album "$tags")"
+        [ -n "${title:-}" ] || title="$(get_tag title "$tags")"
+        [ -n "${title:-}" ] || title="$(basename "$f" | sed 's/\.[^.]*$//')"
+
+        series="$(get_tag series "$tags")"
+        [ -n "${series:-}" ] || series="$(get_tag grouping "$tags")"
+        [ -n "${series:-}" ] || series="$(get_tag movement "$tags")"
+
+        author="$(sanitize "$author")"
+        title="$(sanitize "$title")"
+
+        if [ -n "${series:-}" ]; then
+          series="$(sanitize "$series")"
+          dest_dir="$AUDIOBOOKS_DIR/$author/$series/$title"
+        else
+          dest_dir="$AUDIOBOOKS_DIR/$author/$title"
+        fi
+
+        mkdir -p "$dest_dir"
+
+        base="$(basename "$f")"
+        dest="$dest_dir/$base"
+
+        if [ -e "$dest" ]; then
+          echo "[audiobook-ingest] already exists, skipping: $base"
+          continue
+        fi
+
+        if ! is_stable "$f"; then
+          echo "[audiobook-ingest] not stable yet, skipping: $f"
+          continue
+        fi
+
+        echo "[audiobook-ingest] moving: $f -> $dest_dir/"
+        echo "[audiobook-ingest]   author=$author title=$title series=${series:-<none>}"
+        if mv -n -- "$f" "$dest" 2>/dev/null; then
+          echo $(($(cat "$_MOVED_COUNT_FILE") + 1)) > "$_MOVED_COUNT_FILE"
+        fi
+      done
+    }
+
+    mkdir -p "$AUDIOBOOKS_DIR"
+    _MOVED_COUNT_FILE="$(mktemp)"
+    echo 0 > "$_MOVED_COUNT_FILE"
+    _DUR_CACHE_DIR="$(mktemp -d)"
+
+    ingest_dir "$DOWNLOADS_DIR"
+    [ -n "${SLSKD_DOWNLOADS_DIR:-}" ] && ingest_dir "$SLSKD_DOWNLOADS_DIR"
+
+    _MOVED="$(cat "$_MOVED_COUNT_FILE")"
+    rm -f "$_MOVED_COUNT_FILE"
+    rm -rf "$_DUR_CACHE_DIR"
+
+    if [ "${_MOVED:-0}" -gt 0 ] && [ -n "${ABS_URL:-}" ] && [ -n "${ABS_TOKEN:-}" ] && [ -n "${ABS_LIBRARY_ID:-}" ]; then
+      echo "[audiobook-ingest] ${_MOVED} file(s) moved — triggering ABS library scan..."
+      wget -q -O /dev/null --header="Authorization: Bearer ${ABS_TOKEN}" \
+        --post-data='' "${ABS_URL}/api/libraries/${ABS_LIBRARY_ID}/scan" || true
+      echo "[audiobook-ingest] scan triggered"
+    fi
+
+    echo "[audiobook-ingest] done"

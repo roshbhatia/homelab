@@ -1,0 +1,45 @@
+image:
+  repository: ghcr.io/advplyr/audiobookshelf
+  tag: 2.38.0
+  pullPolicy: IfNotPresent
+env:
+  TZ: UTC
+hostAliases:
+  - ip: 10.96.0.48
+    hostnames:
+      - tsidp.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+service:
+  main:
+    ports:
+      http:
+        port: 80
+ingress:
+  main:
+    enabled: true
+    ingressClassName: "tailscale"
+    annotations:
+      tailscale.com/tags: tag:k8s,tag:media-app
+    hosts:
+      - host: audiobookshelf.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - hosts:
+          - audiobookshelf.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+persistence:
+  config:
+    enabled: true
+    type: hostPath
+    hostPath: /storage/services/audiobookshelf/config
+    mountPath: /config
+  metadata:
+    enabled: true
+    type: hostPath
+    hostPath: /storage/services/audiobookshelf/metadata
+    mountPath: /metadata
+  media:
+    enabled: true
+    type: hostPath
+    hostPath: /storage/services/audiobookshelf/audiobooks
+    mountPath: /audiobooks

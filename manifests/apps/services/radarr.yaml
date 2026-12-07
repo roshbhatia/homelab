@@ -1,0 +1,10 @@
+name: radarr
+namespace: radarr
+ingresses:
+  - releaseName: radarr-ingress
+    values:
+      name: radarr
+      port: 7878
+networkPolicy:
+  allowFromNamespaces:
+    - prowlarr

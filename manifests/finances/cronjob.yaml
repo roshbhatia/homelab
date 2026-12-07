@@ -1,0 +1,53 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: finances-updater
+  namespace: finances
+spec:
+  schedule: "17 * * * *"
+  timeZone: America/Los_Angeles
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 10
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 600
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          dnsConfig:
+            options:
+              - name: ndots
+                value: "1"
+          imagePullSecrets:
+            - name: ghcr-pull-secret
+          containers:
+            - name: updater
+              image: ghcr.io/roshbhatia/finances-updater:56454d7ac6265d0d63da36b0c33e98aee53b71c6
+              env:
+                - name: LUNCHMONEY_API_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: finances-credentials
+                      key: token
+                - name: GITHUB_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: finances-github
+                      key: password
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  cpu: "1"
+                  memory: 256Mi
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+          volumes:
+            - name: data
+              hostPath:
+                path: /storage/services/finances/data

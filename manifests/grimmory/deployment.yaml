@@ -1,0 +1,221 @@
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  name: grimmory-opds
+  namespace: grimmory
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  itemPath: vaults/Homelab/items/homelab.grimmory-opds
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grimmory
+  namespace: grimmory
+  labels:
+    app: grimmory
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: grimmory
+  template:
+    metadata:
+      labels:
+        app: grimmory
+    spec:
+      hostAliases:
+        - ip: 10.96.0.48
+          hostnames:
+            - tsidp.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+      initContainers:
+        - name: wait-for-database
+          image: busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+          command:
+            - /bin/sh
+            - -c
+            - until nc -z grimmory-db 3306; do sleep 2; done
+        - name: configure-pushread-proxy
+          image: busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+          env:
+            - name: OPDS_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: grimmory-opds
+                  key: username
+            - name: OPDS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: grimmory-opds
+                  key: password
+          command:
+            - /bin/sh
+            - -c
+            - |
+              credential=$(printf '%s:%s' "$OPDS_USERNAME" "$OPDS_PASSWORD" | base64 | tr -d '\n')
+              printf ':6061 {\n  route {\n    @opds path /api/v1/opds*\n    reverse_proxy @opds 127.0.0.1:6060 {\n      header_up Authorization "Basic %s"\n    }\n    respond 404\n  }\n}\n' "$credential" > /config/Caddyfile
+          volumeMounts:
+            - name: pushread-proxy-config
+              mountPath: /config
+      containers:
+        - name: grimmory
+          image: grimmory/grimmory:v3.5.1
+          ports:
+            - name: http
+              containerPort: 6060
+          env:
+            - name: USER_ID
+              value: "1000"
+            - name: GROUP_ID
+              value: "1000"
+            - name: TZ
+              value: UTC
+            - name: OIDC_ALLOW_UNSAFE_HOSTS
+              value: "true"
+            - name: DATABASE_HOST
+              value: grimmory-db
+            - name: DATABASE_PORT
+              value: "3306"
+            - name: DATABASE_NAME
+              value: grimmory
+            - name: DATABASE_USERNAME
+              value: grimmory
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: grimmory-db-password
+                  key: password
+            - name: DISK_TYPE
+              value: LOCAL
+          startupProbe:
+            httpGet:
+              path: /api/v1/healthcheck
+              port: http
+            failureThreshold: 10
+            periodSeconds: 30
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/v1/healthcheck
+              port: http
+            failureThreshold: 5
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /api/v1/healthcheck
+              port: http
+            failureThreshold: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+            - name: books
+              mountPath: /books
+            - name: bookdrop
+              mountPath: /bookdrop
+        - name: pushread-proxy
+          image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+          command:
+            - caddy
+          args:
+            - run
+            - --config
+            - /etc/caddy/Caddyfile
+            - --adapter
+            - caddyfile
+          ports:
+            - name: pushread
+              containerPort: 6061
+          livenessProbe:
+            tcpSocket:
+              port: pushread
+            periodSeconds: 30
+          readinessProbe:
+            tcpSocket:
+              port: pushread
+            periodSeconds: 10
+          volumeMounts:
+            - name: pushread-proxy-config
+              mountPath: /etc/caddy
+              readOnly: true
+      volumes:
+        - name: data
+          hostPath:
+            path: /storage/services/grimmory/data
+            type: DirectoryOrCreate
+        - name: books
+          hostPath:
+            path: /storage/services/books/library
+            type: Directory
+        - name: bookdrop
+          hostPath:
+            path: /storage/services/books/ingest
+            type: Directory
+        - name: pushread-proxy-config
+          emptyDir: {}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: grimmory-bookdrop-auto-import
+  namespace: grimmory
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 900
+      backoffLimit: 1
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+          dnsConfig:
+            options:
+              - name: ndots
+                value: "1"
+          containers:
+            - name: auto-import
+              image: python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+              command:
+                - python
+                - /scripts/auto-import.py
+              env:
+                - name: GRIMMORY_USERNAME
+                  valueFrom:
+                    secretKeyRef:
+                      name: grimmory-opds
+                      key: username
+                - name: GRIMMORY_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: grimmory-opds
+                      key: password
+                - name: GRIMMORY_LIBRARY_NAME
+                  value: Ebooks
+                - name: GRIMMORY_LIBRARY_PATH
+                  value: /books
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+          volumes:
+            - name: scripts
+              configMap:
+                name: grimmory-bookdrop-auto-import
+                defaultMode: 0555

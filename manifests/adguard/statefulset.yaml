@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: adguard
+  namespace: adguard
+spec:
+  serviceName: adguard-web
+  replicas: 1
+  selector:
+    matchLabels:
+      app: adguard
+  template:
+    metadata:
+      labels:
+        app: adguard
+    spec:
+      initContainers:
+        - name: seed-config
+          image: busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              config=/opt/adguardhome/conf/AdGuardHome.yaml
+              if [ ! -f "$config" ]; then
+                umask 077
+                sed "s|__ADGUARD_PASSWORD_HASH__|$ADGUARD_PASSWORD_HASH|" /seed/AdGuardHome.yaml > "$config.tmp"
+                mv "$config.tmp" "$config"
+              fi
+          env:
+            - name: ADGUARD_PASSWORD_HASH
+              valueFrom:
+                secretKeyRef:
+                  name: adguard-credentials
+                  key: password_hash
+          volumeMounts:
+            - name: conf
+              mountPath: /opt/adguardhome/conf
+            - name: seed
+              mountPath: /seed
+      containers:
+        - name: adguard
+          image: adguard/adguardhome:v1.0.0
+          ports:
+            - name: dns-udp
+              containerPort: 53
+              protocol: UDP
+            - name: dns-tcp
+              containerPort: 53
+              protocol: TCP
+            - name: web
+              containerPort: 3000
+              protocol: TCP
+          volumeMounts:
+            - name: conf
+              mountPath: /opt/adguardhome/conf
+            - name: work
+              mountPath: /opt/adguardhome/work
+          livenessProbe:
+            tcpSocket:
+              port: 53
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            tcpSocket:
+              port: 53
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: seed
+          configMap:
+            name: adguard-seed
+  volumeClaimTemplates:
+    - metadata:
+        name: conf
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 256Mi
+    - metadata:
+        name: work
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 1Gi

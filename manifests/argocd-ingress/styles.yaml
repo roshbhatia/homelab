@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-styles-cm
+  namespace: argocd
+data:
+  rose-pine.css: |
+    :root {
+      --rose-pine-base: #191724;
+      --rose-pine-surface: #1f1d2e;
+      --rose-pine-overlay: #26233a;
+      --rose-pine-border: #403d52;
+      --rose-pine-text: #e0def4;
+      --rose-pine-rose: #ebbcba;
+    }
+
+    body, .page {
+      background: var(--rose-pine-base);
+      color: var(--rose-pine-text);
+    }
+
+    .login {
+      background: var(--rose-pine-base) !important;
+    }
+
+    .sidebar, .top-bar, .login .login__box, .white-box, .sliding-panel__wrapper,
+    .argo-table-list__row {
+      background: var(--rose-pine-surface);
+      border-color: var(--rose-pine-border);
+      color: var(--rose-pine-text);
+    }
+
+    .sidebar a, .page__title, .login__text, .login__box a {
+      color: var(--rose-pine-rose);
+    }
+
+    .sidebar a:hover, .argo-table-list__row:hover {
+      background: var(--rose-pine-overlay);
+    }

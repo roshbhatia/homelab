@@ -1,0 +1,51 @@
+- name: Disable unnecessary system services
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  tasks:
+    - name: List all active services for audit
+      command: systemctl list-units --all --type=service --state=enabled --no-pager
+      register: enabled_services
+      changed_when: false
+    - name: Display enabled services
+      debug:
+        msg: "{{ enabled_services.stdout_lines }}"
+    - name: Disable motd-news services
+      systemd:
+        name: "{{ item }}"
+        enabled: no
+        state: stopped
+      loop:
+        - motd-news.service
+        - motd-news.timer
+      ignore_errors: yes
+    - name: Disable unneeded Ubuntu services
+      systemd:
+        name: "{{ item }}"
+        enabled: no
+        state: stopped
+      loop:
+        - snapd.service
+        - apport.service
+        - ubuntu-report.service
+        - popularity-contest.service
+      ignore_errors: yes
+    - name: Disable the retired node WireGuard tunnel
+      systemd:
+        name: wg-quick@wg0.service
+        enabled: no
+        state: stopped
+      ignore_errors: yes
+    - name: Disable systemd-networkd-wait-online (NetworkManager owns the links)
+      systemd:
+        name: systemd-networkd-wait-online.service
+        enabled: no
+        state: stopped
+      ignore_errors: yes
+
+    - name: Verify disabled services
+      command: systemctl list-units --all --type=service --state=enabled --no-pager
+      register: remaining_services
+      changed_when: false
+    - name: Display remaining enabled services
+      debug:
+        msg: "{{ remaining_services.stdout_lines }}"

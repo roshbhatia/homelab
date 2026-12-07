@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: qbittorrent
+helmCharts:
+  - name: qbittorrent
+    valuesFile: values.yaml
+    releaseName: qbittorrent
+    version: 14.6.0
+    repo: https://k8s-home-lab.github.io/helm-charts/
+    namespace: qbittorrent
+components:
+  - ../components/gluetun-protonvpn

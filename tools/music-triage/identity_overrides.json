@@ -1,0 +1,226 @@
+{
+ "Earth": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "Earth",
+  "who": "American drone/doom metal band (Dylan Carlson, Sub Pop)",
+  "action": "re-enrich",
+  "note": "Albums (Earth 2, Hex, The Bees Made Honey in the Lion's Skull) are Dylan Carlson's drone-metal Earth, not Earth, Wind & Fire.",
+  "confidence": "high"
+ },
+ "Spiro": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "Spiro",
+  "who": "English instrumental folk quartet from Bristol (Real World)",
+  "action": "re-enrich",
+  "note": "Kaleidophonica/Lightbox/Welcome Joy are the Bristol folk group Spiro; enrichment matched singer Sienna Spiro.",
+  "confidence": "high"
+ },
+ "２８１４": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "2814",
+  "who": "Vaporwave/dreampunk duo (HKE + t e l e p a t h)",
+  "action": "re-enrich",
+  "note": "新しい日の誕生, Rain Temple and 2814 are the classic 2814 vaporwave records; matched garbage __167__.",
+  "confidence": "high"
+ },
+ "坂本龍一": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "Ryuichi Sakamoto",
+  "who": "Japanese composer/pianist, YMO member, film scorer",
+  "action": "re-enrich",
+  "note": "05 and 1996 are Ryuichi Sakamoto solo works; matched garbage __167__.",
+  "confidence": "high"
+ },
+ "Simone": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "Simone Egeriis",
+  "who": "Danish pop singer, former child star",
+  "action": "re-enrich",
+  "note": "All four albums are Danish singer Simone Egeriis, not Brazilian duo Simone & Simaria.",
+  "confidence": "high"
+ },
+ "METZ": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "METZ",
+  "who": "Canadian noise-punk band from Toronto (Sub Pop)",
+  "action": "re-enrich",
+  "note": "Atlas Vending/Strange Peace/Up on Gravity Hill are the band METZ; enrichment matched Metallica.",
+  "confidence": "high"
+ },
+ "Drippin So Pretty": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "Drippin So Pretty",
+  "who": "US dark emo-rap (Davis Wilson), GBC-adjacent",
+  "action": "re-enrich",
+  "note": "Back from Hell/Flirt with Death/Betrayed are the real emo-rapper; enrich top-albums are an unrelated act.",
+  "confidence": "high"
+ },
+ "Compilations": {
+  "verdict": "JUNK",
+  "real_artist": null,
+  "who": "Aggregate placeholder folder, not an artist",
+  "action": "delete-junk",
+  "note": "Holds unrelated soundtracks/comps (Baby Driver OST, Ungodly Hour, kids-jazz); matched garbage 'Combinations'.",
+  "confidence": "high"
+ },
+ "Felix Lee": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "Felix Lee",
+  "who": "Experimental electronic producer, Drain Gang-adjacent",
+  "action": "re-enrich",
+  "note": "Incantations/Skullstepper are the Bladee-adjacent Felix Lee; enrichment cited Stray Kids' Felix and Peggy Lee.",
+  "confidence": "high"
+ },
+ "Tor": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "Tor",
+  "who": "Canadian electronic musician (Tor Sjogren), Vancouver",
+  "action": "re-enrich",
+  "note": "Blue Book/Drum Therapy/Oasis Sky are the Juno-winning producer Tor; enrichment matched Tory Lanez.",
+  "confidence": "high"
+ },
+ "Cassandra Jenkins": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "Cassandra Jenkins",
+  "who": "American indie singer-songwriter, NYC",
+  "action": "re-enrich",
+  "note": "My Light My Destroyer/Play Till You Win are hers; enrich top-albums are Conway Twitty's.",
+  "confidence": "high"
+ },
+ "Suicide": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "Suicide",
+  "who": "American proto-punk/synth duo (Alan Vega, Martin Rev)",
+  "action": "re-enrich",
+  "note": "American Supreme/Why Be Blue are the Vega-Rev duo Suicide; enrichment matched $uicideboy$.",
+  "confidence": "high"
+ },
+ "_": {
+  "verdict": "JUNK",
+  "real_artist": null,
+  "who": "Placeholder catch-all folder, not an artist",
+  "action": "delete-junk",
+  "note": "'_' holds numeric-ID placeholders plus a stray Cannonball Adderley record; an aggregate junk bucket.",
+  "confidence": "high"
+ },
+ "Jorge Ben": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "Jorge Ben",
+  "who": "Brazilian samba/MPB/soul-funk singer-songwriter",
+  "action": "re-enrich",
+  "note": "A Tábua de Esmeralda and A Banda do Zé Pretinho are Jorge Ben; enrichment matched George Benson.",
+  "confidence": "high"
+ },
+ "RAM": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "RAM (Koichi Yamazaki)",
+  "who": "Japanese electronic/BEMANI dance producer",
+  "action": "re-enrich",
+  "note": "'008' (2019, NNN Records) is by Japanese producer RAM/Koichi Yamazaki, not Rammstein.",
+  "confidence": "high"
+ },
+ "Audio": {
+  "verdict": "MISLABEL",
+  "real_artist": "Sonny Rollins",
+  "who": "American jazz tenor saxophonist",
+  "action": "flag",
+  "note": "Folder 'Audio' actually contains Sonny Rollins and the Big Brass (1958); belongs to Rollins, not Audioslave.",
+  "confidence": "high"
+ },
+ "Wir": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "Wir",
+  "who": "UK post-punk band Wire's early-90s alias",
+  "action": "re-enrich",
+  "note": "The First Letter (1991) is Wire recording as Wir; enrichment matched French duo Air.",
+  "confidence": "high"
+ },
+ "假假條": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "假假條 (JaJaTao)",
+  "who": "Chinese noise/sludge-rock band from Beijing",
+  "action": "re-enrich",
+  "note": "法利勝神經 is by Beijing noise-rock band JaJaTao; Latin-only lookup fell back to garbage __167__.",
+  "confidence": "high"
+ },
+ "Ur": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "Ur",
+  "who": "Berlin psych/stoner/punk experimental duo",
+  "action": "re-enrich",
+  "note": "'City of UR' (2022) is by Berlin band Ur, not Keith Urban.",
+  "confidence": "high"
+ },
+ "Enaid": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "Enaid",
+  "who": "Celtic new-age project (Diane/David Arkenstone)",
+  "action": "re-enrich",
+  "note": "'Avalon: A Celtic Legend' (2002) is by new-age act Enaid, not Ludovico Einaudi.",
+  "confidence": "high"
+ },
+ "島田奈美": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "島田奈美 (Nami Shimada)",
+  "who": "Japanese 1980s idol/city-pop singer",
+  "action": "re-enrich",
+  "note": "Real Japanese idol/city-pop singer mismatched to garbage __167__.",
+  "confidence": "high"
+ },
+ "Rotteen": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "Rotteen",
+  "who": "LapFox Trax electronic/breakcore project",
+  "action": "re-enrich",
+  "note": "'The Recovery of the Absolute Artifact' (2015) is a LapFox/Halley Labs release, not Rotting Christ.",
+  "confidence": "high"
+ },
+ "Victory Over the Sun": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "Victory Over the Sun",
+  "who": "Portland avant-garde/microtonal black metal (Vivian Tylińska)",
+  "action": "re-enrich",
+  "note": "'Nowherer' (2021) is by Victory Over the Sun, not labelmate Ragana.",
+  "confidence": "high"
+ },
+ "いきものがかり": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "いきものがかり (Ikimonogakari)",
+  "who": "Japanese pop/rock band",
+  "action": "re-enrich",
+  "note": "WHO? is Ikimonogakari's 9th studio album (2021); Deezer matched garbage __167__.",
+  "confidence": "high"
+ },
+ "新しい学校のリーダーズ": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "新しい学校のリーダーズ (ATARASHII GAKKO!)",
+  "who": "Japanese pop/dance idol group (88rising)",
+  "action": "re-enrich",
+  "note": "AG! Calling is ATARASHII GAKKO!'s 2024 album; Deezer matched garbage __167__.",
+  "confidence": "high"
+ },
+ "nearocker": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "nearocker",
+  "who": "Dariacore/hyperpop producer (Lost Frog Productions)",
+  "action": "re-enrich",
+  "note": "nearock 1 (2025) is nearocker's Lost Frog dariacore album; matched rockabilly act Bobby Molino.",
+  "confidence": "high"
+ },
+ "__": {
+  "verdict": "JUNK",
+  "real_artist": null,
+  "who": "Placeholder folder, no albums",
+  "action": "delete-junk",
+  "note": "Empty album list and a '__' folder name; not a real artist, matched garbage __167__.",
+  "confidence": "high"
+ },
+ "Koinophobia": {
+  "verdict": "WRONG_ENRICHMENT",
+  "real_artist": "Koinophobia",
+  "who": "Recent electronic/rock act",
+  "action": "re-enrich",
+  "note": "Degenerate is Koinophobia's own 2025 album; enrichment matched similarly-named 'Kopophobia'.",
+  "confidence": "medium"
+ }
+}

@@ -1,0 +1,61 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: router-admin
+spec:
+  selector:
+    app: router-admin
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: router-admin
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: router-admin
+  template:
+    metadata:
+      labels:
+        app: router-admin
+    spec:
+      containers:
+        - name: caddy
+          image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+          command: [caddy]
+          args: [reverse-proxy, --from, "http://:8080", --to, "__HOMELAB_SITE_LAN_ADDRESS_2__:80"]
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            tcpSocket:
+              port: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: router-admin
+  annotations:
+    homelab.io/expose: "false"
+    tailscale.com/tags: tag:k8s
+spec:
+  ingressClassName: tailscale
+  rules:
+    - host: router.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: router-admin
+                port:
+                  name: http
+  tls:
+    - hosts:
+        - router.__HOMELAB_SITE_TAILNET_DOMAIN_2__

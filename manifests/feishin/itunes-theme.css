@@ -1,0 +1,78 @@
+/* iTunes-style theme for Feishin.
+ *
+ * Feishin has no server-side theming: appearance lives in the app and persists
+ * per browser. Paste this into Settings -> General -> Custom CSS, and set the
+ * theme to Light there first. Kept in-repo so it survives a browser reset.
+ *
+ * Targets Feishin 1.13.0. It styles by CSS variable and structural class, so a
+ * Feishin update can break it; re-check after any image bump.
+ */
+
+:root {
+  /* iTunes 10-era chrome: warm greys, hairline borders, blue selection */
+  --main-bg: #ffffff;
+  --sidebar-bg: #e8e8e8;
+  --titlebar-bg: #d6d6d6;
+  --paper-bg: #ffffff;
+  --generic-border-color: #c8c8c8;
+
+  --main-fg: #1a1a1a;
+  --main-fg-secondary: #6b6b6b;
+  --btn-default-fg: #1a1a1a;
+
+  --primary-color: #2f7fd1;
+  --table-header-bg: #ededed;
+  --table-row-hover-bg: #f2f6fb;
+  --table-row-selected-bg: #2f7fd1;
+
+  /* dense rows — iTunes fits far more per screen than Feishin's default */
+  --table-row-height: 22px;
+  --content-padding: 8px;
+}
+
+/* Tighter, tabular track list */
+.ag-theme-alpine-dark,
+.ag-theme-alpine {
+  --ag-row-height: 22px;
+  --ag-header-height: 24px;
+  --ag-font-size: 12px;
+  --ag-font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  --ag-borders: none;
+  --ag-row-border-color: #ececec;
+  --ag-odd-row-background-color: #f7f7f7;
+  --ag-header-background-color: #ededed;
+  --ag-selected-row-background-color: #2f7fd1;
+}
+
+/* iTunes alternates row shading rather than drawing full grid lines */
+.ag-row-odd { background-color: #f7f7f7 !important; }
+.ag-row-even { background-color: #ffffff !important; }
+.ag-row-selected { color: #ffffff !important; }
+
+/* Column headers: small caps, hairline separator, no heavy chrome */
+.ag-header-cell {
+  font-size: 11px;
+  font-weight: 600;
+  border-right: 1px solid #dcdcdc;
+}
+
+/* Sidebar reads as a source list, not a nav rail */
+[class*="Sidebar"] {
+  background: linear-gradient(180deg, #ececec 0%, #e2e2e2 100%);
+  border-right: 1px solid #c8c8c8;
+  font-size: 12px;
+}
+
+/* Shrink the oversized album-art grid toward iTunes' tighter cover flow */
+[class*="GridCard"] { --card-width: 128px; }
+
+/* Player bar: light chrome, thin scrubber */
+[class*="Playerbar"] {
+  background: linear-gradient(180deg, #f0f0f0 0%, #dcdcdc 100%);
+  border-top: 1px solid #b8b8b8;
+  height: 56px;
+}
+
+/* Kill the full-bleed hero image on album pages; iTunes uses a small inline cover */
+[class*="LibraryHeader"] { max-height: 140px; }
+[class*="LibraryHeader"] img { max-height: 120px; max-width: 120px; }

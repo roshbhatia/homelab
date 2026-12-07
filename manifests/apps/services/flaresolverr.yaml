@@ -1,0 +1,5 @@
+name: flaresolverr
+namespace: flaresolverr
+networkPolicy:
+  allowFromNamespaces:
+    - prowlarr

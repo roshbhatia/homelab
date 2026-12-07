@@ -1,0 +1,26 @@
+server:
+  extraArgs:
+    - --insecure
+
+controller:
+  dynamicClusterDistribution: false
+  appResyncPeriod: "10"
+
+repoServer:
+  name: repo-server
+
+applicationSet:
+  replicas: 1
+
+global:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 999
+  networkPolicy:
+    create: false
+
+configs:
+  cm:
+    timeout.reconciliation: 30s
+    kustomize.buildOptions: --enable-helm
+    ui.cssurl: ./custom/rose-pine.css

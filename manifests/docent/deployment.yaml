@@ -1,0 +1,93 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: docent
+  namespace: docent
+  labels:
+    app: docent
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: docent
+  template:
+    metadata:
+      labels:
+        app: docent
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: docent
+          image: ghcr.io/danmunz/docent@sha256:ca933813b3e87553f76db74f542230e487734e080b46e16239af4d89adf49a13
+          imagePullPolicy: IfNotPresent
+          command: ["uv"]
+          args: ["run", "--no-sync", "python3", "server.py"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: DOCENT_TV_IP
+              value: __HOMELAB_SITE_LAN_ADDRESS_10__
+            - name: DOCENT_TV_MAC
+              value: __HOMELAB_SITE_DEVICE_ADDRESS_1__
+            - name: DOCENT_TV_PORT
+              value: "8002"
+            - name: DOCENT_PORT
+              value: "8000"
+            - name: DOCENT_DATA_DIR
+              value: /data
+            - name: HOME
+              value: /tmp
+            - name: UV_CACHE_DIR
+              value: /tmp/uv-cache
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            failureThreshold: 30
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: docent-data
+        - name: tmp
+          emptyDir: {}

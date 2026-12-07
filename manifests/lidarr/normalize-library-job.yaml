@@ -1,0 +1,54 @@
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: normalize-library
+  namespace: lidarr
+spec:
+  schedule: "0 3 * * *"
+  suspend: true
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+          dnsConfig:
+            options:
+              - name: ndots
+                value: "1"
+          containers:
+            - name: normalize
+              image: lscr.io/linuxserver/beets:2.14.1-ls361
+              command: ["sh", "-c"]
+              args:
+                - |
+                  LIDARR_API_KEY=$(grep -o '<ApiKey>[^<]*</ApiKey>' /lidarr-config/config.xml | sed 's/<[^>]*>//g')
+                  export LIDARR_API_KEY
+                  exec python3 -u /scripts/normalize.py
+              volumeMounts:
+                - name: music
+                  mountPath: /music
+                - name: script
+                  mountPath: /scripts
+                - name: lidarr-config
+                  mountPath: /lidarr-config
+                  readOnly: true
+          volumes:
+            - name: music
+              hostPath:
+                path: /storage/services/lidarr/music
+            - name: script
+              configMap:
+                name: normalize-library-script
+                defaultMode: 0755
+            - name: lidarr-config
+              hostPath:
+                path: /storage/services/lidarr/config

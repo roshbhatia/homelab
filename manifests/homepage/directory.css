@@ -1,0 +1,329 @@
+@font-face {
+  font-family: "Commit Mono";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@5.2.5/files/commit-mono-latin-400-normal.woff2")
+    format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Commit Mono";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@5.2.5/files/commit-mono-latin-700-normal.woff2")
+    format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: dark;
+  --base: #191724;
+  --text: #e0def4;
+  --subtle: #908caa;
+  --border: #403d52;
+  --foam: #9ccfd8;
+  --love: #eb6f92;
+  --rose: #ebbcba;
+}
+
+body {
+  font-family:
+    "Commit Mono", "SF Mono", "Consolas", "Courier New", monospace;
+  background: var(--base);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.page {
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.box {
+  border: 1px solid var(--text);
+  margin-bottom: -1px;
+}
+
+.bar {
+  border-bottom: 1px solid var(--text);
+  padding: 0.3rem 1rem;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  color: var(--subtle);
+  display: flex;
+  justify-content: space-between;
+}
+
+.title {
+  padding: 1.2rem 1rem 0.8rem;
+  text-align: center;
+  border-bottom: 1px solid var(--text);
+}
+
+.title h1 {
+  color: var(--rose);
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: 0.5em;
+  margin-right: -0.5em;
+}
+
+.title p {
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  color: var(--subtle);
+  margin-top: 0.3rem;
+}
+
+.meta {
+  padding: 0.3rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--subtle);
+  letter-spacing: 0.05em;
+}
+
+.section-bar {
+  border-bottom: 1px solid var(--text);
+  padding: 0.3rem 1rem;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  color: var(--subtle);
+  display: flex;
+  justify-content: space-between;
+}
+
+.row {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row-label {
+  width: 160px;
+  min-width: 160px;
+  padding: 0.4rem 1rem;
+  color: var(--subtle);
+  border-right: 1px solid var(--border);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+
+.row-value {
+  flex: 1;
+  padding: 0.4rem 1rem;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.row-value a {
+  color: var(--text);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-value a:hover {
+  text-decoration: underline;
+}
+
+.dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 0.6rem;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+
+.alt {
+  margin-left: 0.6rem;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--subtle);
+  border: 1px solid var(--border);
+  padding: 0 0.3rem;
+  flex-shrink: 0;
+}
+
+a.alt:hover {
+  color: var(--text);
+  border-color: var(--text);
+}
+
+.desc {
+  color: var(--subtle);
+  margin-left: auto;
+  padding-left: 1rem;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.footer {
+  padding: 0.3rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--subtle);
+}
+
+.planet {
+  text-align: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--text);
+  overflow: hidden;
+}
+
+.planet-name {
+  letter-spacing: 0.6em;
+}
+
+.planet pre {
+  display: inline-block;
+  text-align: left;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text);
+  font-family: "Commit Mono", monospace;
+}
+
+@media (max-width: 600px) {
+  .title h1 {
+    font-size: 1.4rem;
+    letter-spacing: 0.3em;
+  }
+  .row-label {
+    width: 120px;
+    min-width: 120px;
+  }
+  .desc {
+    display: none;
+  }
+  .planet pre {
+    font-size: 5px;
+  }
+}
+
+.bar,
+.meta,
+.footer,
+.section-bar {
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--foam);
+  outline-offset: 2px;
+}
+
+.service-list {
+  list-style: none;
+}
+
+.service-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.service-tools button,
+.footer button {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.service-tools button:hover,
+.footer button:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+#filter-panel {
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 1rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+#query {
+  font: inherit;
+  color: var(--text);
+  background: var(--base);
+  border: 1px solid var(--subtle);
+  padding: 0.35rem;
+  min-width: 0;
+}
+
+#message:not(:empty) {
+  color: var(--subtle);
+  padding: 0.45rem 1rem;
+}
+
+.row-label {
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.row-value details {
+  min-width: 0;
+}
+
+.row-value summary {
+  cursor: pointer;
+}
+
+.row-value code {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.row-value:has(details[open]) {
+  flex-wrap: wrap;
+}
+
+.row-value details[open] {
+  flex-basis: 100%;
+  margin: 0.35rem 0 0.2rem;
+}
+
+@media (max-width: 400px) {
+  .row-label {
+    width: 96px;
+    min-width: 96px;
+  }
+
+  .row-label,
+  .row-value {
+    padding-inline: 0.6rem;
+  }
+}

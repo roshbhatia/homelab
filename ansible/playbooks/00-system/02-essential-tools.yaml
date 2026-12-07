@@ -1,0 +1,48 @@
+- name: Install essential tools
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  tasks:
+    - name: Install APT packages
+      apt:
+        name:
+          - curl
+          - git
+          - golang
+          - htop
+          - iotop
+          - lm-sensors
+          - nfs-common
+          - smartmontools
+          - wget
+        state: present
+        update_cache: yes
+    - name: Configure SSH for 1Password integration
+      block:
+        - name: Create .ssh directory
+          file:
+            path: ~/.ssh
+            state: directory
+            mode: '0700'
+          become: no
+        - name: Configure SSH config for 1Password key agent
+          copy:
+            content: |
+              Host *
+                IdentityAgent ~/.1password/agent.sock
+                AddKeysToAgent yes
+                ControlMaster auto
+                ControlPath ~/.ssh/control-%h-%p-%r
+                ControlPersist 600
+            dest: ~/.ssh/config
+            mode: '0600'
+          become: no
+    - name: Enable smartmontools service
+      service:
+        name: smartmontools
+        state: started
+        enabled: yes
+    - name: Install Neovim via sysinit script
+      shell: curl -fsSL https://raw.githubusercontent.com/roshbhatia/sysinit/main/setup/neovim.sh | bash
+      args:
+        executable: /bin/bash
+      become: no

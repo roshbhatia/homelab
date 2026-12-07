@@ -1,0 +1,3 @@
+- import_playbook: 00-system/all.yaml
+- import_playbook: 01-k0s/all.yaml
+- import_playbook: 02-k8s/all.yaml

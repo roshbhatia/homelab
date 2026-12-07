@@ -1,0 +1,4 @@
+name: dagger
+namespace: dagger
+networkPolicy:
+  allowFromNamespaces: []

@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: navidrome
+  namespace: navidrome
+  labels:
+    app: navidrome
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: navidrome
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: navidrome
+    spec:
+      containers:
+        - name: navidrome
+          image: deluan/navidrome:0.64.2
+          ports:
+            - containerPort: 4533
+              name: http
+          env:
+            - name: ND_MUSICFOLDER
+              value: /music
+            - name: ND_DATAFOLDER
+              value: /data
+            - name: ND_PLAYLISTSPATH
+              value: /data/playlists
+            - name: ND_LOGLEVEL
+              value: info
+            - name: ND_SESSIONTIMEOUT
+              value: 24h
+            - name: ND_DEFAULTTHEME
+              value: Rosé Pine
+            - name: ND_ENABLETRANSCODINGCONFIG
+              value: "true"
+            - name: ND_TRANSCODINGCACHESIZE
+              value: 500MB
+            - name: ND_DEFAULTADMINPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: navidrome-credentials
+                  key: password
+          startupProbe:
+            httpGet:
+              path: /
+              port: 4533
+            periodSeconds: 10
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 4533
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 4533
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: music
+              mountPath: /music
+              readOnly: true
+      volumes:
+        - name: data
+          hostPath:
+            path: /storage/services/navidrome/data
+        - name: music
+          hostPath:
+            path: /storage/services/lidarr/music

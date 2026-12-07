@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lan-expose
+  namespace: gateway
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: lan-expose
+rules:
+  - apiGroups: [""]
+    resources: [services]
+    verbs: [get, list]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses]
+    verbs: [list]
+  - apiGroups: ["gateway.networking.k8s.io"]
+    resources: [httproutes]
+    verbs: [get, list, create, update, patch, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: lan-expose
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: lan-expose
+subjects:
+  - kind: ServiceAccount
+    name: lan-expose
+    namespace: gateway
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: lan-expose
+  namespace: gateway
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 120
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          serviceAccountName: lan-expose
+          containers:
+            - name: reconcile
+              image: alpine/k8s:1.37.2
+              command: [/bin/sh, /etc/lan-expose/reconcile.sh]
+              volumeMounts:
+                - name: config
+                  mountPath: /etc/lan-expose
+                  readOnly: true
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                capabilities:
+                  drop: [ALL]
+          volumes:
+            - name: config
+              configMap:
+                name: lan-expose
+                defaultMode: 0555

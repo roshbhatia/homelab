@@ -1,0 +1,100 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: purge-low-bitrate
+  namespace: lidarr
+spec:
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      initContainers:
+        - name: install-ffprobe
+          image: alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+          command:
+            - sh
+            - -c
+            - apk add --no-cache ffmpeg && cp /usr/bin/ffprobe /tools/ffprobe
+          volumeMounts:
+            - name: tools
+              mountPath: /tools
+      containers:
+        - name: purge
+          image: python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+          command: ["python3", "/scripts/purge.py"]
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+          volumeMounts:
+            - name: music
+              mountPath: /music
+            - name: tools
+              mountPath: /usr/local/bin/ffprobe
+              subPath: ffprobe
+            - name: script
+              mountPath: /scripts
+      volumes:
+        - name: music
+          hostPath:
+            path: /storage/services/lidarr/music
+        - name: tools
+          emptyDir: {}
+        - name: script
+          configMap:
+            name: purge-low-bitrate-script
+            defaultMode: 0755
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: purge-low-bitrate-script
+  namespace: lidarr
+data:
+  purge.py: |
+    import os, subprocess, json, sys
+
+    MUSIC_DIR   = "/music"
+    MIN_BITRATE = 290_000   # bps — catches everything below 320k (128k/192k/256k)
+    EXTENSIONS  = {".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wma"}
+
+    deleted = []
+    errors  = []
+    scanned = 0
+
+    for root, dirs, files in os.walk(MUSIC_DIR):
+        for fname in files:
+            ext = os.path.splitext(fname)[1].lower()
+            if ext not in EXTENSIONS:
+                continue
+            path = os.path.join(root, fname)
+            scanned += 1
+            try:
+                out = subprocess.check_output(
+                    ["ffprobe", "-v", "quiet", "-print_format", "json",
+                     "-show_streams", path],
+                    stderr=subprocess.DEVNULL, timeout=10
+                )
+                data   = json.loads(out)
+                stream = next((s for s in data.get("streams", [])
+                               if s.get("codec_type") == "audio"), None)
+                if stream is None:
+                    continue
+                bitrate = int(stream.get("bit_rate") or
+                              data.get("format", {}).get("bit_rate", 0))
+                if bitrate and bitrate < MIN_BITRATE:
+                    os.remove(path)
+                    deleted.append((bitrate // 1000, path))
+                    print(f"DELETED [{bitrate//1000}k]: {path}")
+            except subprocess.TimeoutExpired:
+                errors.append(path)
+            except Exception as e:
+                errors.append(f"{path}: {e}")
+
+    print(f"\n--- Done ---")
+    print(f"Scanned : {scanned}")
+    print(f"Deleted : {len(deleted)}")
+    if errors:
+        print(f"Errors  : {len(errors)}")
+        for e in errors[:20]:
+            print(f"  {e}")

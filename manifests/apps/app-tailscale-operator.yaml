@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tailscale-operator
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/roshbhatia/homelab.git
+    targetRevision: main
+    path: manifests/tailscale-operator
+    kustomize:
+      patches:
+        - target:
+            kind: HelmRelease
+            name: tailscale-operator
+          patch: |-
+            - op: replace
+              path: /apiVersion
+              value: helm.sh/v1
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tailscale
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

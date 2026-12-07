@@ -1,0 +1,5 @@
+---
+wezterm_remote_interface: cli
+wezterm_release: remote-sessions-20261118
+wezterm_package: wezterm-headless_20261118-1_amd64.deb
+wezterm_package_sha256: 8a8e2258aa0b753fdf991ed763c0cc62d8b44b31fe161a2c129395e5fb3e67c8

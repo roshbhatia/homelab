@@ -1,0 +1,9 @@
+name: homepage
+namespace: homepage
+ingresses:
+  - releaseName: homepage-ingress
+    values:
+      name: homepage
+      port: 80
+networkPolicy:
+  allowFromNamespaces: []

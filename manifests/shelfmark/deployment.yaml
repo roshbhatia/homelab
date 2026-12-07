@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shelfmark
+  namespace: shelfmark
+  labels:
+    app: shelfmark
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: shelfmark
+  template:
+    metadata:
+      labels:
+        app: shelfmark
+    spec:
+      hostAliases:
+        - ip: 10.96.0.48
+          hostnames:
+            - tsidp.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+      containers:
+        - name: shelfmark
+          image: ghcr.io/calibrain/shelfmark:1.7.0
+          ports:
+            - containerPort: 8084
+          env:
+            - name: TZ
+              value: "America/Los_Angeles"
+            - name: CONFIG_DIR
+              value: /config
+            - name: INGEST_DIR
+              value: /books
+            - name: PROWLARR_URL
+              value: http://prowlarr.prowlarr.svc.cluster.local:9696
+            - name: PROWLARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: prowlarr-credentials
+                  key: api_key
+            - name: PROWLARR_ENABLED
+              value: "true"
+            - name: PROWLARR_TORRENT_CLIENT
+              value: qbittorrent
+            - name: QBITTORRENT_URL
+              value: http://qbittorrent.qbittorrent.svc.cluster.local:8080
+            - name: QBITTORRENT_CATEGORY
+              value: shelfmark-books
+            - name: QBITTORRENT_CATEGORY_AUDIOBOOK
+              value: shelfmark-audiobooks
+            - name: QBITTORRENT_DOWNLOAD_DIR
+              value: /downloads/shelfmark
+            - name: MAX_CONCURRENT_DOWNLOADS
+              value: "1"
+            - name: DESTINATION_AUDIOBOOK
+              value: /audiobooks
+            - name: FILE_ORGANIZATION_AUDIOBOOK
+              value: organize
+            - name: TEMPLATE_AUDIOBOOK_ORGANIZE
+              value: "{Author}/{Title}/{Title}{ - Part }{PartNumber}"
+            - name: CALIBRE_WEB_URL
+              value: https://grimmory.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+            - name: AUDIOBOOK_LIBRARY_URL
+              value: https://audiobookshelf.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 8084
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8084
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: books
+              mountPath: /books
+            - name: audiobooks
+              mountPath: /audiobooks
+            - name: torrent-downloads
+              mountPath: /downloads
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+      volumes:
+        - name: config
+          hostPath:
+            path: /storage/services/shelfmark/config
+        - name: books
+          hostPath:
+            path: /storage/services/books/ingest
+        - name: audiobooks
+          hostPath:
+            path: /storage/services/audiobookshelf/audiobooks
+        - name: torrent-downloads
+          hostPath:
+            path: /storage/services/qbittorrent/downloads

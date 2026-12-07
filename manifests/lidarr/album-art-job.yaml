@@ -1,0 +1,136 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: album-art-backfill
+  namespace: lidarr
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+      containers:
+        - name: art
+          image: lscr.io/linuxserver/beets:2.14.1-ls361
+          command: ["sh", "-c"]
+          args:
+            - |
+              LIDARR_API_KEY=$(grep -o '<ApiKey>[^<]*</ApiKey>' /lidarr-config/config.xml | sed 's/<[^>]*>//g')
+              export LIDARR_API_KEY
+              exec python3 /scripts/art.py
+          volumeMounts:
+            - name: music
+              mountPath: /music
+            - name: script
+              mountPath: /scripts
+            - name: lidarr-config
+              mountPath: /lidarr-config
+              readOnly: true
+      volumes:
+        - name: music
+          hostPath:
+            path: /storage/services/lidarr/music
+        - name: script
+          configMap:
+            name: album-art-script
+            defaultMode: 0755
+        - name: lidarr-config
+          hostPath:
+            path: /storage/services/lidarr/config
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: album-art-script
+  namespace: lidarr
+data:
+  art.py: |
+    import json, os, sys, time, urllib.request, urllib.error
+
+    MUSIC_DIR   = "/music"
+    LIDARR_BASE = "http://lidarr.lidarr.svc.cluster.local:8686"
+    LIDARR_KEY  = os.environ.get("LIDARR_API_KEY", "")
+    CAA         = "https://coverartarchive.org/release-group/{}/front-500"
+    IMG_EXTS    = (".jpg", ".jpeg", ".png", ".webp")
+    THROTTLE    = 1.0   # Cover Art Archive asks for <1 req/sec sustained
+
+    if not LIDARR_KEY:
+        print("FATAL: LIDARR_API_KEY not set"); sys.exit(2)
+
+    def lidarr(path):
+        r = urllib.request.Request(LIDARR_BASE + path)
+        r.add_header("X-Api-Key", LIDARR_KEY)
+        try:
+            with urllib.request.urlopen(r, timeout=120) as x:
+                return json.loads(x.read() or b"null")
+        except Exception as e:
+            print(f"  lidarr error {path}: {e}")
+            return None
+
+    def has_image(d):
+        try:
+            return any(f.lower().endswith(IMG_EXTS) for f in os.listdir(d))
+        except OSError:
+            return True   # unreadable: leave it alone
+
+    print("Fetching albums from Lidarr…")
+    albums = lidarr("/api/v1/album") or []
+    print(f"  {len(albums)} albums")
+
+    targets = {}
+    artists = lidarr("/api/v1/artist") or []
+    print(f"  {len(artists)} artists, resolving folders…")
+    for a in artists:
+        tfs = lidarr(f"/api/v1/trackfile?artistId={a['id']}") or []
+        for t in tfs:
+            p = t.get("path")
+            if p and t.get("albumId"):
+                targets.setdefault(t["albumId"], set()).add(os.path.dirname(p))
+
+    mbid = {a["id"]: a.get("foreignAlbumId") for a in albums}
+    todo = []
+    for aid, dirs in targets.items():
+        for d in dirs:
+            if mbid.get(aid) and not has_image(d):
+                todo.append((mbid[aid], d))
+    todo = sorted(set(todo))
+    print(f"\n{len(todo)} album folders need cover art\n")
+
+    got = missing = failed = 0
+    for i, (rg, d) in enumerate(todo, 1):
+        dest = os.path.join(d, "cover.jpg")
+        try:
+            req = urllib.request.Request(CAA.format(rg))
+            req.add_header("User-Agent", "homelab-art-backfill/1.0 ( github.com/roshbhatia/homelab )")
+            with urllib.request.urlopen(req, timeout=45) as r:
+                data = r.read()
+            if not data:
+                missing += 1
+            else:
+                tmp = dest + ".part"
+                with open(tmp, "wb") as f:
+                    f.write(data)
+                os.replace(tmp, dest)      # atomic: never a half-written cover
+                got += 1
+                print(f"[{i}/{len(todo)}] {d.replace(MUSIC_DIR + '/', '')[-70:]}")
+        except urllib.error.HTTPError as e:
+            missing += 1 if e.code == 404 else 0
+            failed  += 0 if e.code == 404 else 1
+        except Exception as e:
+            failed += 1
+            print(f"  error {rg}: {e}")
+        time.sleep(THROTTLE)
+
+    print(f"\n--- Album art backfill ---")
+    print(f"  Fetched      : {got}")
+    print(f"  No art on CAA: {missing}")
+    print(f"  Errors       : {failed}")
+    print("ART_DONE")

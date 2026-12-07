@@ -1,0 +1,10 @@
+- name: Install the WezTerm fork and persistent terminal runtime
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  vars_files:
+    - vars/ttyd-terminal.yaml
+    - vars/wezterm.yaml
+  tasks:
+    - name: Install the pinned WezTerm fork and persistent mux
+      include_tasks: tasks/wezterm.yaml
+      tags: [terminal-theme, native-mux]

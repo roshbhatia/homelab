@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: argocd-server
+  namespace: argocd
+  annotations:
+    homelab.io/expose: "false"
+spec:
+  ingressClassName: tailscale
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: argocd-server
+                port:
+                  name: http
+      host: argocd.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+  tls:
+    - hosts:
+        - argocd.__HOMELAB_SITE_TAILNET_DOMAIN_2__

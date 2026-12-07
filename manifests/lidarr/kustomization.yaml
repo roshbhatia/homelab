@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - normalize-library-job.yaml
+configMapGenerator:
+  - name: normalize-library-script
+    namespace: lidarr
+    files:
+      - normalize.py=scripts/normalize-library.py
+    options:
+      disableNameSuffixHash: true
+helmCharts:
+  - name: lidarr
+    valuesFile: values.yaml
+    releaseName: lidarr
+    version: 15.4.0
+    repo: https://k8s-home-lab.github.io/helm-charts/
+    namespace: lidarr

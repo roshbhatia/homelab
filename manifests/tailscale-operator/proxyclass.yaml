@@ -1,0 +1,15 @@
+apiVersion: tailscale.com/v1alpha1
+kind: ProxyClass
+metadata:
+  name: ndots-one
+spec:
+  statefulSet:
+    pod:
+      tailscaleContainer:
+        env:
+          - name: TS_DEBUG_DISABLE_UDP_GSO
+            value: "true"
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"

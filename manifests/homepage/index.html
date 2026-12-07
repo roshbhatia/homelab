@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>__HOMELAB_SITE_SITE_HOST_1__ // MACHINE REPORT</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/directory.css" />
+    <script src="/directory.js" defer></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="box">
+        <div class="bar">
+          <span>HOMELAB CONTROL SYSTEM</span>
+          <span>K0S // ARGOCD // TAILSCALE</span>
+        </div>
+        <div class="planet" aria-hidden="true"><pre>
+                                             ___
+                                          ,o88888
+                                       ,o8888888'
+                 ,:o:o:oooo.        ,8O88Pd8888"
+             ,.::.::o:ooooOoOoO. ,oO8O8Pd888'"
+           ,.:.::o:ooOoOoOO8O8OOo.8OOPd8O8O"
+          , ..:.::o:ooOoOOOO8OOOOo.FdO8O8"
+         , ..:.::o:ooOoOO8O888O8O,COCOO"
+        , . ..:.::o:ooOoOOOO8OOOOCOCO"
+        . . [<span class="planet-name">__HOMELAB_SITE_SITE_HOST_1__</span> ].,COo
+        .  .. ..:.::o:ooooOoCoCCC"o:o
+            . ..:.::o:o:,cooooCo"oo:o:
+         `   . . ..:.:cocoooo"'o:o:::'
+         .`   . ..::ccccoc"'o:o:o:::'
+        :.:.    ,c:cccc"':.:.:.:.:.'
+      ..:.:"'`::::c:"'..:.:.:.:.:.'
+    ...:.'.:.::::"'    . . . . .'
+   .. . ....:."' `   .  . . ''
+ . . . ...."'
+ .. . ."'
+.</pre></div>
+        <div class="title">
+          <h1>__HOMELAB_SITE_SITE_HOST_1__</h1>
+          <p>MACHINE REPORT &mdash; SERVICE DIRECTORY</p>
+        </div>
+        <div class="meta">
+          <time id="updated">LOADING...</time>
+          <span>__HOMELAB_SITE_TAILNET_DOMAIN_1__</span>
+        </div>
+      </header>
+
+      <section class="box" aria-labelledby="services-heading">
+        <div class="section-bar">
+          <span id="services-heading">SERVICES</span>
+          <div class="service-tools">
+            <button id="filter-toggle" type="button" aria-expanded="false" aria-controls="filter-panel">FILTER</button>
+            <span id="count"></span>
+          </div>
+        </div>
+        <div id="filter-panel" role="search" aria-label="Service directory" hidden>
+          <label for="query">Search services</label>
+          <input id="query" type="search" autocomplete="off" aria-controls="services" />
+        </div>
+        <p id="message" role="status"></p>
+        <ul id="services" class="service-list" role="list" aria-label="Services"></ul>
+        <noscript><p>Enable JavaScript to load the service directory.</p></noscript>
+      </section>
+
+      <footer class="box">
+        <div class="footer">
+          <span>END TRANSMISSION</span>
+          <button id="refresh" type="button" aria-label="Refresh directory">REFRESH DIRECTORY</button>
+        </div>
+      </footer>
+    </main>
+
+    <template id="service-row">
+      <li class="row">
+        <h2 class="row-label"></h2>
+        <div class="row-value">
+          <span class="dot" aria-hidden="true"></span>
+          <details class="alt" hidden>
+            <summary aria-label="Cluster address">SVC</summary>
+            <code></code>
+          </details>
+          <p class="desc" hidden></p>
+        </div>
+      </li>
+    </template>
+  </body>
+</html>

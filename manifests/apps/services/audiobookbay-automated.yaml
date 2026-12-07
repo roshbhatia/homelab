@@ -1,0 +1,9 @@
+name: audiobookbay-automated
+namespace: audiobookbay-automated
+ingresses:
+  - releaseName: audiobookbay-automated-ingress
+    values:
+      name: audiobookbay-automated
+      port: 5078
+networkPolicy:
+  allowFromNamespaces: []

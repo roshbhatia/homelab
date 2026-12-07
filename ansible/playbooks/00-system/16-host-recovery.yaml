@@ -1,0 +1,176 @@
+- name: Configure host stall detection, evidence capture and self-recovery
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  vars:
+    hung_task_timeout_secs: 300
+    hung_task_panic: yes
+    panic_reboot_secs: 30
+    runtime_watchdog_sec: 60
+    # while userspace is starved. Set to "<ip>:<port>" to enable, e.g.
+    # "__HOMELAB_SITE_LAN_ADDRESS_3__:6666", and run `nc -ul 6666` on the receiver.
+    netconsole_target: ""
+    psi_log_path: /var/log/psi-sampler.log
+
+  tasks:
+    - name: Detect blocked tasks and reboot out of an unrecoverable stall
+      sysctl:
+        name: "{{ item.name }}"
+        value: "{{ item.value }}"
+        sysctl_file: /etc/sysctl.d/99-host-recovery.conf
+        sysctl_set: yes
+        reload: yes
+        state: present
+      loop:
+        - { name: kernel.hung_task_timeout_secs, value: "{{ hung_task_timeout_secs }}" }
+        - { name: kernel.hung_task_panic, value: "{{ 1 if hung_task_panic else 0 }}" }
+        - { name: kernel.panic, value: "{{ panic_reboot_secs }}" }
+        - { name: kernel.panic_on_oops, value: "1" }
+
+    - name: Enable the hardware watchdog so a starved userspace resets the board
+      lineinfile:
+        path: /etc/systemd/system.conf
+        regexp: '^#?RuntimeWatchdogSec='
+        line: "RuntimeWatchdogSec={{ runtime_watchdog_sec }}"
+      notify: Reload systemd
+
+    - name: Bound how long a hung shutdown may block the reboot
+      lineinfile:
+        path: /etc/systemd/system.conf
+        regexp: '^#?RebootWatchdogSec='
+        line: 'RebootWatchdogSec=10min'
+      notify: Reload systemd
+
+    - name: Persist the journal across reboots so stall evidence survives
+      lineinfile:
+        path: /etc/systemd/journald.conf
+        regexp: '^#?Storage='
+        line: 'Storage=persistent'
+      notify: Restart journald
+
+    - name: Cap journal size so the root disk cannot fill
+      lineinfile:
+        path: /etc/systemd/journald.conf
+        regexp: '^#?SystemMaxUse='
+        line: 'SystemMaxUse=2G'
+      notify: Restart journald
+
+    - name: Create the persistent journal directory
+      file:
+        path: /var/log/journal
+        state: directory
+        owner: root
+        group: systemd-journal
+        mode: '2755'
+      notify: Restart journald
+
+    - name: Install the pressure-stall sampler
+      copy:
+        src: psi-sampler.sh
+        dest: /usr/local/bin/psi-sampler.sh
+        owner: root
+        group: root
+        mode: '0755'
+      notify: Restart psi-sampler
+
+    - name: Define the pressure-stall sampler service
+      copy:
+        dest: /etc/systemd/system/psi-sampler.service
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          [Unit]
+          Description=Sample PSI and blocked-task state to the root disk
+          After=local-fs.target
+
+          [Service]
+          Type=simple
+          Environment=PSI_SAMPLE_LOG={{ psi_log_path }}
+          Environment=PSI_SAMPLE_INTERVAL=10
+          ExecStart=/usr/local/bin/psi-sampler.sh
+          Restart=always
+          RestartSec=5
+          Nice=-5
+          IOSchedulingClass=realtime
+          IOSchedulingPriority=0
+
+          [Install]
+          WantedBy=multi-user.target
+      notify:
+        - Reload systemd
+        - Restart psi-sampler
+
+    - name: Rotate the sampler log
+      copy:
+        dest: /etc/logrotate.d/psi-sampler
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          {{ psi_log_path }} {
+              daily
+              rotate 14
+              compress
+              missingok
+              notifempty
+              copytruncate
+          }
+
+    - name: Enable and start the pressure-stall sampler
+      systemd:
+        name: psi-sampler.service
+        enabled: yes
+        state: started
+        daemon_reload: yes
+
+    - name: Throttle the JMicron USB-SATA bridge that backs the ZFS pool
+      copy:
+        dest: /etc/udev/rules.d/60-usb-storage-throttle.rules
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          ACTION=="add|change", SUBSYSTEM=="block", ENV{ID_VENDOR_ID}=="152d", ENV{ID_MODEL_ID}=="0578", ATTR{queue/max_sectors_kb}="240", ATTR{queue/nr_requests}="64", ATTR{queue/read_ahead_kb}="128"
+          ACTION=="add|change", SUBSYSTEM=="scsi_device", ATTRS{idVendor}=="152d", ATTRS{idProduct}=="0578", ATTR{queue_depth}="4"
+      notify: Reload udev
+
+    - name: Configure netconsole to ship kernel logs off-box
+      when: netconsole_target | length > 0
+      block:
+        - name: Set the netconsole module parameters
+          copy:
+            dest: /etc/modprobe.d/netconsole.conf
+            owner: root
+            group: root
+            mode: '0644'
+            content: |
+              options netconsole netconsole=@/,{{ netconsole_target.split(':')[1] }}@{{ netconsole_target.split(':')[0] }}/
+
+        - name: Load netconsole at boot
+          copy:
+            dest: /etc/modules-load.d/netconsole.conf
+            owner: root
+            group: root
+            mode: '0644'
+            content: |
+              netconsole
+
+  handlers:
+    - name: Reload systemd
+      systemd:
+        daemon_reload: yes
+
+    - name: Restart journald
+      systemd:
+        name: systemd-journald
+        state: restarted
+
+    - name: Restart psi-sampler
+      systemd:
+        name: psi-sampler.service
+        state: restarted
+        daemon_reload: yes
+
+    - name: Reload udev
+      command: udevadm control --reload-rules
+      changed_when: true

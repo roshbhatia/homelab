@@ -1,0 +1,162 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: romm
+  namespace: romm
+  labels:
+    app: romm
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: romm
+  template:
+    metadata:
+      labels:
+        app: romm
+    spec:
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+      initContainers:
+        - name: fix-ownership
+          image: busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              mkdir -p /romm/library/roms /romm/library/bios
+              chown 1000:1000 \
+                /romm/library /romm/library/roms /romm/library/bios \
+                /romm/assets /romm/config /romm/resources
+          volumeMounts:
+            - name: library
+              mountPath: /romm/library
+            - name: assets
+              mountPath: /romm/assets
+            - name: config
+              mountPath: /romm/config
+            - name: resources
+              mountPath: /romm/resources
+        - name: wait-for-datastores
+          image: busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+          command:
+            - /bin/sh
+            - -c
+            - |
+              until nc -z romm-db 3306; do sleep 2; done
+              until nc -z romm-redis 6379; do sleep 2; done
+      containers:
+        - name: romm
+          image: rommapp/romm:5.4.1
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: TZ
+              value: UTC
+            - name: DB_HOST
+              value: romm-db
+            - name: DB_PORT
+              value: "3306"
+            - name: DB_NAME
+              value: romm
+            - name: DB_USER
+              value: romm
+            - name: DB_PASSWD
+              valueFrom:
+                secretKeyRef:
+                  name: romm-db-password
+                  key: password
+            - name: REDIS_HOST
+              value: romm-redis
+            - name: REDIS_PORT
+              value: "6379"
+            - name: ROMM_AUTH_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: romm
+                  key: auth-secret-key
+            - name: ROMM_PORT
+              value: "8080"
+            - name: ROMM_BASE_URL
+              value: https://romm.__HOMELAB_SITE_SITE_DOMAIN_1__
+            - name: ROMM_SESSION_SECURE_COOKIE
+              value: "true"
+            - name: HASHEOUS_API_ENABLED
+              value: "true"
+            - name: PLAYMATCH_API_ENABLED
+              value: "true"
+            - name: HLTB_API_ENABLED
+              value: "true"
+            - name: SCAN_WORKERS
+              value: "4"
+            - name: WEB_SERVER_CONCURRENCY
+              value: "4"
+            - name: ENABLE_SCHEDULED_RESCAN
+              value: "true"
+            - name: SCHEDULED_RESCAN_CRON
+              value: "0 3 * * *"
+            - name: ENABLE_SCHEDULED_CLEANUP_ORPHANED_RESOURCES
+              value: "true"
+          startupProbe:
+            httpGet:
+              path: /api/heartbeat
+              port: http
+            failureThreshold: 30
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/heartbeat
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /api/heartbeat
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: library
+              mountPath: /romm/library
+            - name: assets
+              mountPath: /romm/assets
+            - name: config
+              mountPath: /romm/config
+            - name: resources
+              mountPath: /romm/resources
+      volumes:
+        - name: library
+          hostPath:
+            path: /storage/services/romm/library
+            type: DirectoryOrCreate
+        - name: assets
+          hostPath:
+            path: /storage/services/romm/assets
+            type: DirectoryOrCreate
+        - name: config
+          hostPath:
+            path: /storage/services/romm/config
+            type: DirectoryOrCreate
+        - name: resources
+          hostPath:
+            path: /storage/services/romm/resources
+            type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: romm
+  namespace: romm
+spec:
+  selector:
+    app: romm
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

@@ -1,0 +1,8 @@
+- import_playbook: 00-kubectl.yaml
+- import_playbook: 01-k0s-install.yaml
+- import_playbook: 02-k0s-config.yaml
+- import_playbook: 03-zfs-storage.yaml
+- import_playbook: 04-kubevirt-prereqs.yaml
+- import_playbook: 05-kubecolor.yaml
+- import_playbook: 06-cilium-proxy-sysctl.yaml
+- import_playbook: 07-runner-tools.yaml

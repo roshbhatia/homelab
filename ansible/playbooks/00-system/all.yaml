@@ -1,0 +1,17 @@
+- import_playbook: 00-user-setup.yaml
+- import_playbook: 01-base-packages.yaml
+- import_playbook: 02-essential-tools.yaml
+- import_playbook: 02-wezterm.yaml
+- import_playbook: 03-machine-report.yaml
+- import_playbook: 04-nosleep.yaml
+- import_playbook: 05-docker.yaml
+- import_playbook: 06-helm.yaml
+- import_playbook: 07-disable-services.yaml
+- import_playbook: 08-ttyd.yaml
+- import_playbook: 09-avahi.yaml
+- import_playbook: 10-github-cli.yaml
+- import_playbook: 11-opencode.yaml
+- import_playbook: 13-samba.yaml
+- import_playbook: 14-k9s.yaml
+- import_playbook: 15-snapshots.yaml
+- import_playbook: 16-host-recovery.yaml

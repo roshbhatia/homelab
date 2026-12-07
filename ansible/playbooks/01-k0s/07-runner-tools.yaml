@@ -1,0 +1,55 @@
+- name: Prepare private runner clients
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  tasks:
+    - name: Install runner client dependencies
+      ansible.builtin.apt:
+        name:
+          - openssh-client
+          - curl
+          - ca-certificates
+        state: present
+
+    - name: Create the k0s runtime configuration directory
+      ansible.builtin.file:
+        path: /etc/k0s/containerd.d
+        state: directory
+        mode: '0755'
+
+    - name: Give non-root guest processes access to assigned devices
+      ansible.builtin.copy:
+        dest: /etc/k0s/containerd.d/kubevirt-devices.toml
+        mode: '0644'
+        content: |
+          version = 3
+          [plugins."io.containerd.cri.v1.runtime"]
+            device_ownership_from_security_context = true
+
+    - name: Wait for k0s to merge the device ownership setting
+      ansible.builtin.wait_for:
+        path: /run/k0s/containerd-cri.toml
+        search_regex: 'device_ownership_from_security_context = true'
+        timeout: 60
+
+    - name: Install virtctl matching the cluster KubeVirt version
+      ansible.builtin.get_url:
+        url: https://github.com/kubevirt/kubevirt/releases/download/v1.10.0/virtctl-v1.10.0-linux-amd64
+        dest: /usr/local/bin/virtctl
+        checksum: sha256:a46a344917e7131c5bdebcc186804b16127b9b6606525e39beacfbb9e326e737
+        mode: '0755'
+
+    - name: Verify hardware virtualization
+      ansible.builtin.command: test -c /dev/kvm
+      changed_when: false
+
+    - name: Verify KubeVirt availability
+      ansible.builtin.command: /usr/local/bin/k0s kubectl -n kubevirt wait kubevirt/kubevirt --for=condition=Available --timeout=120s
+      changed_when: false
+
+    - name: Verify CDI availability
+      ansible.builtin.command: /usr/local/bin/k0s kubectl wait cdi/cdi --for=condition=Available --timeout=120s
+      changed_when: false
+
+    - name: Verify persistent runner storage
+      ansible.builtin.command: /usr/local/bin/k0s kubectl get storageclass zfs-path
+      changed_when: false

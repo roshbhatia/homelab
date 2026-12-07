@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wildcard-lan
+  namespace: gateway
+spec:
+  secretName: wildcard-lan-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  commonName: "*.__HOMELAB_SITE_SITE_DOMAIN_1__"
+  dnsNames:
+    - "*.__HOMELAB_SITE_SITE_DOMAIN_1__"
+    - __HOMELAB_SITE_SITE_DOMAIN_1__

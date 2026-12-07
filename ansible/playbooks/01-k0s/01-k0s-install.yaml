@@ -1,0 +1,143 @@
+- name: Install k0s
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  vars:
+    k0s_version: "v1.36.6+k0s.0"
+    k0s_sha256: "60bac39d4ed8292adb8576a55866389cde4700f9be7d152587e15f8aa67c12fc"
+  tasks:
+    - name: Check if k0s is already installed
+      command: which k0s
+      register: k0s_check
+      changed_when: false
+      failed_when: false
+    - name: Install the pinned k0s binary
+      get_url:
+        url: "https://github.com/k0sproject/k0s/releases/download/{{ k0s_version }}/k0s-{{ k0s_version }}-amd64"
+        dest: /usr/local/bin/k0s
+        checksum: "sha256:{{ k0s_sha256 }}"
+        mode: "0755"
+      when: k0s_check.rc != 0
+    - name: Create k0s config directory
+      file:
+        path: /etc/k0s
+        state: directory
+        mode: "0755"
+    - name: Inspect the Kubernetes Secret encryption configuration
+      stat:
+        path: /etc/k0s/secret-encryption.yaml
+      register: k0s_secret_encryption
+    - name: Require the provisioned Secret encryption key
+      assert:
+        that:
+          - k0s_secret_encryption.stat.isreg | default(false)
+          - k0s_secret_encryption.stat.pw_name == "root"
+          - k0s_secret_encryption.stat.gr_name == "root"
+          - k0s_secret_encryption.stat.mode == "0640"
+        fail_msg: Provision /etc/k0s/secret-encryption.yaml from the cluster recovery key before starting k0s.
+    - name: Create k0s config.yaml with Cilium
+      copy:
+        content: |
+          apiVersion: k0s.k0sproject.io/v1beta1
+          kind: ClusterConfig
+          metadata:
+            name: k0s
+          spec:
+            api:
+              port: 6443
+              extraArgs:
+                encryption-provider-config: /etc/k0s/secret-encryption.yaml
+                encryption-provider-config-automatic-reload: "true"
+              sans:
+                - __HOMELAB_SITE_SITE_HOST_3__
+                - __HOMELAB_SITE_LAN_ADDRESS_9__
+            storage:
+              type: etcd
+            network:
+              provider: custom
+              kubeProxy:
+                disabled: true
+            telemetry:
+              enabled: false
+        dest: /etc/k0s/k0s.yaml
+        validate: /usr/local/bin/k0s config validate --config %s
+        mode: "0644"
+      register: k0s_config
+    - name: Install k0s controller
+      command: /usr/local/bin/k0s install controller --single -c /etc/k0s/k0s.yaml
+      changed_when: true
+      ignore_errors: yes
+    - name: Enable and start k0scontroller service
+      systemd:
+        name: k0scontroller
+        daemon_reload: yes
+        enabled: yes
+        state: started
+      ignore_errors: yes
+    - name: Ensure k0s systemd override directory exists
+      file:
+        path: /etc/systemd/system/k0scontroller.service.d
+        state: directory
+        mode: "0755"
+    - name: Install the kubelet resolv.conf generator service
+      copy:
+        content: |
+          [Unit]
+          Description=Write the kubelet resolv.conf without host search domains
+          After=systemd-resolved.service
+
+          [Service]
+          Type=oneshot
+          ExecStart=/bin/sh -c 'grep -v "^search" /run/systemd/resolve/resolv.conf > /etc/k0s/kubelet-resolv.conf.tmp && mv /etc/k0s/kubelet-resolv.conf.tmp /etc/k0s/kubelet-resolv.conf'
+
+          [Install]
+          WantedBy=multi-user.target
+        dest: /etc/systemd/system/kubelet-resolv-conf.service
+        mode: "0644"
+    - name: Install the kubelet resolv.conf generator path watch
+      copy:
+        content: |
+          [Unit]
+          Description=Regenerate the kubelet resolv.conf when systemd-resolved changes it
+
+          [Path]
+          PathChanged=/run/systemd/resolve/resolv.conf
+
+          [Install]
+          WantedBy=multi-user.target
+        dest: /etc/systemd/system/kubelet-resolv-conf.path
+        mode: "0644"
+    - name: Generate the kubelet resolv.conf
+      systemd:
+        name: kubelet-resolv-conf.service
+        daemon_reload: yes
+        enabled: yes
+        state: started
+    - name: Watch for systemd-resolved changes
+      systemd:
+        name: kubelet-resolv-conf.path
+        enabled: yes
+        state: started
+    - name: Set the single-node kubelet pod limit and resolv.conf
+      copy:
+        content: |
+          [Service]
+          ExecStart=
+          ExecStart=/usr/local/bin/k0s controller --config=/etc/k0s/k0s.yaml --single=true --kubelet-extra-args="--max-pods=128 --resolv-conf=/etc/k0s/kubelet-resolv.conf"
+        dest: /etc/systemd/system/k0scontroller.service.d/20-kubelet-max-pods.conf
+        mode: "0644"
+      register: kubelet_max_pods
+    - name: Restart k0s after changing its configuration
+      systemd:
+        name: k0scontroller
+        daemon_reload: yes
+        state: restarted
+      when: k0s_config.changed or kubelet_max_pods.changed
+    - name: Wait for k0s to be ready
+      command: /usr/local/bin/k0s kubectl get nodes
+      register: node_status
+      until: node_status.rc == 0
+      retries: 20
+      delay: 10
+      changed_when: false
+      environment:
+        K0S_CONFIG_DIR: /etc/k0s

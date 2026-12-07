@@ -1,0 +1,60 @@
+image:
+  repository: ghcr.io/home-operations/lidarr
+  tag: 3.2.1
+
+podSecurityContext:
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+
+env:
+  TZ: UTC
+
+probes:
+  liveness:
+    spec:
+      failureThreshold: 30
+      timeoutSeconds: 15
+  readiness:
+    spec:
+      failureThreshold: 30
+      timeoutSeconds: 15
+
+service:
+  main:
+    ports:
+      http:
+        port: 8686
+ingress:
+  main:
+    enabled: true
+    ingressClassName: tailscale
+    hosts:
+      - host: lidarr.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - hosts:
+          - lidarr.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+persistence:
+  config:
+    enabled: true
+    type: hostPath
+    hostPath: /storage/services/lidarr/config
+    mountPath: /config
+  music:
+    enabled: true
+    type: hostPath
+    hostPath: /storage/services/lidarr/music
+    mountPath: /music
+  slskd-downloads:
+    enabled: true
+    type: hostPath
+    hostPath: /storage/services/slskd/data/downloads
+    mountPath: /downloads
+  qbt-downloads:
+    enabled: true
+    type: hostPath
+    hostPath: /storage/services/qbittorrent/downloads
+    mountPath: /downloads-qbt

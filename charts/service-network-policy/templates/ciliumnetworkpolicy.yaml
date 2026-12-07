@@ -1,0 +1,20 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ required "name is required" .Values.name }}-ingress
+  namespace: {{ .Release.Namespace }}
+spec:
+  endpointSelector: {}
+  ingress:
+    - fromEndpoints:
+        - {}
+    - fromEndpoints:
+        - matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: In
+              values:
+                {{- range concat .Values.sharedSourceNamespaces .Values.allowFromNamespaces | uniq }}
+                - {{ . }}
+                {{- end }}
+    - fromEntities:
+        {{- toYaml .Values.allowFromEntities | nindent 8 }}

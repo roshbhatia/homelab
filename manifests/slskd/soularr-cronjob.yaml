@@ -1,0 +1,111 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: soularr-config
+  namespace: slskd
+data:
+  config.ini: |
+    [Lidarr]
+    host_url = http://lidarr.lidarr.svc.cluster.local:8686
+    download_dir = /downloads
+
+    [Slskd]
+    host_url = http://slskd.slskd.svc.cluster.local:5030
+    download_dir = /app/downloads
+
+    [Search Settings]
+    number_of_albums_to_grab = 50
+    allowed_filetypes = flac,mp3
+    search_type = first_page
+    search_source = missing
+
+    [Release Settings]
+    accepted_countries = Europe,Japan,United Kingdom,United States,[Worldwide],Australia,Canada
+    accepted_formats = CD,Digital Media,Vinyl
+    allow_multi_disc = true
+
+    [Logging]
+    log_level = INFO
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: soularr
+  namespace: slskd
+spec:
+  schedule: "13,43 * * * *"
+  suspend: true
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 10800
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+          dnsConfig:
+            options:
+              - name: ndots
+                value: "1"
+          containers:
+            - name: soularr
+              image: mrusse08/soularr:latest@sha256:61ee506de5fb1447f3abd4a5a47e2537fad152ddf8c7e0392a36ef00b4f1c3d9
+              command:
+                - python3
+                - -c
+                - |
+                  import configparser
+                  import os
+
+                  config = configparser.ConfigParser(interpolation=None)
+                  with open("/seed/config.ini") as template:
+                      config.read_file(template)
+
+                  config["Lidarr"]["api_key"] = os.environ.pop("LIDARR_API_KEY")
+                  config["Slskd"]["api_key"] = os.environ.pop("SLSKD_API_KEY")
+                  os.umask(0o077)
+                  with open("/config/config.ini", "w") as target:
+                      config.write(target)
+
+                  os.execvp("python3", ["python3", "soularr.py", "--config-dir", "/config"])
+              env:
+                - name: LIDARR_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: soularr-credentials
+                      key: lidarr_api_key
+                - name: SLSKD_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: soularr-credentials
+                      key: slskd_api_key
+              workingDir: /app
+              volumeMounts:
+                - name: config
+                  mountPath: /seed
+                  readOnly: true
+                - name: rendered-config
+                  mountPath: /config
+                - name: data
+                  mountPath: /data
+                - name: slskd-downloads
+                  mountPath: /app/downloads
+          volumes:
+            - name: config
+              configMap:
+                name: soularr-config
+            - name: rendered-config
+              emptyDir:
+                medium: Memory
+            - name: data
+              emptyDir: {}
+            - name: slskd-downloads
+              hostPath:
+                path: /storage/services/slskd/data/downloads

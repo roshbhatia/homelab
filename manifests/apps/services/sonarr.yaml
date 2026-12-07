@@ -1,0 +1,10 @@
+name: sonarr
+namespace: sonarr
+ingresses:
+  - releaseName: sonarr-ingress
+    values:
+      name: sonarr
+      port: 8989
+networkPolicy:
+  allowFromNamespaces:
+    - prowlarr

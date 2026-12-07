@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: tsidp-egress
+  annotations:
+    tailscale.com/tailnet-fqdn: tsidp.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+spec:
+  type: ExternalName
+  externalName: placeholder
+  ports:
+    - name: https
+      port: 443
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tsidp-backchannel
+spec:
+  # App pods use this address for the issuer hostname so TLS and OIDC use the same issuer.
+  clusterIP: 10.96.0.48
+  selector:
+    tailscale.com/managed: "true"
+    tailscale.com/parent-resource: tsidp-egress
+    tailscale.com/parent-resource-ns: tailscale
+    tailscale.com/parent-resource-type: svc
+  ports:
+    - name: https
+      port: 443

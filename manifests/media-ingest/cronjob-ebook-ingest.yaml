@@ -1,0 +1,81 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ebook-ingest
+  namespace: media-ingest
+spec:
+  schedule: "5-55/10 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+          containers:
+            - name: ebook-ingest
+              image: ghcr.io/roshbhatia/homelab/media-ingest:latest@sha256:b1783c9e74229cdede6b82b7275e2428223f646f5d7372775d371ad85c43320b
+              imagePullPolicy: Always
+              env:
+                - name: DOWNLOADS_DIR
+                  value: /downloads
+                - name: SLSKD_DOWNLOADS_DIR
+                  value: /slskd-downloads
+                - name: SLSKD_INCOMPLETE_DIR
+                  value: /slskd-incomplete
+                - name: EBOOK_INGEST_DIR
+                  value: /calibre-ingest
+              command:
+                - /bin/sh
+                - -c
+                - exec ionice -c3 nice -n19 /bin/sh /scripts/ingest-ebooks.sh
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  cpu: "1"
+                  memory: 512Mi
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: host-pressure
+                  mountPath: /host-pressure
+                  readOnly: true
+                - name: downloads
+                  mountPath: /downloads
+                - name: slskd-downloads
+                  mountPath: /slskd-downloads
+                - name: slskd-incomplete
+                  mountPath: /slskd-incomplete
+                  readOnly: true
+                - name: calibre-ingest
+                  mountPath: /calibre-ingest
+          volumes:
+            - name: scripts
+              configMap:
+                name: media-ingest-scripts
+                defaultMode: 0555
+            - name: host-pressure
+              hostPath:
+                path: /proc/pressure
+                type: Directory
+            - name: downloads
+              hostPath:
+                path: /storage/services/qbittorrent/downloads
+            - name: slskd-downloads
+              hostPath:
+                path: /storage/services/slskd/data/downloads
+            - name: slskd-incomplete
+              hostPath:
+                path: /storage/services/slskd/data/incomplete
+            - name: calibre-ingest
+              hostPath:
+                path: /storage/services/books/ingest

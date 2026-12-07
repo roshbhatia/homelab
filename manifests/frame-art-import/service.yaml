@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: frame-art-import
+  namespace: docent
+  labels:
+    app: frame-art-import
+spec:
+  selector:
+    app: frame-art-import
+  ports:
+    - name: http
+      port: 3923
+      targetPort: http

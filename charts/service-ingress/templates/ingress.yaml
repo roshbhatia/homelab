@@ -1,0 +1,39 @@
+{{- if .Values.tailscale }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "service-ingress.name" . }}
+  namespace: {{ .Release.Namespace }}
+  {{- if or .Values.funnel (not .Values.lan) .Values.tailscaleTags }}
+  annotations:
+    {{- if .Values.tailscaleTags }}
+    tailscale.com/tags: {{ .Values.tailscaleTags | quote }}
+    {{- end }}
+    {{- if .Values.funnel }}
+    tailscale.com/funnel: "true"
+    {{- end }}
+    {{- if not .Values.lan }}
+    homelab.io/expose: "false"
+    {{- end }}
+  {{- end }}
+spec:
+  ingressClassName: tailscale
+  rules:
+    - host: {{ include "service-ingress.tsHost" . }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "service-ingress.backend" . }}
+                port:
+                  {{- if .Values.portName }}
+                  name: {{ .Values.portName }}
+                  {{- else }}
+                  number: {{ .Values.port }}
+                  {{- end }}
+  tls:
+    - hosts:
+        - {{ include "service-ingress.tsHost" . }}
+{{- end }}

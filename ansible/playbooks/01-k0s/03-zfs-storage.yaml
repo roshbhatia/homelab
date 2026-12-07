@@ -1,0 +1,363 @@
+- name: USB-resilient ZFS storage for k0s
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  vars:
+    zfs_arc_max_bytes: 8589934592
+    pool_devices:
+      - /dev/disk/by-id/ata-ST4000LM024-2AN17V_WCK3RDZD-part1
+      - /dev/disk/by-id/ata-WDC_WD40EMRX-82UZ0N0_WD-WCC7K6UFYRDS-part1
+  tasks:
+    - name: Persist the ZFS ARC memory ceiling
+      tags: [zfs-arc]
+      copy:
+        dest: /etc/modprobe.d/zfs-arc.conf
+        mode: "0644"
+        owner: root
+        group: root
+        content: |
+          options zfs zfs_arc_max={{ zfs_arc_max_bytes }}
+      register: zfs_arc_config
+
+    - name: Read the current ZFS ARC memory ceiling
+      tags: [zfs-arc]
+      slurp:
+        src: /sys/module/zfs/parameters/zfs_arc_max
+      register: zfs_arc_current
+
+    - name: Apply the ZFS ARC memory ceiling without restarting services
+      tags: [zfs-arc]
+      command:
+        argv:
+          - /usr/bin/tee
+          - /sys/module/zfs/parameters/zfs_arc_max
+        stdin: "{{ zfs_arc_max_bytes }}"
+      when: zfs_arc_current.content | b64decode | trim | int != zfs_arc_max_bytes
+      changed_when: true
+
+    - name: Include the ZFS ARC setting in the boot image
+      tags: [zfs-arc]
+      command: update-initramfs -u
+      when: zfs_arc_config.changed
+      changed_when: true
+
+    - name: Install udev rule for USB-attached ZFS storage
+      copy:
+        dest: /etc/udev/rules.d/50-zfs-usb-storage.rules
+        mode: "0644"
+        owner: root
+        group: root
+        content: |
+          ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="152d", ATTR{idProduct}=="0578", TEST=="power/control", ATTR{power/control}="on"
+          ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="05e3", ATTR{idProduct}=="0625", TEST=="power/control", ATTR{power/control}="on"
+          ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="05e3", ATTR{idProduct}=="0626", TEST=="power/control", ATTR{power/control}="on"
+          ACTION=="add|change", KERNEL=="sd[a-z]", SUBSYSTEMS=="usb", ATTRS{idVendor}=="152d", ATTRS{idProduct}=="0578", ATTR{device/timeout}="120"
+      notify: reload udev
+
+    - name: Ensure usbcore.autosuspend=-1 in GRUB cmdline
+      replace:
+        path: /etc/default/grub
+        regexp: '^(GRUB_CMDLINE_LINUX_DEFAULT="(?!.*usbcore\.autosuspend).*)"'
+        replace: '\1 usbcore.autosuspend=-1"'
+      notify: update grub
+
+    - name: Check for free space in the volume group
+      command: vgs --noheadings --nosuffix -o vg_free_count ubuntu-vg
+      register: vg_free
+      changed_when: false
+
+    - name: Extend root LV into free VG space
+      command: lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv
+      when: vg_free.stdout | trim | int > 0
+      changed_when: true
+
+    - name: Install zfs-import-storage.sh
+      copy:
+        dest: /usr/local/sbin/zfs-import-storage.sh
+        mode: "0755"
+        owner: root
+        group: root
+        content: |
+          #!/usr/bin/env bash
+          set -uo pipefail
+          POOL=storage
+          MIRROR=(
+            /dev/disk/by-id/ata-ST4000LM024-2AN17V_WCK3RDZD-part1
+            /dev/disk/by-id/ata-WDC_WD40EMRX-82UZ0N0_WD-WCC7K6UFYRDS-part1
+          )
+          LOG=/dev/disk/by-id/ata-KINGSTON_SV300S37A240G_50026B775A02482C-part1
+
+          if zpool list "$POOL" &>/dev/null; then
+            echo "$POOL already imported"; exit 0
+          fi
+
+          for i in $(seq 1 72); do
+            ok=1
+            for d in "${MIRROR[@]}"; do [[ -e $d ]] || ok=0; done
+            if [[ $ok -eq 1 ]]; then
+              [[ -e $LOG ]] && { echo "all pool devices present (${i}x5s)"; break; }
+              [[ $i -ge 12 ]] && { echo "mirror present, log missing — proceeding (${i}x5s)"; break; }
+            fi
+            echo "waiting for pool devices... (${i}/72)"
+            sleep 5
+          done
+
+          for i in $(seq 1 6); do
+            if zpool import -d /dev/disk/by-id -N "$POOL"; then
+              echo "imported $POOL on attempt $i"; exit 0
+            fi
+            echo "import attempt $i failed; retrying in 10s..."
+            sleep 10
+          done
+          echo "FATAL: could not import $POOL" >&2
+          exit 1
+
+    - name: Install zfs-import-storage.service
+      copy:
+        dest: /etc/systemd/system/zfs-import-storage.service
+        mode: "0644"
+        owner: root
+        group: root
+        content: |
+          [Unit]
+          Description=Import ZFS pool 'storage' (USB-resilient, waits + retries)
+          Documentation=man:zpool(8)
+          DefaultDependencies=no
+          Requires=zfs-load-module.service
+          After=zfs-load-module.service
+          Before=zfs-import.target zfs-volume-wait.service
+          ConditionPathIsMountPoint=!/storage
+
+          [Service]
+          Type=oneshot
+          RemainAfterExit=yes
+          ExecStart=/usr/local/sbin/zfs-import-storage.sh
+          TimeoutStartSec=500
+
+          [Install]
+          WantedBy=zfs-import.target
+      notify: reload systemd
+
+    - name: Install zfs-pool-watchdog.sh
+      copy:
+        dest: /usr/local/sbin/zfs-pool-watchdog.sh
+        mode: "0755"
+        owner: root
+        group: root
+        content: |
+          #!/usr/bin/env bash
+          set -uo pipefail
+          POOL=storage
+          STATE=/run/zfs-watchdog.clears
+          MAX_CLEARS=3
+
+          log() { logger -t zfs-watchdog "$*"; echo "$*"; }
+
+          clears=$(cat "$STATE" 2>/dev/null || echo 0)
+
+          health=$(zpool list -H -o health "$POOL" 2>/dev/null)
+
+          if [[ -z $health ]]; then
+            log "pool $POOL not imported — attempting recovery import"
+            /usr/local/sbin/zfs-import-storage.sh 2>&1 | logger -t zfs-watchdog
+            systemctl start zfs-mount.service 2>&1 | logger -t zfs-watchdog
+            exit 0
+          fi
+
+          degraded=0
+          [[ $health == "SUSPENDED" ]] && degraded=1
+          zpool status "$POOL" 2>/dev/null | grep -qE 'UNAVAIL|FAULTED|REMOVED' && degraded=1
+
+          if [[ $degraded -eq 1 ]]; then
+            if [[ $clears -ge $MAX_CLEARS ]]; then
+              log "ERROR: pool $POOL still degraded after $clears clear attempts."
+              log "ERROR: NOT clearing again — this is a real fault. Investigate:"
+              log "ERROR:   zpool status -v $POOL ; smartctl -d sat -a /dev/disk/by-id/<dev>"
+              exit 1
+            fi
+            log "pool $POOL degraded (health=$health) — zpool clear attempt $((clears + 1))/$MAX_CLEARS"
+            echo $((clears + 1)) > "$STATE"
+            zpool clear "$POOL" 2>&1 | logger -t zfs-watchdog
+            exit 0
+          fi
+
+          [[ $clears -ne 0 ]] && { log "pool $POOL healthy again — resetting clear counter"; echo 0 > "$STATE"; }
+
+          if ! findmnt -t zfs /storage/services >/dev/null 2>&1; then
+            log "pool healthy but /storage/services not mounted — running zfs mount"
+            zfs mount -a 2>&1 | logger -t zfs-watchdog
+          fi
+
+    - name: Install zfs-pool-watchdog.service
+      copy:
+        dest: /etc/systemd/system/zfs-pool-watchdog.service
+        mode: "0644"
+        owner: root
+        group: root
+        content: |
+          [Unit]
+          Description=ZFS pool 'storage' health watchdog (USB auto-recovery)
+          After=zfs-import-storage.service
+
+          [Service]
+          Type=oneshot
+          ExecStart=/usr/local/sbin/zfs-pool-watchdog.sh
+      notify: reload systemd
+
+    - name: Install zfs-pool-watchdog.timer
+      copy:
+        dest: /etc/systemd/system/zfs-pool-watchdog.timer
+        mode: "0644"
+        owner: root
+        group: root
+        content: |
+          [Unit]
+          Description=Run ZFS pool watchdog every 2 minutes
+          [Timer]
+          OnBootSec=2min
+          OnUnitActiveSec=2min
+          AccuracySec=15s
+          [Install]
+          WantedBy=timers.target
+      notify: reload systemd
+
+    - name: Ensure k0scontroller drop-in directory exists
+      file:
+        path: /etc/systemd/system/k0scontroller.service.d
+        state: directory
+        mode: "0755"
+        owner: root
+        group: root
+
+    - name: Install k0s wait-for-ZFS drop-in
+      copy:
+        dest: /etc/systemd/system/k0scontroller.service.d/10-wait-for-zfs.conf
+        mode: "0644"
+        owner: root
+        group: root
+        content: |
+          [Unit]
+          After=zfs-mount.service zfs-import-storage.service
+          Wants=zfs-mount.service
+
+          [Service]
+          ExecStartPre=/usr/bin/findmnt -t zfs /storage/services
+      notify: reload systemd
+
+    - name: Check whether /storage is currently a mountpoint
+      command: mountpoint -q /storage
+      register: storage_mounted
+      failed_when: false
+      changed_when: false
+
+    - name: Harden the bare /storage mountpoint against stray writes
+      file:
+        path: /storage
+        state: directory
+        owner: root
+        group: root
+        mode: "0000"
+      when: storage_mounted.rc != 0
+
+    - name: Install zfs-scrub-storage.sh
+      copy:
+        dest: /usr/local/sbin/zfs-scrub-storage.sh
+        mode: "0755"
+        owner: root
+        group: root
+        content: |
+          #!/usr/bin/env bash
+          set -uo pipefail
+          POOL=storage
+          log() { logger -t zfs-scrub "$*"; echo "$*"; }
+
+          if ! zpool list "$POOL" &>/dev/null; then
+            log "pool $POOL not imported — skipping scrub"; exit 0
+          fi
+
+          status=$(zpool status "$POOL" 2>/dev/null)
+
+          if grep -q "scrub in progress" <<<"$status"; then
+            log "scrub already running on $POOL — nothing to do"; exit 0
+          fi
+
+          if grep -q "scrub paused" <<<"$status"; then
+            log "resuming paused scrub on $POOL"
+          else
+            log "starting scrub on $POOL"
+          fi
+
+          zpool scrub "$POOL" 2>&1 | logger -t zfs-scrub
+
+    - name: Install zfs-scrub-storage.service
+      copy:
+        dest: /etc/systemd/system/zfs-scrub-storage.service
+        mode: "0644"
+        owner: root
+        group: root
+        content: |
+          [Unit]
+          Description=Scrub ZFS pool 'storage' (resumes a paused scrub)
+          Documentation=man:zpool-scrub(8)
+          ConditionPathIsMountPoint=/storage
+
+          [Service]
+          Type=oneshot
+          ExecStart=/usr/local/sbin/zfs-scrub-storage.sh
+      notify: reload systemd
+
+    - name: Install zfs-scrub-storage.timer
+      copy:
+        dest: /etc/systemd/system/zfs-scrub-storage.timer
+        mode: "0644"
+        owner: root
+        group: root
+        content: |
+          [Unit]
+          Description=Monthly overnight scrub of ZFS pool 'storage'
+
+          [Timer]
+          OnCalendar=*-*-01 02:00:00 America/Los_Angeles
+          Persistent=false
+          AccuracySec=5min
+
+          [Install]
+          WantedBy=timers.target
+      notify: reload systemd
+
+    - name: Disable racy stock ZFS import units (replaced by zfs-import-storage)
+      systemd:
+        name: "{{ item }}"
+        enabled: no
+        daemon_reload: yes
+      loop:
+        - zfs-import-cache.service
+        - zfs-import-scan.service
+
+    - name: Enable zfs-import-storage.service
+      systemd:
+        name: zfs-import-storage.service
+        enabled: yes
+        daemon_reload: yes
+
+    - name: Enable and start zfs-scrub-storage.timer
+      systemd:
+        name: zfs-scrub-storage.timer
+        enabled: yes
+        state: started
+        daemon_reload: yes
+
+    - name: Enable and start zfs-pool-watchdog.timer
+      systemd:
+        name: zfs-pool-watchdog.timer
+        enabled: yes
+        state: started
+        daemon_reload: yes
+
+  handlers:
+    - name: reload udev
+      command: udevadm control --reload-rules
+    - name: reload systemd
+      systemd:
+        daemon_reload: yes
+    - name: update grub
+      command: update-grub

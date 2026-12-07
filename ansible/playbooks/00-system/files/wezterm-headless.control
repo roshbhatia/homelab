@@ -1,0 +1,13 @@
+Package: wezterm-headless
+Version: 20261118-1
+Architecture: amd64
+Maintainer: Roshan Bhatia <__HOMELAB_SITE_PERSONAL_EMAIL_1__>
+Section: utils
+Priority: optional
+Depends: ncurses-term, libc6 (>= 2.36), libgcc-s1, zlib1g, libssl3 | libssl3t64
+Conflicts: wezterm-nightly, wezterm
+Replaces: wezterm-nightly, wezterm
+Homepage: https://github.com/roshbhatia/wezterm
+Description: WezTerm fork CLI and persistent mux with native terminal attachment
+ Source revision fcbec6543dcb8f1df7a9858dbd357fdd12c8b839.
+ Includes named CLI sessions and an optional themed terminal UI.

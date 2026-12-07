@@ -1,0 +1,10 @@
+name: readarr
+namespace: readarr
+ingresses:
+  - releaseName: readarr-ingress
+    values:
+      name: readarr
+      port: 8787
+networkPolicy:
+  allowFromNamespaces:
+    - prowlarr

@@ -1,0 +1,40 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: slskd
+resources:
+  - deployment.yaml
+  - service.yaml
+  - slskd-credentials-secret.yaml
+  - requeue-cronjob.yaml
+  - search-cleanup-cronjob.yaml
+  - transfers-cleanup-cronjob.yaml
+  - download-quarantine-cronjob.yaml
+  - soularr-credentials-secret.yaml
+  - soularr-cronjob.yaml
+  - watchdog-cronjob.yaml
+configMapGenerator:
+  - name: slskd-download-quarantine-script
+    files:
+      - scripts/download-quarantine.py
+  - name: slskd-requeue-script
+    files:
+      - scripts/requeue.py
+    options:
+      disableNameSuffixHash: true
+  - name: slskd-search-cleanup-script
+    files:
+      - cleanup.py=scripts/search-cleanup.py
+    options:
+      disableNameSuffixHash: true
+  - name: slskd-transfers-cleanup-script
+    files:
+      - cleanup.py=scripts/transfers-cleanup.py
+    options:
+      disableNameSuffixHash: true
+  - name: slskd-watchdog-script
+    files:
+      - scripts/watchdog.py
+    options:
+      disableNameSuffixHash: true
+components:
+  - ../components/gluetun-protonvpn

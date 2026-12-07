@@ -1,0 +1,43 @@
+- name: Install OpenCode
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  vars:
+    opencode_version: "1.19.6"
+    openrouter_api_key: "{{ lookup('ansible.builtin.pipe', 'op read op://Homelab/homelab.openrouter/openrouter-api-key --account my.1password.com') }}"
+  tasks:
+    - name: Check installed OpenCode version
+      tags: [opencode-version]
+      command: opencode --version
+      register: opencode_installed
+      changed_when: false
+      failed_when: false
+
+    - name: Install OpenCode
+      tags: [opencode-version]
+      command: npm install -g opencode-ai@{{ opencode_version }}
+      when: opencode_installed.stdout is not search(opencode_version)
+
+    - name: Create OpenCode config directory
+      file:
+        path: ~/.config/opencode
+        state: directory
+        mode: '0700'
+      become: no
+
+    - name: Configure OpenRouter as an OpenCode provider
+      copy:
+        content: |
+          {
+            "$schema": "https://opencode.ai/config.json",
+            "provider": {
+              "openrouter": {
+                "options": {
+                  "apiKey": "{{ openrouter_api_key }}"
+                }
+              }
+            }
+          }
+        dest: ~/.config/opencode/opencode.json
+        mode: '0600'
+      become: no
+      no_log: true

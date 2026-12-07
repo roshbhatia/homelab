@@ -1,0 +1,4 @@
+name: nanohive
+namespace: audiobookshelf
+networkPolicy:
+  allowFromNamespaces: []

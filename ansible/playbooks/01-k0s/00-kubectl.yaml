@@ -1,0 +1,43 @@
+- name: Install kubectl
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  vars:
+    kubectl_minor: "1.36"
+  tasks:
+    - name: Install packages needed for Kubernetes apt repository
+      apt:
+        name:
+          - apt-transport-https
+          - ca-certificates
+          - curl
+          - gnupg
+        state: present
+        update_cache: yes
+    - name: Create keyrings directory
+      file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: '0755'
+    - name: Check if Kubernetes apt keyring exists
+      stat:
+        path: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+      register: k8s_keyring
+    - name: Download Kubernetes apt keyring
+      shell: curl -fsSL https://pkgs.k8s.io/core:/stable:/v{{ kubectl_minor }}/deb/Release.key | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+      when: not k8s_keyring.stat.exists
+      changed_when: true
+    - name: Set permissions on Kubernetes apt keyring
+      file:
+        path: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+        mode: '0644'
+    - name: Configure the Kubernetes apt repository
+      copy:
+        content: |
+          deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v{{ kubectl_minor }}/deb/ /
+        dest: /etc/apt/sources.list.d/kubernetes.list
+        mode: '0644'
+    - name: Update apt package index and install kubectl
+      apt:
+        name: kubectl
+        state: latest
+        update_cache: yes

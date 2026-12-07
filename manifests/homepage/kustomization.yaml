@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - service.yaml
+  - discovery.yaml
+configMapGenerator:
+  - name: homepage-files
+    namespace: homepage
+    files:
+      - index.html
+      - directory.css
+      - directory.js
+      - Caddyfile
+  - name: homepage-discovery
+    namespace: homepage
+    files:
+      - scripts/descriptions.json
+      - scripts/discover.sh
+    options:
+      disableNameSuffixHash: true

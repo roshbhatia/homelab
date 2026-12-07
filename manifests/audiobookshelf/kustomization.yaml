@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+helmCharts:
+  - name: audiobookshelf
+    valuesFile: values.yaml
+    releaseName: audiobookshelf
+    version: 2.0.1
+    repo: https://k8s-home-lab.github.io/helm-charts/
+    namespace: audiobookshelf
+patches:
+  - target:
+      kind: Ingress
+      name: audiobookshelf
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/http/paths/0/backend/service/name
+        value: nanohive

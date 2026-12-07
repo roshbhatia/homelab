@@ -1,0 +1,60 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: site-renderer
+  namespace: argocd
+spec:
+  schedule: "*/3 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 150
+      backoffLimit: 0
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: site-renderer
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: renderer
+              image: localhost/homelab-site-renderer:1
+              imagePullPolicy: Never
+              env:
+                - name: GIT_ASKPASS
+                  value: /opt/homelab-site/git-askpass.sh
+                - name: GIT_TERMINAL_PROMPT
+                  value: "0"
+                - name: SOPS_AGE_KEY_FILE
+                  value: /run/homelab-age/keys.txt
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: github
+                  mountPath: /run/homelab-git
+                  readOnly: true
+                - name: age
+                  mountPath: /run/homelab-age
+                  readOnly: true
+          volumes:
+            - name: github
+              secret:
+                secretName: github-credentials
+                items:
+                  - key: username
+                    path: username
+                  - key: password
+                    path: password
+            - name: age
+              secret:
+                secretName: site-render-age

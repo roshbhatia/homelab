@@ -1,0 +1,18 @@
+- name: Configure ArgoCD settings
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  environment:
+    KUBECONFIG: /var/lib/k0s/pki/admin.conf
+  tasks:
+    - name: Configure Argo CD reconciliation and custom styles
+      command:
+        argv:
+          - kubectl
+          - -n
+          - argocd
+          - patch
+          - configmap
+          - argocd-cm
+          - --type=merge
+          - '-p={"data":{"timeout.reconciliation":"30s","kustomize.buildOptions":"--enable-helm","ui.cssurl":"./custom/rose-pine.css"}}'
+      changed_when: true

@@ -1,0 +1,10 @@
+name: podgrab
+namespace: podgrab
+ingresses:
+  - releaseName: podgrab-ingress
+    values:
+      name: podgrab
+      port: 8080
+      lan: false
+networkPolicy:
+  allowFromNamespaces: []

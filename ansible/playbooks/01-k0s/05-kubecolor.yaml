@@ -1,0 +1,40 @@
+- name: Install kubecolor and alias k
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  vars:
+    kubecolor_version: "0.9.0"
+  tasks:
+    - name: Determine kubecolor architecture
+      set_fact:
+        kubecolor_arch: "{{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }}"
+    - name: Download kubecolor release tarball
+      get_url:
+        url: "https://github.com/kubecolor/kubecolor/releases/download/v{{ kubecolor_version }}/kubecolor_{{ kubecolor_version }}_linux_{{ kubecolor_arch }}.tar.gz"
+        dest: "/tmp/kubecolor_{{ kubecolor_version }}.tar.gz"
+        mode: '0644'
+    - name: Extract kubecolor binary to /usr/local/bin
+      unarchive:
+        src: "/tmp/kubecolor_{{ kubecolor_version }}.tar.gz"
+        dest: /usr/local/bin
+        remote_src: yes
+        include:
+          - kubecolor
+        owner: root
+        group: root
+        mode: '0755'
+    - name: Remove kubecolor tarball
+      file:
+        path: "/tmp/kubecolor_{{ kubecolor_version }}.tar.gz"
+        state: absent
+    - name: Alias k to kubecolor for root user
+      lineinfile:
+        path: /root/.bashrc
+        regexp: '^alias k='
+        line: "alias k='kubecolor'"
+        state: present
+    - name: Alias k to kubecolor for ansible user
+      lineinfile:
+        path: /home/{{ ansible_user }}/.bashrc
+        regexp: '^alias k='
+        line: "alias k='kubecolor'"
+        state: present

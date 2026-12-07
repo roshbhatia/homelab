@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jetify-com/devbox/0.17.5/.schema/devbox.schema.json",
+  "packages": [
+    "go-task@3.48.0",
+    "ansible@2.21.2",
+    "kustomize@5.8.1",
+    "argocd@3.4.6"
+  ],
+  "shell": {
+    "scripts": {
+      "check": [
+        "task deps:validate"
+      ]
+    }
+  }
+}

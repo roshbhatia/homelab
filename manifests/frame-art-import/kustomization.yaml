@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - cronjob.yaml
+  - deployment.yaml
+  - pvc.yaml
+  - service.yaml
+configMapGenerator:
+  - name: frame-art-sync
+    namespace: docent
+    files:
+      - sync.py=scripts/frame-art-sync.py
+    options:
+      disableNameSuffixHash: true

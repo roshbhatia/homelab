@@ -1,0 +1,10 @@
+:80 {
+	handle /services.json {
+		root * /etc/caddy-data
+		file_server
+	}
+	handle {
+		root * /etc/caddy
+		file_server
+	}
+}

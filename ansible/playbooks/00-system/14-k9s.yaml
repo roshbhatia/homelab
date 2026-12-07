@@ -1,0 +1,322 @@
+- name: Install and serve k9s
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  vars_files:
+    - vars/ttyd-terminal.yaml
+  vars:
+    wezterm_session: "k9s"
+    ttyd_port: 7682
+    k9s_version: "v0.51.0"
+    k9s_sha256: "c3752ad51a5a4015a113819c4eeb6e55a4d0e4b8e652494797532f6fc8161dd7"
+    argocd_version: "v3.6.2"
+    argocd_sha256: "80cc51ce8eb39d5601d54fd14225ed15a04ccf4baa3427f5c1e72a4e342aa0b2"
+    cmctl_version: "v2.6.2"
+    cmctl_sha256: "690f38f71bb5540ea98bc6a33e1ab0caad246a3c2b932a84d4671369b6736fe4"
+    k9s_config_dir: "/home/{{ ansible_user }}/.config/k9s"
+    k9s_skin: "rose-pine"
+    kubeconfig: "/home/{{ ansible_user }}/.kube/config"
+    argocd_overlay: "/home/{{ ansible_user }}/.kube/argocd-core.conf"
+  tasks:
+    - name: Check installed k9s version
+      command: k9s version -s
+      register: k9s_installed
+      changed_when: false
+      failed_when: false
+
+    - name: Download k9s
+      get_url:
+        url: "https://github.com/derailed/k9s/releases/download/{{ k9s_version }}/k9s_Linux_amd64.tar.gz"
+        dest: "/tmp/k9s_{{ k9s_version }}_Linux_amd64.tar.gz"
+        checksum: "sha256:{{ k9s_sha256 }}"
+        mode: '0644'
+      when: k9s_installed.stdout is not search(k9s_version)
+
+    - name: Install k9s
+      unarchive:
+        src: "/tmp/k9s_{{ k9s_version }}_Linux_amd64.tar.gz"
+        dest: /usr/local/bin
+        remote_src: yes
+        include:
+          - k9s
+        owner: root
+        group: root
+        mode: '0755'
+      when: k9s_installed.stdout is not search(k9s_version)
+
+    - name: Install the argocd CLI
+      get_url:
+        url: "https://github.com/argoproj/argo-cd/releases/download/{{ argocd_version }}/argocd-linux-amd64"
+        dest: /usr/local/bin/argocd
+        checksum: "sha256:{{ argocd_sha256 }}"
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Install cmctl
+      get_url:
+        url: "https://github.com/cert-manager/cmctl/releases/download/{{ cmctl_version }}/cmctl_linux_amd64"
+        dest: /usr/local/bin/cmctl
+        checksum: "sha256:{{ cmctl_sha256 }}"
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Check for a kubeconfig
+      stat:
+        path: "{{ kubeconfig }}"
+      register: kubeconfig_stat
+
+    - name: Create the kube config directory
+      file:
+        path: "/home/{{ ansible_user }}/.kube"
+        state: directory
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: '0700'
+      when: not kubeconfig_stat.stat.exists
+
+    - name: Seed the kubeconfig from the k0s admin credentials
+      copy:
+        src: /var/lib/k0s/pki/admin.conf
+        dest: "{{ kubeconfig }}"
+        remote_src: yes
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: '0600'
+      when: not kubeconfig_stat.stat.exists
+
+    - name: Read the kubeconfig cluster and user for the argocd overlay
+      command: kubectl config view --minify -o jsonpath={.contexts[0].context.cluster}\ {.contexts[0].context.user}
+      environment:
+        KUBECONFIG: "{{ kubeconfig }}"
+      become: no
+      register: kube_identity
+      changed_when: false
+
+    - name: Install the argocd core kubeconfig overlay
+      copy:
+        dest: "{{ argocd_overlay }}"
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: '0600'
+        content: |
+          apiVersion: v1
+          kind: Config
+          current-context: argocd-core
+          contexts:
+            - name: argocd-core
+              context:
+                cluster: {{ kube_identity.stdout.split() | first }}
+                user: {{ kube_identity.stdout.split() | last }}
+                namespace: argocd
+      become: no
+
+    - name: Install the argocd-core wrapper
+      copy:
+        dest: /usr/local/bin/argocd-core
+        mode: '0755'
+        owner: root
+        group: root
+        content: |
+          #!/usr/bin/env bash
+          set -uo pipefail
+          export KUBECONFIG="$HOME/.kube/argocd-core.conf:${KUBECONFIG:-$HOME/.kube/config}"
+          exec /usr/local/bin/argocd --core "$@"
+
+    - name: Create the k9s config directories
+      file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: '0755'
+      loop:
+        - "{{ k9s_config_dir }}"
+        - "{{ k9s_config_dir }}/skins"
+
+    - name: Install the k9s plugins
+      copy:
+        src: files/k9s-plugins.yaml
+        dest: "{{ k9s_config_dir }}/plugins.yaml"
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: '0644'
+
+    - name: Install the Rosé Pine skin
+      copy:
+        src: "files/k9s-skin-{{ k9s_skin }}.yaml"
+        dest: "{{ k9s_config_dir }}/skins/{{ k9s_skin }}.yaml"
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: '0644'
+      tags: [terminal-theme]
+
+    - name: Select the skin without clobbering k9s state
+      shell: |
+        python3 - <<'PY'
+        import os, sys
+        import yaml
+        path = os.environ["K9S_CONFIG"]
+        skin = os.environ["K9S_SKIN"]
+        config = dict()
+        if os.path.exists(path):
+            with open(path) as handle:
+                config = yaml.safe_load(handle) or dict()
+        ui = config.setdefault("k9s", dict()).setdefault("ui", dict())
+        if ui.get("skin") == skin:
+            sys.exit(0)
+        ui["skin"] = skin
+        tmp = path + ".ansible-tmp"
+        with open(tmp, "w") as handle:
+            yaml.safe_dump(config, handle, default_flow_style=False, sort_keys=False)
+        os.replace(tmp, path)
+        sys.exit(1)
+        PY
+      environment:
+        K9S_CONFIG: "{{ k9s_config_dir }}/config.yaml"
+        K9S_SKIN: "{{ k9s_skin }}"
+      become: no
+      register: skin_selected
+      changed_when: skin_selected.rc == 1
+      failed_when: skin_selected.rc not in [0, 1]
+      tags: [terminal-theme]
+
+    - name: Install the k9s-session wrapper
+      copy:
+        dest: /usr/local/bin/k9s-session
+        mode: '0755'
+        owner: root
+        group: root
+        content: |
+          #!/usr/bin/env bash
+          set -uo pipefail
+
+          export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/config}"
+          cd "$HOME" || exit 1
+
+          want_shell=0
+          trap 'want_shell=1' INT
+
+          while true; do
+            k9s
+
+            want_shell=0
+            printf '\n[k9s-session] exited. restarting in 3s; Ctrl-C for a shell.\n'
+            sleep 3
+            if [ "$want_shell" = 1 ]; then
+              trap - INT
+              printf '[k9s-session] run k9s-session to come back.\n'
+              exec "${SHELL:-/bin/bash}" -l
+            fi
+          done
+
+    - name: Inspect native mux sessions
+      command: /usr/bin/wezterm-remote cli --no-auto-start --prefer-mux list --format json
+      become: no
+      register: native_sessions
+      changed_when: false
+
+    - name: Create the persistent default session
+      command:
+        argv:
+          - /usr/bin/wezterm-remote
+          - cli
+          - --no-auto-start
+          - --prefer-mux
+          - spawn
+          - --new-window
+          - --workspace
+          - default
+      become: no
+      when: native_sessions.stdout | from_json | selectattr('workspace', 'equalto', 'default') | list | length == 0
+
+    - name: Create the persistent k9s session
+      command:
+        argv:
+          - /usr/bin/wezterm-remote
+          - cli
+          - --no-auto-start
+          - --prefer-mux
+          - spawn
+          - --new-window
+          - --workspace
+          - "{{ wezterm_session }}"
+          - --
+          - /usr/local/bin/k9s-session
+      become: no
+      when: native_sessions.stdout | from_json | selectattr('workspace', 'equalto', wezterm_session) | list | length == 0
+
+    - name: Create the k9s ttyd systemd service
+      copy:
+        dest: /etc/systemd/system/ttyd-k9s.service
+        content: |
+          [Unit]
+          Description=ttyd (k9s)
+          After=network.target wezterm-mux.service
+          Requires=wezterm-mux.service
+
+          [Service]
+          Environment=KUBECONFIG={{ kubeconfig }}
+          Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+          ExecStart=/usr/local/bin/ttyd -i lo -p {{ ttyd_port }} -W -O -I {{ ttyd_index }} -t 'theme={{ ttyd_theme | to_json }}' -t 'fontFamily={{ ttyd_font_family }}' -t fontSize={{ ttyd_font_size }} -t cursorBlink=true /usr/bin/wezterm-remote attach {{ wezterm_session }} -- /usr/local/bin/k9s-session
+          Restart=always
+          User={{ ansible_user }}
+          Group={{ ansible_user }}
+          WorkingDirectory=/home/{{ ansible_user }}
+
+          [Install]
+          WantedBy=multi-user.target
+        mode: '0644'
+      notify: Restart ttyd-k9s
+      tags: [terminal-theme]
+
+    - name: Enable and start the k9s ttyd service
+      systemd:
+        name: ttyd-k9s
+        enabled: yes
+        state: started
+
+    - name: Apply the native mux service dependency before removing zmx
+      meta: flush_handlers
+
+    - name: Resolve the terminal account UID
+      command: "id -u {{ ansible_user }}"
+      register: terminal_uid
+      changed_when: false
+
+    - name: Check whether the retired zmx executable is installed
+      stat:
+        path: /usr/local/bin/zmx
+      register: retired_zmx
+
+    - name: Check for remaining zmx sessions
+      command: /usr/local/bin/zmx list
+      become: no
+      environment:
+        ZMX_DIR: "{{ item }}"
+      loop:
+        - "/home/{{ ansible_user }}/.local/state/zmx"
+        - "/run/user/{{ terminal_uid.stdout }}/zmx"
+      register: remaining_zmx_sessions
+      changed_when: false
+      when: retired_zmx.stat.exists
+
+    - name: Preserve any zmx sessions that still have running jobs
+      assert:
+        that:
+          - item.stdout | default('') | trim == '' or item.stdout is search('^no sessions found')
+        fail_msg: Stop or migrate the remaining zmx sessions before removing its executable.
+      loop: "{{ remaining_zmx_sessions.results | default([]) }}"
+      when: retired_zmx.stat.exists
+
+    - name: Remove the retired zmx executable
+      file:
+        path: /usr/local/bin/zmx
+        state: absent
+
+  handlers:
+    - name: Restart ttyd-k9s
+      systemd:
+        name: ttyd-k9s
+        daemon_reload: yes
+        state: restarted

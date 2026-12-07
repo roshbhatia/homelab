@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+helmCharts:
+  - name: dagger-helm
+    version: 0.21.12
+    includeCRDs: true
+    releaseName: dagger
+    repo: oci://registry.dagger.io
+    namespace: dagger
+patches:
+  - target:
+      kind: DaemonSet
+      name: dagger-dagger-helm-engine
+    patch: |-
+      - op: add
+        path: /spec/template/spec/volumes/-
+        value:
+          name: containers-run
+          hostPath:
+            path: /var/run/containers
+            type: DirectoryOrCreate
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value:
+          name: containers-run
+          mountPath: /var/run/containers

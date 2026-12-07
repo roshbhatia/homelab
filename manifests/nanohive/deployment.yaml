@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nanohive
+  namespace: audiobookshelf
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: nanohive
+  template:
+    metadata:
+      labels:
+        app: nanohive
+    spec:
+      automountServiceAccountToken: false
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+      containers:
+        - name: nanohive
+          image: ghcr.io/rodzalendo/nanohive-abs-theme:2.7.2@sha256:f7fca9dbe21e2a96898b70c60e99a55338096b1001122d1c97b5f6aaf612c1ab
+          env:
+            - name: ABS_UPSTREAM
+              value: http://audiobookshelf.audiobookshelf.svc.cluster.local
+            - name: NH_BASE_THEME
+              value: plum
+            - name: NH_ACCENT_COLOR
+              value: "#ebbcba"
+            - name: NH_FOUC_BG
+              value: "#1a1320"
+            - name: NH_SOCIAL
+              value: "false"
+            - name: NH_SHOW_RATINGS
+              value: "false"
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /_nh/core.js
+              port: http
+          volumeMounts:
+            - name: state
+              mountPath: /data/nh
+            - name: nginx-settings
+              mountPath: /etc/nginx/conf.d/00-access-log.conf
+              subPath: access-log.conf
+              readOnly: true
+      volumes:
+        - name: state
+          persistentVolumeClaim:
+            claimName: nanohive-state
+        - name: nginx-settings
+          configMap:
+            name: nanohive-nginx-settings
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nanohive-nginx-settings
+  namespace: audiobookshelf
+data:
+  # OIDC redirects can contain one-time credentials in their query strings.
+  access-log.conf: |
+    access_log off;
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nanohive-state
+  namespace: audiobookshelf
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: zfs-path
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nanohive
+  namespace: audiobookshelf
+spec:
+  selector:
+    app: nanohive
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

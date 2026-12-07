@@ -1,0 +1,28 @@
+return {
+  unix_domains = {
+    { name = "unix", socket_path = "/home/{{ ansible_user }}/.local/state/wezterm/mux.sock" },
+  },
+  default_prog = { "/bin/bash", "-l" },
+  default_cwd = "/home/{{ ansible_user }}",
+  mux_server_spawn_initial_tab = false,
+  scrollback_lines = 10000,
+  remote_client = { interface = {{ wezterm_remote_interface | to_json }} },
+  colors = {
+    background = "{{ ttyd_theme.background }}",
+    foreground = "{{ ttyd_theme.foreground }}",
+    cursor_bg = "{{ ttyd_theme.cursor }}",
+    cursor_fg = "{{ ttyd_theme.cursorAccent }}",
+    selection_bg = "{{ ttyd_theme.selectionBackground }}",
+    selection_fg = "{{ ttyd_theme.selectionForeground }}",
+    ansi = {
+{% for name in ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white'] %}
+      "{{ ttyd_theme[name] }}",
+{% endfor %}
+    },
+    brights = {
+{% for name in ['brightBlack', 'brightRed', 'brightGreen', 'brightYellow', 'brightBlue', 'brightMagenta', 'brightCyan', 'brightWhite'] %}
+      "{{ ttyd_theme[name] }}",
+{% endfor %}
+    },
+  },
+}

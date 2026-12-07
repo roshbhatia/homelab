@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: adguard-seed
+  namespace: adguard
+data:
+  AdGuardHome.yaml: |
+    http:
+      address: 0.0.0.0:3000
+    users:
+      - name: admin
+        password: __ADGUARD_PASSWORD_HASH__
+    auth_attempts: 5
+    block_auth_min: 15
+    dns:
+      bind_hosts:
+        - 0.0.0.0
+      port: 53
+      upstream_dns:
+        - 1.1.1.1
+        - 8.8.8.8
+      bootstrap_dns:
+        - 1.1.1.1
+        - 8.8.8.8
+      upstream_mode: load_balance
+      cache_size: 4194304
+      enable_dnssec: true
+    filtering:
+      filtering_enabled: true
+      protection_enabled: true
+      rewrites:
+        - domain: __HOMELAB_SITE_SITE_DOMAIN_1__
+          answer: __HOMELAB_SITE_LAN_ADDRESS_6__
+          enabled: true
+        - domain: '*.__HOMELAB_SITE_SITE_DOMAIN_1__'
+          answer: __HOMELAB_SITE_LAN_ADDRESS_6__
+          enabled: true
+    schema_version: 34

@@ -1,0 +1,94 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: audiobook-ingest
+  namespace: media-ingest
+spec:
+  schedule: "*/10 * * * *"
+  suspend: false
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+          imagePullSecrets:
+            - name: ghcr-pull-secret
+          dnsConfig:
+            options:
+              - name: ndots
+                value: "1"
+          containers:
+            - name: audiobook-ingest
+              image: ghcr.io/roshbhatia/homelab/media-ingest:latest@sha256:b1783c9e74229cdede6b82b7275e2428223f646f5d7372775d371ad85c43320b
+              imagePullPolicy: Always
+              env:
+                - name: DOWNLOADS_DIR
+                  value: /downloads
+                - name: SLSKD_DOWNLOADS_DIR
+                  value: /slskd-downloads
+                - name: AUDIOBOOKS_DIR
+                  value: /audiobooks
+                - name: MIN_DURATION_SECS
+                  value: "10800"
+                - name: ABS_URL
+                  value: http://audiobookshelf.audiobookshelf.svc.cluster.local:80
+                - name: ABS_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: audiobookshelf-credentials
+                      key: api_token
+                - name: ABS_LIBRARY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: audiobookshelf-credentials
+                      key: library_id
+              command:
+                - /bin/sh
+                - -c
+                - exec ionice -c3 nice -n19 /bin/sh /scripts/ingest-audiobooks.sh
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  cpu: "1"
+                  memory: 512Mi
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: host-pressure
+                  mountPath: /host-pressure
+                  readOnly: true
+                - name: downloads
+                  mountPath: /downloads
+                - name: slskd-downloads
+                  mountPath: /slskd-downloads
+                - name: audiobooks
+                  mountPath: /audiobooks
+          volumes:
+            - name: scripts
+              configMap:
+                name: media-ingest-scripts
+                defaultMode: 0555
+            - name: host-pressure
+              hostPath:
+                path: /proc/pressure
+                type: Directory
+            - name: downloads
+              hostPath:
+                path: /storage/services/qbittorrent/downloads
+            - name: slskd-downloads
+              hostPath:
+                path: /storage/services/slskd/data/downloads
+            - name: audiobooks
+              hostPath:
+                path: /storage/services/audiobookshelf/audiobooks

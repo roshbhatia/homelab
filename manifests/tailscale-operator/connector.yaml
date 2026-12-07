@@ -1,0 +1,11 @@
+apiVersion: tailscale.com/v1alpha1
+kind: Connector
+metadata:
+  name: lan-subnet-router
+spec:
+  hostname: homelab-lan-router
+  tags:
+    - tag:k8s
+  subnetRouter:
+    advertiseRoutes:
+      - __HOMELAB_SITE_LAN_ADDRESS_1__/24

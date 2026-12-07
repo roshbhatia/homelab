@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: external-dns
+  namespace: external-dns
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: external-dns
+  template:
+    metadata:
+      labels:
+        app: external-dns
+    spec:
+      serviceAccountName: external-dns
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        fsGroup: 65534
+      containers:
+        - name: external-dns
+          image: registry.k8s.io/external-dns/external-dns:v0.24.0
+          args:
+            - --source=gateway-httproute
+            - --gateway-name=lan
+            - --gateway-namespace=gateway
+            - --provider=cloudflare
+            - --no-cloudflare-proxied
+            - --domain-filter=__HOMELAB_SITE_SITE_DOMAIN_1__
+            - --policy=upsert-only
+            - --registry=txt
+            - --txt-owner-id=homelab-__HOMELAB_SITE_SITE_HOST_3__
+            - --txt-prefix=external-dns.
+            - --managed-record-types=A
+            - --interval=1h
+            - --events
+            - --min-event-sync-interval=5m
+            - --provider-cache-time=30m
+            - --log-level=info
+          env:
+            - name: CF_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: cloudflare-api-token
+                  key: api-token
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 7979
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 7979
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              memory: 128Mi

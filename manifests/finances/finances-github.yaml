@@ -1,0 +1,9 @@
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
+metadata:
+  name: finances-github
+  namespace: finances
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  itemPath: vaults/Homelab/items/homelab.github.pat

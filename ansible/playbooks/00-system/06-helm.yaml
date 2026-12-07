@@ -1,0 +1,20 @@
+- name: Install Helm
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  vars:
+    helm_version: "v3.22.1"
+  tasks:
+    - name: Download Helm installation script
+      get_url:
+        url: https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+        dest: /tmp/get-helm-3.sh
+        mode: '0755'
+    - name: Execute Helm installation script
+      command: /tmp/get-helm-3.sh --version {{ helm_version }}
+      changed_when: true
+    - name: Set KUBECONFIG for Helm (for root)
+      lineinfile:
+        path: /root/.bashrc
+        regexp: '^export KUBECONFIG=(/etc/rancher/k3s/k3s.yaml|/var/lib/k0s/pki/admin.conf)$'
+        line: 'export KUBECONFIG=/var/lib/k0s/pki/admin.conf'
+        state: present

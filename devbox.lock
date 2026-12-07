@@ -1,0 +1,193 @@
+{
+  "lockfile_version": "1",
+  "packages": {
+    "ansible@2.21.2": {
+      "last_modified": "2026-08-08T22:24:59Z",
+      "resolved": "github:NixOS/nixpkgs/fe6deff5fad4a42d0e08d2bab3f2d6c7c88f3fe5#ansible",
+      "source": "devbox-search",
+      "version": "2.21.2",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/hbhyzpvvcsgg1w8lmgs2bv0s5ii8b5ra-python3.14-ansible-core-2.21.2",
+              "default": true
+            },
+            {
+              "name": "dist",
+              "path": "/nix/store/5slw0r8nl3cjn4pvn4rmadj0a8n3yz9i-python3.14-ansible-core-2.21.2-dist"
+            }
+          ],
+          "store_path": "/nix/store/hbhyzpvvcsgg1w8lmgs2bv0s5ii8b5ra-python3.14-ansible-core-2.21.2"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/7ayy5d20a198541pca8znq4b2lwgll7d-python3.14-ansible-core-2.21.2",
+              "default": true
+            },
+            {
+              "name": "dist",
+              "path": "/nix/store/f56pwcizn8zk0a5cdw9y96r5fp1nydfr-python3.14-ansible-core-2.21.2-dist"
+            }
+          ],
+          "store_path": "/nix/store/7ayy5d20a198541pca8znq4b2lwgll7d-python3.14-ansible-core-2.21.2"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/hwlw07w3x3693s2chqwk632wcsn48azn-python3.14-ansible-core-2.21.2",
+              "default": true
+            },
+            {
+              "name": "dist",
+              "path": "/nix/store/g83wf44cg60frg86v454z3lk9wz148vd-python3.14-ansible-core-2.21.2-dist"
+            }
+          ],
+          "store_path": "/nix/store/hwlw07w3x3693s2chqwk632wcsn48azn-python3.14-ansible-core-2.21.2"
+        }
+      }
+    },
+    "argocd@3.4.6": {
+      "last_modified": "2026-08-06T00:10:29Z",
+      "resolved": "github:NixOS/nixpkgs/70ce234312134a463ba7728e94da2486a1d237ac#argocd",
+      "source": "devbox-search",
+      "version": "3.4.6",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/qxdl495bqpgw30gb63sk2nxlapxqb7zm-argocd-3.4.6",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/qxdl495bqpgw30gb63sk2nxlapxqb7zm-argocd-3.4.6"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/k1rkvkczc3mm4ijb74nbh9sgiwa7l15w-argocd-3.4.6",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/k1rkvkczc3mm4ijb74nbh9sgiwa7l15w-argocd-3.4.6"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/vanspvkzzccmrchq6la6y2bs7qr1kx9p-argocd-3.4.6",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/vanspvkzzccmrchq6la6y2bs7qr1kx9p-argocd-3.4.6"
+        }
+      }
+    },
+    "github:NixOS/nixpkgs/nixpkgs-unstable": {
+      "last_modified": "2026-08-11T01:00:43Z",
+      "resolved": "github:NixOS/nixpkgs/8e2eeb9477c9d40009a5bd51cd3eef2f5abb26f1?lastModified=1786410043&narHash=sha256-JTbODJPDcd3d8U7lO4MVUU3Yo0jz2KQSAHXka%2BIWBEo%3D"
+    },
+    "go-task@3.48.0": {
+      "last_modified": "2026-08-01T16:34:20Z",
+      "resolved": "github:NixOS/nixpkgs/a5cbcfe954791221bfffe2307f7d1a1bf61a871e#go-task",
+      "source": "devbox-search",
+      "version": "3.48.0",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/wz6jrv59c01rqzaij5qri7ml7xw69jhh-go-task-3.48.0",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/wz6jrv59c01rqzaij5qri7ml7xw69jhh-go-task-3.48.0"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/9sra1gbcfli5hy0as8wwp13c1gi5prw6-go-task-3.48.0",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/9sra1gbcfli5hy0as8wwp13c1gi5prw6-go-task-3.48.0"
+        },
+        "x86_64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/q7mxf9b9kcphb3lxrzn4mqazb9nrvlnz-go-task-3.48.0",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/q7mxf9b9kcphb3lxrzn4mqazb9nrvlnz-go-task-3.48.0"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/72lkcbkm5ki6af8dwy95nxqyv4g4lw2b-go-task-3.48.0",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/72lkcbkm5ki6af8dwy95nxqyv4g4lw2b-go-task-3.48.0"
+        }
+      }
+    },
+    "kustomize@5.8.1": {
+      "last_modified": "2026-08-01T16:34:20Z",
+      "resolved": "github:NixOS/nixpkgs/a5cbcfe954791221bfffe2307f7d1a1bf61a871e#kustomize",
+      "source": "devbox-search",
+      "version": "5.8.1",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/h9ai2fzpjixbx5w8pix8v40xkfqbsmhq-kustomize-5.8.1",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/h9ai2fzpjixbx5w8pix8v40xkfqbsmhq-kustomize-5.8.1"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/zdx1hdyx89dm9hdwr6i7f6w4mas7bpqs-kustomize-5.8.1",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/zdx1hdyx89dm9hdwr6i7f6w4mas7bpqs-kustomize-5.8.1"
+        },
+        "x86_64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/7hx9cv1yxfd01k33aaxay05a8pzm3gja-kustomize-5.8.1",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/7hx9cv1yxfd01k33aaxay05a8pzm3gja-kustomize-5.8.1"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/7grcjcqkxl06ddn537l36g4947hzr7xp-kustomize-5.8.1",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/7grcjcqkxl06ddn537l36g4947hzr7xp-kustomize-5.8.1"
+        }
+      }
+    }
+  }
+}

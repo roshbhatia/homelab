@@ -1,0 +1,81 @@
+- name: Install the shared ttyd terminal runtime
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  vars_files:
+    - vars/ttyd-terminal.yaml
+  vars:
+    ttyd_fonts_dir: /var/cache/ttyd-fonts
+    ioskeley_version: v2.2.0
+    ioskeley_faces:
+      - {file: Regular, sha256: 2ee3686104026fb212b40597a7e8d7e406b6f007adb8b0c92022d3df82604ce6}
+      - {file: Bold, sha256: f296ffccfdb658e3f0e2aa33e24dabc1e2460c50a3315a0012e03f9a214da1c7}
+      - {file: Italic, sha256: 1435e5cf3c736c0e7c0ade954a539882cf0872b24cb7941ea2946c69106e4e28}
+      - {file: BoldItalic, sha256: 3e3159b835201aa357ab2d389a268052075411b0792eadcf977320ffa7fc1536}
+  tasks:
+    - name: Remove the retired Claude Code terminal
+      block:
+        - name: Stop and disable the retired ttyd unit
+          systemd:
+            name: ttyd
+            enabled: no
+            state: stopped
+          failed_when: false
+
+        - name: Remove the retired Claude Code terminal files
+          file:
+            path: "{{ item }}"
+            state: absent
+          loop:
+            - /etc/systemd/system/ttyd.service
+            - /usr/local/bin/claude-session
+            - /etc/profile.d/zmx-attach.sh
+          notify: Reload systemd
+
+    - name: Install ttyd dependencies
+      apt:
+        name:
+          - build-essential
+          - cmake
+          - git
+          - libjson-c-dev
+          - libwebsockets-dev
+        state: present
+
+    - name: Download ttyd binary
+      get_url:
+        url: https://github.com/tsl0922/ttyd/releases/download/1.7.7/ttyd.x86_64
+        dest: /usr/local/bin/ttyd
+        mode: '0755'
+
+    - name: Create the ttyd font cache directory
+      file:
+        path: "{{ ttyd_fonts_dir }}"
+        state: directory
+        mode: '0755'
+
+    - name: Download the Ioskeley Mono web faces
+      get_url:
+        url: "https://raw.githubusercontent.com/ahatem/IoskeleyMono/{{ ioskeley_version }}/site/fonts/IoskeleyMono-{{ item.file }}.woff2"
+        dest: "{{ ttyd_fonts_dir }}/IoskeleyMono-{{ item.file }}.woff2"
+        checksum: "sha256:{{ item.sha256 }}"
+        mode: '0644'
+      loop: "{{ ioskeley_faces }}"
+      loop_control:
+        label: "{{ item.file }}"
+
+    - name: Build the ttyd index with the fonts inlined
+      script: "files/ttyd-build-index.py /usr/local/bin/ttyd {{ ttyd_fonts_dir }} {{ ttyd_index }}"
+      args:
+        executable: /usr/bin/python3
+      register: ttyd_index_built
+      changed_when: ttyd_index_built.rc == 1
+      failed_when: ttyd_index_built.rc not in [0, 1]
+      notify: Restart every ttyd unit
+
+  handlers:
+    - name: Reload systemd
+      systemd:
+        daemon_reload: yes
+
+    - name: Restart every ttyd unit
+      command: systemctl try-restart 'ttyd-*.service'

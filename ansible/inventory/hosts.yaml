@@ -1,0 +1,14 @@
+all:
+  hosts:
+    __HOMELAB_SITE_SITE_HOST_3__:
+      ansible_host: __HOMELAB_SITE_SITE_HOST_3__
+      ansible_user: __HOMELAB_SITE_SITE_LOGIN_1__
+      ansible_connection: ssh
+  children:
+    routers:
+      hosts:
+        gateway-router:
+          ansible_host: __HOMELAB_SITE_LAN_ADDRESS_2__
+          ansible_user: admin
+          ansible_connection: ssh
+          ansible_ssh_common_args: "-o StrictHostKeyChecking=accept-new"

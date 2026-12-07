@@ -1,0 +1,8 @@
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: lan-pool
+spec:
+  blocks:
+    - start: __HOMELAB_SITE_LAN_ADDRESS_6__
+      stop: __HOMELAB_SITE_LAN_ADDRESS_8__

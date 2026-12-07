@@ -1,0 +1,20 @@
+- name: Install GitHub CLI
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  tasks:
+    - name: Add GitHub CLI GPG key
+      shell: curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | gpg --yes --dearmor -o /usr/share/keyrings/githubcli-archive-keyring.gpg && chmod 644 /usr/share/keyrings/githubcli-archive-keyring.gpg
+      args:
+        creates: /usr/share/keyrings/githubcli-archive-keyring.gpg
+
+    - name: Add GitHub CLI APT source
+      copy:
+        content: "deb [arch=amd64 signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main\n"
+        dest: /etc/apt/sources.list.d/github-cli.list
+        mode: '0644'
+
+    - name: Install GitHub CLI
+      apt:
+        name: gh
+        state: latest
+        update_cache: yes

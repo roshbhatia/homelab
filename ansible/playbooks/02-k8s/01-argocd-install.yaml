@@ -1,0 +1,24 @@
+- name: Install ArgoCD
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  environment:
+    KUBECONFIG: /var/lib/k0s/pki/admin.conf
+  tasks:
+    - name: Create values file for ArgoCD
+      copy:
+        src: "{{ playbook_dir }}/../../../manifests/bootstrap/argocd-values.yaml"
+        dest: /tmp/argocd-values.yaml
+    - name: Refresh the Helm repository index
+      command: helm repo update argo
+      changed_when: false
+
+    - name: Install ArgoCD
+      shell: helm upgrade --install argocd argo/argo-cd --version 10.18.3 --create-namespace --namespace argocd --values /tmp/argocd-values.yaml
+      changed_when: true
+    - name: Remove temporary ArgoCD values file
+      file:
+        path: /tmp/argocd-values.yaml
+        state: absent
+    - name: Wait for ArgoCD server to be ready
+      shell: kubectl wait --for=condition=available --timeout=300s deployment/argocd-server -n argocd
+      changed_when: false

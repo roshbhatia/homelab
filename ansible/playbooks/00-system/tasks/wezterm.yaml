@@ -1,0 +1,102 @@
+---
+- name: Download the verified native WezTerm package
+  get_url:
+    url: "https://github.com/roshbhatia/wezterm/releases/download/{{ wezterm_release }}/{{ wezterm_package }}"
+    dest: "/var/cache/{{ wezterm_package }}"
+    checksum: "sha256:{{ wezterm_package_sha256 }}"
+    mode: '0644'
+
+- name: Remove the upstream nightly APT source
+  file:
+    path: /etc/apt/sources.list.d/wezterm.list
+    state: absent
+
+- name: Remove upstream WezTerm nightly
+  apt:
+    name: wezterm-nightly
+    state: absent
+
+- name: Install the native WezTerm fork
+  apt:
+    deb: "/var/cache/{{ wezterm_package }}"
+
+- name: Create the persistent mux directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0700'
+  loop:
+    - "/home/{{ ansible_user }}/.config/wezterm"
+    - "/home/{{ ansible_user }}/.local/state/wezterm"
+
+- name: Configure the headless mux and remote client from the shared terminal theme
+  template:
+    src: files/wezterm-headless.lua.j2
+    dest: "/home/{{ ansible_user }}/.config/wezterm/wezterm.lua"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0644'
+  tags: [terminal-theme]
+
+- name: Resolve the WezTerm service account
+  getent:
+    database: passwd
+    key: "{{ ansible_user }}"
+  tags: [native-mux]
+
+- name: Declare the native SSH proxy socket alias
+  copy:
+    dest: /etc/wezterm-mux-runtime.conf
+    mode: '0644'
+    content: |
+      d /run/user/{{ ansible_facts.getent_passwd[ansible_user][1] }}/wezterm 0700 {{ ansible_user }} {{ ansible_user }} -
+      L /run/user/{{ ansible_facts.getent_passwd[ansible_user][1] }}/wezterm/sock - - - - /home/{{ ansible_user }}/.local/state/wezterm/mux.sock
+  tags: [native-mux]
+
+- name: Install the persistent WezTerm mux service
+  copy:
+    dest: /etc/systemd/system/wezterm-mux.service
+    mode: '0644'
+    content: |
+      [Unit]
+      Description=Persistent WezTerm mux
+      Requires=user-runtime-dir@{{ ansible_facts.getent_passwd[ansible_user][1] }}.service
+      After=network.target user-runtime-dir@{{ ansible_facts.getent_passwd[ansible_user][1] }}.service
+
+      [Service]
+      User={{ ansible_user }}
+      Group={{ ansible_user }}
+      WorkingDirectory=/home/{{ ansible_user }}
+      Environment=HOME=/home/{{ ansible_user }}
+      Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      ExecStartPre=/usr/bin/systemd-tmpfiles --create /etc/wezterm-mux-runtime.conf
+      ExecStart=/usr/bin/wezterm-mux-server --config-file /home/{{ ansible_user }}/.config/wezterm/wezterm.lua
+      Restart=on-failure
+      RestartSec=5
+
+      [Install]
+      WantedBy=multi-user.target
+
+  tags: [native-mux]
+
+- name: Enable the persistent WezTerm mux without restarting its jobs
+  systemd:
+    name: wezterm-mux
+    enabled: yes
+    state: started
+    daemon_reload: yes
+  tags: [native-mux]
+
+- name: Inspect the live proxy socket alias
+  stat:
+    path: "/run/user/{{ ansible_facts.getent_passwd[ansible_user][1] }}/wezterm/sock"
+  register: wezterm_proxy_socket
+  tags: [native-mux]
+
+- name: Apply the proxy socket alias to the running mux
+  command: /usr/bin/systemd-tmpfiles --create /etc/wezterm-mux-runtime.conf
+  changed_when: not wezterm_proxy_socket.stat.exists
+  when: not ansible_check_mode
+  tags: [native-mux]

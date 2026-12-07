@@ -1,0 +1,100 @@
+- name: Configure SMB sharing for the ZFS pool
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  vars:
+    samba_share_root: /storage
+    samba_share_owner: __HOMELAB_SITE_SITE_LOGIN_1__
+  tasks:
+    - name: Install samba
+      apt:
+        name:
+          - samba
+          - samba-common-bin
+        state: present
+        update_cache: yes
+
+    - name: Install the share definitions
+      copy:
+        dest: /etc/samba/shares.conf
+        mode: "0644"
+        content: |
+          [storage]
+              path = {{ samba_share_root }}
+              comment = __HOMELAB_SITE_SITE_HOST_3__ ZFS storage
+              browseable = yes
+              guest ok = yes
+              read only = no
+              force user = {{ samba_share_owner }}
+              create mask = 0644
+              directory mask = 0755
+      notify: Reload smbd
+
+    - name: Install smb.conf
+      copy:
+        dest: /etc/samba/smb.conf
+        mode: "0644"
+        validate: "testparm -s %s"
+        content: |
+          [global]
+              workgroup = WORKGROUP
+              server string = __HOMELAB_SITE_SITE_HOST_3__
+              server role = standalone server
+
+              map to guest = Bad User
+              guest account = nobody
+              usershare allow guests = yes
+
+              log file = /var/log/samba/log.%m
+              max log size = 1000
+              logging = file
+              log level = 1
+              panic action = /usr/share/samba/panic-action %d
+
+              obey pam restrictions = yes
+              unix password sync = yes
+              passwd program = /usr/bin/passwd %u
+              pam password change = yes
+
+              vfs objects = catia fruit streams_xattr
+              fruit:encoding = native
+              fruit:metadata = stream
+              fruit:zero_file_id = yes
+              fruit:nfs_aces = no
+
+              include = /etc/samba/shares.conf
+      notify: Reload smbd
+
+    - name: Drop the stale cockpit includes from the samba registry
+      command: net conf delparm global {{ item }}
+      loop:
+        - include
+        - includes
+      register: samba_registry_delparm
+      changed_when: samba_registry_delparm.rc == 0
+      failed_when:
+        - samba_registry_delparm.rc != 0
+        - "'not set' not in (samba_registry_delparm.stderr | default('')) + (samba_registry_delparm.stdout | default(''))"
+
+    - name: Remove the interim zfs-shares.conf
+      file:
+        path: /etc/samba/zfs-shares.conf
+        state: absent
+      notify: Reload smbd
+
+    - name: Enable and start smbd
+      systemd:
+        name: smbd
+        enabled: yes
+        state: started
+
+    - name: Enable and start nmbd
+      systemd:
+        name: nmbd
+        enabled: yes
+        state: started
+
+  handlers:
+    - name: Reload smbd
+      systemd:
+        name: smbd
+        state: reloaded

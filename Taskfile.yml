@@ -1,0 +1,21 @@
+version: '3'
+silent: true
+tasks:
+  ansible-up:
+    desc: Run Ansible playbooks (use -- [playbook] to specify, e.g. -- 01-k0s/03-wireguard)
+    dir: ansible
+    silent: false
+    cmds:
+      - "if [ -f ../site/values.enc.json ] && [ -z \"$HOMELAB_SITE_RENDERED\" ] && [ -n \"{{.CLI_ARGS}}\" ]; then\n  exec python3 -B ../site/run.py task ansible-up -- {{.CLI_ARGS}}\nfi\nif [ \"{{.CLI_ARGS}}\" == \"\" ]; then\n  echo \"Available playbooks:\"\n  echo \"├── all\"\n  \n  dirs=$(find playbooks -mindepth 1 -maxdepth 1 -type d | sort | grep -v \"inventory\" | sed 's|playbooks/||')\n  total_dirs=$(echo \"$dirs\" | wc -l | xargs)\n  count=0\n  \n  for dir in $dirs; do\n    count=$((count + 1))\n    if [ $count -eq $total_dirs ]; then\n      echo \"└── $dir\"\n      if [ -d \"playbooks/$dir\" ]; then\n        for playbook in playbooks/$dir/*.yaml; do\n          if [ -f \"$playbook\" ]; then\n            component=$(basename \"$playbook\" .yaml)\n            echo \"    └── $dir/$component\"\n          fi\n        done\n      fi\n    else\n      echo \"├── $dir\"\n      if [ -d \"playbooks/$dir\" ]; then\n        for playbook in playbooks/$dir/*.yaml; do\n          if [ -f \"$playbook\" ]; then\n            component=$(basename \"$playbook\" .yaml)\n            echo \"│   └── $dir/$component\"\n          fi\n        done\n      fi\n    fi\n  done\n  \n  echo \"\"\n  echo \"Run with: task ansible-up -- [playbook]\"\nelif [ \"{{.CLI_ARGS}}\" == \"all\" ]; then\n  ansible-playbook -v playbooks/all.yaml\nelif [[ \"{{.CLI_ARGS}}\" == *\"/\"* ]]; then\n  ansible-playbook -v playbooks/{{.CLI_ARGS}}.yaml\nelse\n  ansible-playbook -v playbooks/{{.CLI_ARGS}}.yaml\nfi\n"
+  deps:validate:
+    desc: Check pinned image/chart versions in manifests match dependencies.yaml
+    cmds:
+      - zeitgeist validate
+  deps:set:
+    desc: "Bump a pinned dependency (use -- <name> <version>, e.g. -- radarr 6.3.0.0-ls310)"
+    cmds:
+      - zeitgeist set-version {{.CLI_ARGS}}
+  default:
+    silent: false
+    cmds:
+      - task --list

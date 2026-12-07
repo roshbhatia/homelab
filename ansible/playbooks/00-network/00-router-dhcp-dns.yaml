@@ -1,0 +1,59 @@
+- name: Configure ASUS router DHCP DNS + reserve Cilium LB IP range
+  hosts: gateway-router
+  gather_facts: false
+  vars:
+    lan_dns: "__HOMELAB_SITE_LAN_ADDRESS_7__" # AdGuard Home (Cilium LB IP)
+    dhcp_start: "__HOMELAB_SITE_LAN_ADDRESS_4__"
+    dhcp_end: "__HOMELAB_SITE_LAN_ADDRESS_5__" # reserve .240-.254 for Cilium LB-IPAM
+    apply: false
+  tasks:
+    - name: Read current DHCP DNS + pool nvram values
+      ansible.builtin.raw: >-
+        for k in dhcp_dns1_x dhcp_start dhcp_end; do echo "$k=$(nvram get $k)"; done
+      register: nvram_current
+      changed_when: false
+
+    - name: Show current values
+      ansible.builtin.debug:
+        var: nvram_current.stdout_lines
+
+    - name: Show intended values (dry-run)
+      ansible.builtin.debug:
+        msg:
+          - "dhcp_dns1_x -> {{ lan_dns }}"
+          - "dhcp_start  -> {{ dhcp_start }}"
+          - "dhcp_end    -> {{ dhcp_end }}"
+          - "apply={{ apply }} (pass -e apply=true to write)"
+      when: not (apply | bool)
+
+    - name: Apply DHCP DNS + pool (idempotent, commit only on change)
+      when: apply | bool
+      ansible.builtin.raw: |
+        changed=0
+        set_if() {
+          cur=$(nvram get "$1")
+          if [ "$cur" != "$2" ]; then
+            nvram set "$1=$2"
+            echo "SET $1: '$cur' -> '$2'"
+            changed=1
+          else
+            echo "OK  $1 already '$2'"
+          fi
+        }
+        set_if dhcp_dns1_x "{{ lan_dns }}"
+        set_if dhcp_start "{{ dhcp_start }}"
+        set_if dhcp_end "{{ dhcp_end }}"
+        if [ "$changed" = "1" ]; then
+          nvram commit
+          service restart_dnsmasq
+          echo APPLIED
+        else
+          echo NOCHANGE
+        fi
+      register: nvram_apply
+      changed_when: "'APPLIED' in nvram_apply.stdout"
+
+    - name: Show apply result
+      ansible.builtin.debug:
+        var: nvram_apply.stdout_lines
+      when: apply | bool

@@ -1,0 +1,96 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: slskd
+  namespace: slskd
+  labels:
+    app: slskd
+    homelab/vpn: gluetun
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: slskd
+  template:
+    metadata:
+      labels:
+        app: slskd
+    spec:
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: gluetun
+          env:
+            - name: FIREWALL_INPUT_PORTS
+              value: "5030"
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - >-
+                  wget -qO- -T5
+                  --header "X-API-Key: $(awk '/key:/{print $2; exit}' /slskd-data/slskd.yml)"
+                  http://127.0.0.1:5030/api/v0/application
+                  | grep -q '"isLoggedIn":true'
+            initialDelaySeconds: 300
+            periodSeconds: 60
+            timeoutSeconds: 10
+            failureThreshold: 10
+          volumeMounts:
+            - name: data
+              mountPath: /slskd-data
+              readOnly: true
+        - name: slskd
+          image: slskd/slskd:0.26.2
+          ports:
+            - containerPort: 5030
+              name: http
+            - containerPort: 50300
+              name: soulseek
+          env:
+            - name: SLSKD_REMOTE_CONFIGURATION
+              value: "true"
+            - name: SLSKD_DOWNLOADS
+              value: /app/downloads/ebooks
+            - name: SLSKD_GLOBAL_DOWNLOAD_SLOTS
+              value: "20"
+            - name: SLSKD_GLOBAL_UPLOAD_SLOTS
+              value: "20"
+            - name: SLSKD_LIMITS_QUEUED
+              value: "5000"
+            - name: SLSKD_SLSK_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: soulseek-credentials
+                  key: username
+            - name: SLSKD_SLSK_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: soulseek-credentials
+                  key: password
+          volumeMounts:
+            - name: data
+              mountPath: /app
+            - name: ebook-ingest
+              mountPath: /app/downloads/ebooks
+            - name: audiobook-library
+              mountPath: /app/downloads/audiobooks
+            - name: music-library
+              mountPath: /music
+              readOnly: true
+      volumes:
+        - name: data
+          hostPath:
+            path: /storage/services/slskd/data
+        - name: ebook-ingest
+          hostPath:
+            path: /storage/services/books/ingest
+        - name: audiobook-library
+          hostPath:
+            path: /storage/services/audiobookshelf/audiobooks
+        - name: music-library
+          hostPath:
+            path: /storage/services/lidarr/music

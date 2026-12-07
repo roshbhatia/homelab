@@ -1,0 +1,15 @@
+- name: Configure user and sudo access
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  tasks:
+    - name: Get current user
+      command: "whoami"
+      register: current_user
+      changed_when: false
+      become: no
+    - name: Add passwordless sudo for ansible user (ubuntu)
+      lineinfile:
+        path: /etc/sudoers
+        state: present
+        line: "ubuntu ALL=(ALL) NOPASSWD:ALL"
+        validate: "visudo -cf %s"

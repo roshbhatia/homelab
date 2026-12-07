@@ -1,0 +1,10 @@
+name: romm
+namespace: romm
+ingresses:
+  - releaseName: romm-ingress
+    values:
+      name: romm
+      port: 8080
+networkPolicy:
+  allowFromNamespaces:
+    - mariadb-operator

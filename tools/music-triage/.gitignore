@@ -1,0 +1,7 @@
+data/
+out/
+web/library.json
+web/library.folderscan.json
+.playwright-mcp/
+__pycache__/
+*.pyc

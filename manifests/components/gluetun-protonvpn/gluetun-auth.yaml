@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gluetun-auth
+data:
+  config.toml: |
+    [[roles]]
+    name = "slskd"
+    routes = [
+      "GET /v1/openvpn/portforwarded",
+      "GET /v1/portforward",
+      "GET /v1/publicip/ip",
+      "GET /v1/vpn/status",
+      "GET /v1/openvpn/status",
+    ]
+    auth = "none"

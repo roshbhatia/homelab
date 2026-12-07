@@ -1,0 +1,6 @@
+dependencies:
+- name: common
+  repository: https://k8s-home-lab.github.io/helm-charts/
+  version: 4.5.3
+digest: sha256:67f9995116d7a6ca5488f5ca3439a604601650579fddc3a3ab4fb8827338c416
+generated: "2026-02-25T11:24:31.286812392Z"

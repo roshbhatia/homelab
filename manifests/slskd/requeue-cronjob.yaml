@@ -1,0 +1,65 @@
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: slskd-requeue-aborted
+  namespace: slskd
+spec:
+  schedule: "*/5 * * * *"
+  suspend: true # paused 2026-07-02: music-library triage in progress, keep /music static
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+          dnsConfig:
+            options:
+              - name: ndots
+                value: "1"
+          containers:
+            - name: requeue
+              image: python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+              command: ["sh", "-c"]
+              args:
+                - |
+                  SLSKD_API_KEY=$(awk '/key:/{print $2; exit}' /app/slskd.yml)
+                  LIDARR_API_KEY=$(grep -o '<ApiKey>[^<]*</ApiKey>' /lidarr-config/config.xml | sed 's/<[^>]*>//g')
+                  export SLSKD_API_KEY LIDARR_API_KEY
+                  exec python3 /scripts/requeue.py
+              volumeMounts:
+                - name: script
+                  mountPath: /scripts
+                - name: slskd-data
+                  mountPath: /app
+                  readOnly: true
+                - name: slskd-downloads
+                  mountPath: /app/downloads
+                - name: lidarr-config
+                  mountPath: /lidarr-config
+                  readOnly: true
+                - name: qbt-downloads
+                  mountPath: /downloads-qbt
+                  readOnly: true
+          volumes:
+            - name: script
+              configMap:
+                name: slskd-requeue-script
+            - name: slskd-data
+              hostPath:
+                path: /storage/services/slskd/data
+            - name: slskd-downloads
+              hostPath:
+                path: /storage/services/slskd/data/downloads
+            - name: lidarr-config
+              hostPath:
+                path: /storage/services/lidarr/config
+            - name: qbt-downloads
+              hostPath:
+                path: /storage/services/qbittorrent/downloads

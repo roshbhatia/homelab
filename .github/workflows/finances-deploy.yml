@@ -1,0 +1,67 @@
+name: Deploy Finances
+
+on:
+  repository_dispatch:
+    types: [finances-deploy]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit SHA of the finances image to deploy
+        required: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pin finance images to the requested build
+        env:
+          SHA: ${{ github.event.client_payload.sha || inputs.sha }}
+        run: |
+          python3 -c "
+          import re, os
+          from pathlib import Path
+          sha = os.environ['SHA']
+          if not re.fullmatch(r'[0-9a-f]{40}', sha):
+              raise SystemExit('Expected a full Git commit SHA')
+          for path in ('manifests/finances/deployment.yaml', 'manifests/finances/portfolio-deployment.yaml', 'manifests/finances/cronjob.yaml'):
+              with open(path) as f:
+                  content = f.read()
+              content = re.sub(
+                  r'deploy\.homelab/deployed-sha: \"[^\"]*\"',
+                  f'deploy.homelab/deployed-sha: \"{sha}\"',
+                  content
+              )
+              content = re.sub(
+                  r'(image: +ghcr[.]io/roshbhatia/finances-(?:web|portfolio|updater)):[^ \t\r\n]+',
+                  lambda match: f'{match.group(1)}:{sha}',
+                  content
+              )
+              with open(path, 'w') as f:
+                  f.write(content)
+
+          dependencies = Path('dependencies.yaml')
+          content, count = re.subn(
+              r'(^  - name: finances-(?:web|portfolio|updater)\n    version: )\S+',
+              lambda match: match.group(1) + sha,
+              dependencies.read_text(),
+              flags=re.MULTILINE,
+          )
+          if count != 3:
+              raise SystemExit(f'Expected 3 Finances dependency pins, found {count}')
+          dependencies.write_text(content)
+          "
+
+      - name: Commit and push
+        env:
+          SHA: ${{ github.event.client_payload.sha || inputs.sha }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dependencies.yaml manifests/finances/deployment.yaml manifests/finances/portfolio-deployment.yaml manifests/finances/cronjob.yaml
+          git diff --staged --quiet || git commit -m "chore: deploy finances ${SHA}"
+          git push

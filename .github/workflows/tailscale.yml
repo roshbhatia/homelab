@@ -1,0 +1,53 @@
+name: Sync Tailscale ACLs
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'tailscale/acl.enc.json'
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - 'tailscale/acl.enc.json'
+  workflow_dispatch:
+
+jobs:
+  acls:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decrypt ACL
+        env:
+          SOPS_AGE_KEY: ${{ secrets.TAILSCALE_POLICY_AGE_KEY }}
+        run: |
+          umask 077
+          docker run --rm -i -e SOPS_AGE_KEY \
+            ghcr.io/getsops/sops:v3.13.3@sha256:857f5a151ac0b2bfc55c1e4e5581d66fb8e268e4d106b38e74191f3bac9d58ea \
+            decrypt --input-type json --output-type binary /dev/stdin \
+            < tailscale/acl.enc.json > "$RUNNER_TEMP/tailscale-acl.jsonc"
+
+      - name: Deploy ACL
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        id: deploy-acl
+        uses: tailscale/gitops-acl-action@v1
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tailnet: ${{ secrets.TS_TAILNET }}
+          action: apply
+          policy-file: ${{ runner.temp }}/tailscale-acl.jsonc
+
+      - name: Test ACL
+        if: github.event_name == 'pull_request'
+        id: test-acl
+        uses: tailscale/gitops-acl-action@v1
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tailnet: ${{ secrets.TS_TAILNET }}
+          action: test
+          policy-file: ${{ runner.temp }}/tailscale-acl.jsonc
+

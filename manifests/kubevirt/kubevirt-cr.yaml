@@ -1,0 +1,19 @@
+apiVersion: kubevirt.io/v1
+kind: KubeVirt
+metadata:
+  name: kubevirt
+  namespace: kubevirt
+spec:
+  customizeComponents:
+    patches:
+      - resourceType: DaemonSet
+        resourceName: virt-handler
+        type: strategic
+        patch: |
+          {"spec":{"template":{"spec":{"volumes":[{"name":"kubelet-pods","hostPath":{"path":"/var/lib/k0s/kubelet/pods"}},{"name":"kubelet-pods-shortened","hostPath":{"path":"/var/lib/k0s/kubelet/pods"}}]}}}}
+  configuration:
+    network:
+      binding:
+        passt:
+          networkAttachmentDefinition: ""
+      defaultNetworkInterface: passt

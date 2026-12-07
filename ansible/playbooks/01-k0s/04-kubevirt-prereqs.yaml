@@ -1,0 +1,37 @@
+- name: Prepare host for KubeVirt
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  tasks:
+    - name: Install KVM packages
+      apt:
+        name:
+          - qemu-kvm
+          - libvirt-daemon-system
+          - libvirt-clients
+        state: present
+        update_cache: yes
+
+    - name: Verify /dev/kvm exists
+      stat:
+        path: /dev/kvm
+      register: kvm_device
+
+    - name: Fail if /dev/kvm is absent
+      fail:
+        msg: >
+          /dev/kvm not found. Hardware virtualization is not available on this host.
+          If __HOMELAB_SITE_SITE_HOST_3__ is a VM, enable nested virtualization on the hypervisor first.
+          KubeVirt cannot run without KVM (useEmulation is not enabled).
+      when: not kvm_device.stat.exists
+
+    - name: Raise inotify limits for kubevirt
+      sysctl:
+        name: "{{ item.key }}"
+        value: "{{ item.value }}"
+        state: present
+        sysctl_file: /etc/sysctl.d/99-k8s.conf
+        reload: yes
+      loop:
+        - { key: fs.inotify.max_user_instances, value: "8192" }
+        - { key: fs.inotify.max_user_watches, value: "524288" }
+

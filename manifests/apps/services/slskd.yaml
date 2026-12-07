@@ -1,0 +1,10 @@
+name: slskd
+namespace: slskd
+ingresses:
+  - releaseName: slskd-ingress
+    values:
+      name: slskd
+      port: 5030
+networkPolicy:
+  allowFromNamespaces:
+    - lidarr

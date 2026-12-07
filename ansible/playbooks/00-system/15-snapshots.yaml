@@ -1,0 +1,86 @@
+- name: Schedule local ZFS snapshots
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: yes
+  tasks:
+    - name: Install sanoid
+      apt:
+        name: sanoid
+        state: present
+
+    - name: Ensure sanoid config directory exists
+      file:
+        path: /etc/sanoid
+        state: directory
+        mode: "0755"
+        owner: root
+        group: root
+
+    - name: Install sanoid configuration
+      copy:
+        dest: /etc/sanoid/sanoid.conf
+        mode: "0644"
+        owner: root
+        group: root
+        content: |
+
+          [storage]
+          use_template = conservative
+          recursive = yes
+
+          [template_conservative]
+          frequently = 0
+          hourly = 0
+          daily = 7
+          weekly = 2
+          monthly = 1
+          yearly = 0
+          autosnap = yes
+          autoprune = yes
+
+    - name: Enable and start sanoid.timer
+      systemd:
+        name: sanoid.timer
+        enabled: yes
+        state: started
+        daemon_reload: yes
+
+    - name: Install storage monitoring units
+      copy:
+        dest: "/etc/systemd/system/{{ item.name }}"
+        mode: "0644"
+        owner: root
+        group: root
+        content: "{{ item.content }}"
+      loop:
+        - name: sanoid-monitor@.service
+          content: |
+            [Unit]
+            Description=Check ZFS %i with Sanoid
+            After=zfs-mount.service
+
+            [Service]
+            Type=oneshot
+            ExecStart=/usr/sbin/sanoid --monitor-%i
+        - name: sanoid-monitor@.timer
+          content: |
+            [Unit]
+            Description=Check ZFS %i hourly
+
+            [Timer]
+            OnCalendar=hourly
+            Persistent=true
+
+            [Install]
+            WantedBy=timers.target
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Enable storage monitoring timers
+      systemd:
+        name: "sanoid-monitor@{{ item }}.timer"
+        enabled: yes
+        state: started
+        daemon_reload: yes
+      loop:
+        - snapshots
+        - capacity

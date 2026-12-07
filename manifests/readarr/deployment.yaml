@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: readarr
+  namespace: readarr
+  labels:
+    app: readarr
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: readarr
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: readarr
+    spec:
+      containers:
+        - name: readarr
+          image: ghcr.io/home-operations/readarr:0.4.18
+          ports:
+            - containerPort: 8787
+          env:
+            - name: TZ
+              value: UTC
+          securityContext:
+            runAsUser: 568
+            runAsGroup: 568
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8787
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8787
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: books
+              mountPath: /books
+            - name: qbt-downloads
+              mountPath: /downloads-qbt
+      volumes:
+        - name: config
+          hostPath:
+            path: /storage/services/readarr/config
+        - name: books
+          hostPath:
+            path: /storage/services/readarr/books
+        - name: qbt-downloads
+          hostPath:
+            path: /storage/services/qbittorrent/downloads
