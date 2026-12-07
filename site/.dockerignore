@@ -1,0 +1,6 @@
+*
+!Dockerfile
+!pyproject.toml
+!bootstrap_registry.py
+!publish.py
+!render.py

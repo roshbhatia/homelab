@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "homelab-site"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[project.scripts]
+homelab-site-publish = "publish:main"
+homelab-site-bootstrap-registry = "bootstrap_registry:main"
+
+[tool.setuptools]
+py-modules = ["bootstrap_registry", "publish", "render"]

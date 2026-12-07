@@ -8,3 +8,5 @@ apps/lib/ui-components/storybook-static
 manifests/*/charts/
 
 .devbox/
+site/build/
+site/*.egg-info/
