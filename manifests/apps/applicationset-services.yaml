@@ -8,11 +8,12 @@ metadata:
 spec:
   goTemplate: true
   generators:
-    - git:
-        repoURL: https://github.com/roshbhatia/homelab.git
+    - oci:
+        repoURL: oci://site-artifacts.argocd.svc.cluster.local/manifests
         revision: main
         files:
           - path: manifests/apps/services/*.yaml
+          - path: manifests/*/application.yaml
   syncPolicy:
     preserveResourcesOnDeletion: true
   template:
@@ -34,11 +35,11 @@ spec:
     spec:
     {{- if or .ingresses .networkPolicy }}
       sources:
-        - repoURL: https://github.com/roshbhatia/homelab.git
+        - repoURL: oci://site-artifacts.argocd.svc.cluster.local/manifests
           targetRevision: main
           path: manifests/{{ .name }}
       {{- range .ingresses }}
-        - repoURL: https://github.com/roshbhatia/homelab.git
+        - repoURL: oci://site-artifacts.argocd.svc.cluster.local/manifests
           targetRevision: main
           path: charts/service-ingress
           helm:
@@ -47,7 +48,7 @@ spec:
               {{- toYaml .values | nindent 14 }}
       {{- end }}
       {{- with .networkPolicy }}
-        - repoURL: https://github.com/roshbhatia/homelab.git
+        - repoURL: oci://site-artifacts.argocd.svc.cluster.local/manifests
           targetRevision: main
           path: charts/service-network-policy
           helm:
@@ -58,7 +59,7 @@ spec:
       {{- end }}
     {{- else }}
       source:
-        repoURL: https://github.com/roshbhatia/homelab.git
+        repoURL: oci://site-artifacts.argocd.svc.cluster.local/manifests
         targetRevision: main
         path: manifests/{{ .name }}
     {{- end }}

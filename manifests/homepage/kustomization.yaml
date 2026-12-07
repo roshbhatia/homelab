@@ -4,6 +4,8 @@ resources:
   - deployment.yaml
   - service.yaml
   - discovery.yaml
+  - routes.yaml
+  - network-policy.yaml
 configMapGenerator:
   - name: homepage-files
     namespace: homepage

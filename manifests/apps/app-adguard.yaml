@@ -8,7 +8,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/roshbhatia/homelab.git
+    repoURL: oci://site-artifacts.argocd.svc.cluster.local/manifests
     targetRevision: main
     path: manifests/adguard
   destination:

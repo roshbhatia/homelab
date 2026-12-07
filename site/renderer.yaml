@@ -26,11 +26,8 @@ spec:
               type: RuntimeDefault
           containers:
             - name: renderer
-              image: localhost/homelab-site-renderer:1
-              imagePullPolicy: Never
+              image: ghcr.io/roshbhatia/homelab-site-renderer@sha256:a102d8281462b7c73572706b71fe30dd5f57563cf87ee91362f2cdf8ca8a04c5
               env:
-                - name: GIT_ASKPASS
-                  value: /opt/homelab-site/git-askpass.sh
                 - name: GIT_TERMINAL_PROMPT
                   value: "0"
                 - name: SOPS_AGE_KEY_FILE
@@ -40,21 +37,22 @@ spec:
                 capabilities:
                   drop: [ALL]
               volumeMounts:
-                - name: github
-                  mountPath: /run/homelab-git
-                  readOnly: true
                 - name: age
                   mountPath: /run/homelab-age
                   readOnly: true
+                - name: registry-ca
+                  mountPath: /run/site-registry-ca
+                  readOnly: true
+                - name: registry-writer
+                  mountPath: /run/site-registry-writer
+                  readOnly: true
           volumes:
-            - name: github
-              secret:
-                secretName: github-credentials
-                items:
-                  - key: username
-                    path: username
-                  - key: password
-                    path: password
             - name: age
               secret:
                 secretName: site-render-age
+            - name: registry-ca
+              configMap:
+                name: site-registry-ca
+            - name: registry-writer
+              secret:
+                secretName: site-registry-writer

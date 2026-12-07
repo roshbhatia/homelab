@@ -1,0 +1,184 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: site-artifacts
+  namespace: argocd
+spec:
+  storageClassName: zfs-path
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: site-artifacts-tls
+  namespace: argocd
+spec:
+  storageClassName: zfs-path
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 256Mi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: site-artifacts-proxy
+  namespace: argocd
+data:
+  Caddyfile: |
+    {
+      admin off
+      auto_https disable_redirects
+      skip_install_trust
+    }
+
+    https://site-artifacts.argocd.svc.cluster.local:8443 {
+      tls internal
+      @read method GET HEAD
+      @write method POST PATCH PUT
+
+      handle @read {
+        basic_auth {
+          argocd {$SITE_READER_HASH}
+          renderer {$SITE_WRITER_HASH}
+        }
+        reverse_proxy 127.0.0.1:5000 {
+          header_up -Authorization
+        }
+      }
+      handle @write {
+        basic_auth {
+          renderer {$SITE_WRITER_HASH}
+        }
+        reverse_proxy 127.0.0.1:5000 {
+          header_up -Authorization
+        }
+      }
+      respond 405
+    }
+
+    :8080 {
+      bind 127.0.0.1
+      reverse_proxy /v2/ 127.0.0.1:5000
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: site-artifacts
+  namespace: argocd
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: site-artifacts
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: site-artifacts
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: registry
+          image: docker.io/library/registry:3.0.0@sha256:6c5666b861f3505b116bb9aa9b25175e71210414bd010d92035ff64018f9457e
+          env:
+            - name: REGISTRY_HTTP_ADDR
+              value: 127.0.0.1:5000
+            - name: REGISTRY_HTTP_RELATIVEURLS
+              value: "true"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: storage
+              mountPath: /var/lib/registry
+        - name: https
+          image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+          env:
+            - name: SITE_READER_HASH
+              valueFrom:
+                secretKeyRef:
+                  name: site-artifacts-auth
+                  key: reader-bcrypt
+            - name: SITE_WRITER_HASH
+              valueFrom:
+                secretKeyRef:
+                  name: site-artifacts-auth
+                  key: writer-bcrypt
+          ports:
+            - name: https
+              containerPort: 8443
+          readinessProbe:
+            exec:
+              command: [wget, -q, -O, /dev/null, http://127.0.0.1:8080/v2/]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: proxy
+              mountPath: /etc/caddy
+              readOnly: true
+            - name: tls
+              mountPath: /data
+            - name: config
+              mountPath: /config
+      volumes:
+        - name: proxy
+          configMap:
+            name: site-artifacts-proxy
+        - name: storage
+          persistentVolumeClaim:
+            claimName: site-artifacts
+        - name: tls
+          persistentVolumeClaim:
+            claimName: site-artifacts-tls
+        - name: config
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: site-artifacts
+  namespace: argocd
+spec:
+  selector:
+    app.kubernetes.io/name: site-artifacts
+  ports:
+    - name: https
+      port: 443
+      targetPort: https
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: site-artifacts
+  namespace: argocd
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: site-artifacts
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values: [argocd-repo-server, argocd-applicationset-controller, site-renderer]
+      ports:
+        - protocol: TCP
+          port: 8443

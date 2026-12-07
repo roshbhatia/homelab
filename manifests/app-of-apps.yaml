@@ -8,7 +8,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: oci://site-registry.argocd.svc.cluster.local:5000/manifests
+    repoURL: oci://site-artifacts.argocd.svc.cluster.local/manifests
     targetRevision: main
     path: manifests/apps
   destination:

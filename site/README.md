@@ -1,10 +1,14 @@
 # Site configuration
 
-SOPS stores the site values in `values.enc.json`. The age identity lives in the Homelab vault. The site renderer reads `main`, restores the site values, and publishes the manifests and charts to the registry in the `argocd` namespace. Argo CD still renders the charts and manages resource sync and pruning.
+SOPS stores the site values in `values.enc.json`. The age identity lives in the Homelab vault. The site renderer reads GitHub `main` and publishes the restored manifests and charts to the private OCI registry. The renderer tags each artifact with its Git revision and promotes it to `main` after upload. Argo CD generates and reconciles applications from the registry.
 
 Run work that uses site values through the renderer. Set `SOPS_AGE_KEY_FILE` to the age identity file and use `nix shell nixpkgs#sops -c python3 -B site/run.py <command>`. The command runs in a temporary rendered checkout. `task ansible-up` renders automatically when invoking a playbook.
 
-The cluster bootstrap uses `registry.yaml`, `age-item.yaml`, and `renderer.yaml`. Build the renderer image from this directory and import `localhost/homelab-site-renderer:1` into k0s containerd before applying `renderer.yaml`. The job reads `site-render-age` and `github-credentials` in the `argocd` namespace. For a cold bootstrap, create `site-render-age` with the `keys.txt` field from the Homelab vault before the 1Password operator comes up. Publish the first artifact before applying `manifests/app-of-apps.yaml`.
+For a cold bootstrap, install Argo CD and the `zfs-path` provisioner before applying the root Application. Create the `local-path-zfs` namespace and apply `manifests/local-path-zfs/local-path-zfs.yaml` to start the provisioner. From the repository root, run `uvx --from ./site homelab-site-bootstrap-registry` with an administrator kubeconfig. This installs the registry, issues separate read and write credentials, and configures Argo CD to trust its CA.
+
+Create `site-render-age` in the `argocd` namespace with the `keys.txt` field from the Homelab vault before the 1Password operator starts. Apply `site/renderer.yaml`, run the first renderer Job, then apply `manifests/app-of-apps.yaml`. The pinned GHCR image contains the publisher and its tooling. The job decrypts the site values inside the cluster.
+
+Run the publisher outside the cluster with `uvx --from ./site homelab-site-publish --ca CA_FILE --password-file WRITER_PASSWORD_FILE` from a machine that can reach the registry. To roll back, suspend the renderer CronJob, then run the publisher with `--promote-digest sha256:…` and reconcile Argo CD. Resume the CronJob when ready to deploy the current Git revision.
 
 The Tailscale policy has a separate age identity. The existing Tailscale workflow decrypts and applies `tailscale/acl.enc.json` using its policy-only key.
 
