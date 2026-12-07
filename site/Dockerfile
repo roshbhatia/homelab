@@ -9,7 +9,7 @@ COPY --from=oras /bin/oras /usr/local/bin/oras
 COPY --from=uv /uv /uvx /usr/local/bin/
 WORKDIR /opt/homelab-site
 COPY pyproject.toml bootstrap_registry.py render.py publish.py ./
-ENV UV_CACHE_DIR=/opt/uv-cache
+ENV UV_CACHE_DIR=/opt/uv-cache UV_TOOL_DIR=/opt/uv-cache/tools UV_NO_MANAGED_PYTHON=1
 RUN mkdir /opt/uv-cache && chown 1000:1000 /opt/uv-cache /opt/homelab-site
 USER 1000:1000
 RUN uvx --from /opt/homelab-site homelab-site-publish --help
