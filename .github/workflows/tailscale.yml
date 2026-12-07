@@ -10,11 +10,18 @@ on:
     paths:
       - 'tailscale/acl.enc.json'
   workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply the validated policy
+        type: boolean
+        default: true
 
 jobs:
   acls:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
       - uses: actions/checkout@v4
@@ -27,27 +34,31 @@ jobs:
           docker run --rm -i -e SOPS_AGE_KEY \
             ghcr.io/getsops/sops:v3.13.3@sha256:857f5a151ac0b2bfc55c1e4e5581d66fb8e268e4d106b38e74191f3bac9d58ea \
             decrypt --input-type json --output-type binary /dev/stdin \
-            < tailscale/acl.enc.json > "$RUNNER_TEMP/tailscale-acl.jsonc"
+            < tailscale/acl.enc.json > "$RUNNER_TEMP/tailscale-acl.jsonc" 2>"$RUNNER_TEMP/sops.log" || {
+              echo "::error::Could not decrypt the Tailscale policy."
+              exit 1
+            }
 
-      - name: Deploy ACL
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-        id: deploy-acl
-        uses: tailscale/gitops-acl-action@v1
+      - uses: actions/setup-go@4a3601121dd01d1626a1e23e37211e3254c1c06c # v6.4.0
         with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
-          tailnet: ${{ secrets.TS_TAILNET }}
-          action: apply
-          policy-file: ${{ runner.temp }}/tailscale-acl.jsonc
+          go-version: 1.25.6
+          cache: false
 
-      - name: Test ACL
-        if: github.event_name == 'pull_request'
-        id: test-acl
-        uses: tailscale/gitops-acl-action@v1
-        with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
-          tailnet: ${{ secrets.TS_TAILNET }}
-          action: test
-          policy-file: ${{ runner.temp }}/tailscale-acl.jsonc
-
+      - name: Validate or apply ACL
+        env:
+          APPLY_POLICY: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.apply) }}
+          TS_OAUTH_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
+          TS_TAILNET: ${{ secrets.TS_TAILNET }}
+        run: |
+          umask 077
+          operation=test
+          if [[ "$APPLY_POLICY" == "true" ]]; then
+            operation=apply
+          fi
+          if ! go run tailscale.com/cmd/gitops-pusher@b4d39e2fd92538384aa7388fdbeda0ec51973bfc \
+            --policy-file="$RUNNER_TEMP/tailscale-acl.jsonc" "$operation" >"$RUNNER_TEMP/tailscale-acl.log" 2>&1; then
+            echo "::error::Tailscale policy $operation failed. Reproduce with gitops-pusher in a private environment for details."
+            exit 1
+          fi
+          echo "Tailscale policy $operation succeeded."
