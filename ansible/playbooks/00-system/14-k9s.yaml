@@ -301,9 +301,10 @@
 
           [Service]
           RuntimeDirectory=tailscaled-k9s
+          RuntimeDirectoryMode=0700
           StateDirectory=tailscaled-k9s
           StateDirectoryMode=0700
-          ExecStart=/usr/sbin/tailscaled --tun=userspace-networking --port=0 --socket={{ k9s_tailscale_socket }} --state=/var/lib/tailscaled-k9s/tailscaled.state
+          ExecStart=/usr/sbin/tailscaled --tun=userspace-networking --port=0 --socket={{ k9s_tailscale_socket }} --statedir=/var/lib/tailscaled-k9s
           Restart=on-failure
 
           [Install]
@@ -317,6 +318,10 @@
         enabled: true
         state: started
         daemon_reload: true
+      tags: [browser-access]
+
+    - name: Apply the dedicated Tailscale service configuration
+      meta: flush_handlers
       tags: [browser-access]
 
     - name: Read the K9s Tailscale enrollment state
