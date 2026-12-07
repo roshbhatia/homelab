@@ -11,6 +11,11 @@ const count = document.querySelector("#count");
 const updated = document.querySelector("#updated");
 
 const refreshInterval = 30000;
+const healthLabels = {
+  ready: "Backend ready",
+  unready: "No ready endpoints for one or more backends",
+  unknown: "Backend readiness unavailable",
+};
 let nextRefreshAt = Date.now();
 
 let rows = [];
@@ -47,6 +52,7 @@ function readServices(data) {
       name,
       searchName: entry.name,
       description,
+      health: Object.hasOwn(healthLabels, entry.health) ? entry.health : "unknown",
       routes: [
         ["Tailscale", safeUrl(entry.ts)?.href],
         ["LAN", safeUrl(entry.lan)?.href],
@@ -57,9 +63,14 @@ function readServices(data) {
 }
 
 function render(services) {
-  rows = services.map(({ name, searchName, description, routes, internal }) => {
+  rows = services.map(({ name, searchName, description, health, routes, internal }) => {
     const row = rowTemplate.content.firstElementChild.cloneNode(true);
     row.querySelector("h2").textContent = name;
+
+    const dot = row.querySelector(".dot");
+    dot.dataset.health = health;
+    dot.title = healthLabels[health];
+    dot.setAttribute("aria-label", healthLabels[health]);
 
     const descriptionNode = row.querySelector(".desc");
     descriptionNode.textContent = description;
@@ -134,16 +145,22 @@ async function refresh() {
   try {
     const response = await fetch("/services.json", { cache: "no-store", signal: controller.signal });
     if (!response.ok) throw new Error("Directory request failed");
-    const services = readServices(await response.json());
+    const data = await response.json();
+    const services = readServices(data);
     const key = JSON.stringify(services);
     if (key !== directoryKey) {
       render(services);
       directoryKey = key;
     }
     failed = false;
-    const now = new Date();
-    updated.dateTime = now.toISOString();
-    updated.textContent = "REPORT GENERATED: " + updated.dateTime.slice(0, 19).replace("T", " ") + " UTC";
+    const generatedAt = typeof data.generatedAt === "string" ? Date.parse(data.generatedAt) : NaN;
+    if (Number.isFinite(generatedAt)) {
+      updated.dateTime = new Date(generatedAt).toISOString();
+      updated.textContent = "REPORT GENERATED: " + updated.dateTime.slice(0, 19).replace("T", " ") + " UTC";
+    } else {
+      updated.removeAttribute("datetime");
+      updated.textContent = "REPORT TIME UNAVAILABLE";
+    }
   } catch {
     failed = true;
   } finally {

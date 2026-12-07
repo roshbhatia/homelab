@@ -152,6 +152,13 @@ body {
   flex-shrink: 0;
 }
 
+.dot[data-health="ready"] {
+  background: var(--foam);
+}
+
+.dot[data-health="unready"] {
+  background: var(--love);
+}
 
 .alt {
   margin-left: 0.6rem;
