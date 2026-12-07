@@ -1,0 +1,47 @@
+manifests/lidarr/storage.yaml
+  s_61fb394f8d817d::t_e8bc82bcc15723 1-41
+manifests/lidarr/album-art-job.yaml
+  s_61fb394f8d817d::t_04a9457f8f0ab1 46-47
+manifests/audiobookshelf/storage.yaml
+  s_61fb394f8d817d::t_e8bc82bcc15723 1-83
+manifests/lidarr/kustomization.yaml
+  s_61fb394f8d817d::t_04a9457f8f0ab1 5
+manifests/audiobookshelf/values.yaml
+  s_61fb394f8d817d::t_04a9457f8f0ab1 33-34,38-39
+manifests/lidarr/values.yaml
+  s_61fb394f8d817d::t_04a9457f8f0ab1 42-43
+manifests/finances/deployment.yaml
+  s_61fb394f8d817d::t_04a9457f8f0ab1 56-57
+manifests/finances/portfolio-deployment.yaml
+  s_61fb394f8d817d::t_04a9457f8f0ab1 56-57
+manifests/grimmory/deployment.yaml
+  s_61fb394f8d817d::t_04a9457f8f0ab1 152-153
+manifests/finances/cronjob.yaml
+  s_61fb394f8d817d::t_04a9457f8f0ab1 52-53
+manifests/grimmory/storage.yaml
+  s_61fb394f8d817d::t_e8bc82bcc15723 1-41
+manifests/audiobookshelf/kustomization.yaml
+  s_61fb394f8d817d::t_04a9457f8f0ab1 3-4
+manifests/grimmory/kustomization.yaml
+  s_61fb394f8d817d::t_04a9457f8f0ab1 7
+manifests/lidarr/normalize-library-job.yaml
+  s_61fb394f8d817d::t_04a9457f8f0ab1 53-54
+manifests/finances/storage.yaml
+  s_61fb394f8d817d::t_e8bc82bcc15723 1-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5ef77551368030f49e350223ed84d3796f65110f",
+  "prompts": {},
+  "sessions": {
+    "s_61fb394f8d817d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eb3-a721-7020-aed5-afa1e91d6010",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
