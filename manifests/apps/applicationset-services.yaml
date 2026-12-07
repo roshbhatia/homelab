@@ -12,8 +12,7 @@ spec:
         repoURL: oci://site-artifacts.argocd.svc.cluster.local/manifests
         revision: main
         files:
-          - path: manifests/apps/services/*.yaml
-          - path: manifests/*/application.yaml
+          - path: manifests/*/gitops/application.yaml
   syncPolicy:
     preserveResourcesOnDeletion: true
   template:
