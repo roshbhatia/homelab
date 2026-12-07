@@ -1,0 +1,21 @@
+openspec/specs/music-library-metadata/spec.md
+  s_61fb394f8d817d::t_7709c02703e328 20
+tools/music-triage/scripts/apply_decisions.py
+  s_61fb394f8d817d::t_8f2003ae88f473 114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "763db673adeb31cd741a419f4389cd3c28f70d4b",
+  "prompts": {},
+  "sessions": {
+    "s_61fb394f8d817d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eb3-a721-7020-aed5-afa1e91d6010",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
