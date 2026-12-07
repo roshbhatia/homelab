@@ -288,18 +288,42 @@
         use_proxy: false
       tags: [browser-access]
 
-    - name: Read the Tailscale Serve configuration
-      command: tailscale serve status --json
-      register: k9s_serve_status
-      changed_when: false
+    - name: Install the K9s socket proxy units
+      copy:
+        dest: "/etc/systemd/system/{{ item.name }}"
+        content: "{{ item.content }}"
+        mode: '0644'
+      loop:
+        - name: ttyd-k9s-proxy.socket
+          content: |
+            [Socket]
+            ListenStream=/run/ttyd-k9s-proxy/terminal.sock
+            SocketUser={{ ansible_user }}
+            SocketMode=0600
+            RemoveOnStop=yes
+
+            [Install]
+            WantedBy=sockets.target
+        - name: ttyd-k9s-proxy.service
+          content: |
+            [Unit]
+            Requires=ttyd-k9s.service
+            After=ttyd-k9s.service
+
+            [Service]
+            ExecStart=/usr/lib/systemd/systemd-socket-proxyd 127.0.0.1:{{ ttyd_port }}
+            DynamicUser=yes
+      loop_control:
+        label: "{{ item.name }}"
+      notify: Restart the K9s socket proxy
       tags: [browser-access]
 
-    - name: Serve K9s over Tailscale HTTPS
-      command: "tailscale serve --bg --https=443 http://127.0.0.1:{{ ttyd_port }}"
-      vars:
-        k9s_serve_host: "{{ inventory_hostname }}.__HOMELAB_SITE_TAILNET_DOMAIN_2__:443"
-        k9s_serve_config: "{{ k9s_serve_status.stdout | from_json }}"
-      when: k9s_serve_config.get('Web', {}).get(k9s_serve_host, {}).get('Handlers', {}).get('/', {}).get('Proxy') != 'http://127.0.0.1:' ~ (ttyd_port | string)
+    - name: Enable the K9s socket proxy
+      systemd:
+        name: ttyd-k9s-proxy.socket
+        daemon_reload: yes
+        enabled: yes
+        state: started
       tags: [browser-access]
 
     - name: Resolve the terminal account UID
@@ -338,6 +362,12 @@
         state: absent
 
   handlers:
+    - name: Restart the K9s socket proxy
+      systemd:
+        name: ttyd-k9s-proxy.socket
+        daemon_reload: yes
+        state: restarted
+
     - name: Restart ttyd-k9s
       systemd:
         name: ttyd-k9s

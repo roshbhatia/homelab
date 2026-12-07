@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: k9s-forward
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: k9s-forward
+  template:
+    metadata:
+      labels:
+        app: k9s-forward
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: __HOMELAB_SITE_SITE_HOST_3__
+      containers:
+        - name: forwarder
+          image: alpine/socat:1.8.1.3
+          args:
+            - TCP-LISTEN:7682,fork,reuseaddr
+            - UNIX-CONNECT:/run/ttyd-k9s-proxy/terminal.sock
+          ports:
+            - containerPort: 7682
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -ec
+                - |
+                  printf 'GET / HTTP/1.0\r\n\r\n' | socat -T 2 - UNIX-CONNECT:/run/ttyd-k9s-proxy/terminal.sock | grep -q '^HTTP/1.1 407 '
+            timeoutSeconds: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1000
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: terminal
+              mountPath: /run/ttyd-k9s-proxy
+              readOnly: true
+      volumes:
+        - name: terminal
+          hostPath:
+            path: /run/ttyd-k9s-proxy
+            type: Directory
