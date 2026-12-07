@@ -139,16 +139,16 @@ dependencies:
       - path: manifests/finances/cronjob.yaml
         match: 'finances-updater:'
   - name: media-ingest
-    version: b1783c9e74229cdede6b82b7275e2428223f646f5d7372775d371ad85c43320b
+    version: eed7ebd857be9fa783d298fb34b9d913a4df1f0242861f23b03f470f671de582
     scheme: semver
     upstream:
       flavour: container
-      url: ghcr.io/roshbhatia/homelab/media-ingest
+      url: ghcr.io/roshbhatia/homelab-media-ingest
     refPaths:
       - path: manifests/media-ingest/cronjob-ebook-ingest.yaml
-        match: 'media-ingest:latest@sha256:'
+        match: 'homelab-media-ingest:latest@sha256:'
       - path: manifests/media-ingest/cronjob-audiobook-ingest.yaml
-        match: 'media-ingest:latest@sha256:'
+        match: 'homelab-media-ingest:latest@sha256:'
   - name: python-3.12-alpine
     version: c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
     scheme: semver

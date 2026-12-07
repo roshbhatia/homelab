@@ -20,7 +20,7 @@ spec:
             fsGroup: 1000
           containers:
             - name: ebook-ingest
-              image: ghcr.io/roshbhatia/homelab/media-ingest:latest@sha256:b1783c9e74229cdede6b82b7275e2428223f646f5d7372775d371ad85c43320b
+              image: ghcr.io/roshbhatia/homelab-media-ingest:latest@sha256:eed7ebd857be9fa783d298fb34b9d913a4df1f0242861f23b03f470f671de582
               imagePullPolicy: Always
               env:
                 - name: DOWNLOADS_DIR
