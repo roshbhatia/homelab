@@ -52,9 +52,9 @@ jobs:
           TS_TAILNET: ${{ secrets.TS_TAILNET }}
         run: |
           umask 077
-          operation=test
+          operation="test"
           if [[ "$APPLY_POLICY" == "true" ]]; then
-            operation=apply
+            operation="apply"
           fi
           if ! go run tailscale.com/cmd/gitops-pusher@b4d39e2fd92538384aa7388fdbeda0ec51973bfc \
             --policy-file="$RUNNER_TEMP/tailscale-acl.jsonc" "$operation" >"$RUNNER_TEMP/tailscale-acl.log" 2>&1; then
