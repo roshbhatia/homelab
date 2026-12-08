@@ -1,10 +1,20 @@
 ---
+- name: Read the installed WezTerm fork version
+  command:
+    argv: [dpkg-query, -W, '-f=${db:Status-Status} ${Version}', wezterm-headless]
+    expand_argument_vars: false
+  register: wezterm_installed
+  changed_when: false
+  check_mode: false
+  failed_when: wezterm_installed.rc not in [0, 1]
+
 - name: Download the verified native WezTerm package
   get_url:
     url: "https://github.com/roshbhatia/wezterm/releases/download/{{ wezterm_release }}/{{ wezterm_package }}"
     dest: "/var/cache/{{ wezterm_package }}"
     checksum: "sha256:{{ wezterm_package_sha256 }}"
     mode: '0644'
+  when: wezterm_installed.stdout is not match('^installed ') or wezterm_installed.stdout.split()[1] is version(wezterm_package_version, '<')
 
 - name: Remove the upstream nightly APT source
   file:
@@ -19,6 +29,7 @@
 - name: Install the native WezTerm fork
   apt:
     deb: "/var/cache/{{ wezterm_package }}"
+  when: wezterm_installed.stdout is not match('^installed ') or wezterm_installed.stdout.split()[1] is version(wezterm_package_version, '<')
 
 - name: Create the persistent mux directories
   file:
