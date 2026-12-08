@@ -10,3 +10,5 @@ manifests/*/charts/
 .devbox/
 site/build/
 site/*.egg-info/
+
+!/AGENTS.md

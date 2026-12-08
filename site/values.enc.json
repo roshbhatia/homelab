@@ -15,7 +15,6 @@
 	"__HOMELAB_SITE_SITE_DOMAIN_1__": "ENC[AES256_GCM,data:zQa8kWlFPrCrpDI=,iv:3A3fTFeHMzfv/b2aF2XxMyCQhDfQ03GEEkf4NgMn8fE=,tag:MZGWERZT42guTGwcj7NxKw==,type:str]",
 	"__HOMELAB_SITE_SITE_DOMAIN_2__": "ENC[AES256_GCM,data:9wBGu44Di8fSNN9a,iv:oeKlRNyxkUFT32Cczv/jPEXCRmTilyiDxHhea3yGOS4=,tag:bwlyXxBDzXGBDdjK5owtJg==,type:str]",
 	"__HOMELAB_SITE_SITE_HOST_1__": "ENC[AES256_GCM,data:TLu4BmzSOMtC,iv:u30a9XazpoUDIWn3Qg16PgJxc7RP+V8EZH8OtrXB7As=,tag:nn5IPl6WwwnsolYB9wTkEg==,type:str]",
-	"__HOMELAB_SITE_SITE_HOST_2__": "ENC[AES256_GCM,data:4vhhd7JfXKvq,iv:n6c9oViZqP23t49Yb1rt6D8jX6QGujs3x5wVvzo6fsw=,tag:1rfPEco/05DkZi5vu6341Q==,type:str]",
 	"__HOMELAB_SITE_SITE_HOST_3__": "ENC[AES256_GCM,data:yOFf0DFnRvp0,iv:R59s/CcCNsvVqXjprRh8c44rOZNsjvSuizMpDNlz0Gw=,tag:0/2ul0iK4vhsBuwzBE3wYQ==,type:str]",
 	"__HOMELAB_SITE_SITE_LOGIN_1__": "ENC[AES256_GCM,data:1X+h7EAPcVPxvQ==,iv:fE0QoGXclJPGpCG6xsd2+rm6RLJmO15NINYq/xM1B68=,tag:21ZIqTNyjYbt6KAlshowCg==,type:str]",
 	"__HOMELAB_SITE_PERSONAL_EMAIL_1__": "ENC[AES256_GCM,data:j23lRDAGNaRPELHsogakx72bKBM=,iv:Ws5O9D/lDO86oPy53LGEEHfGBUqO0OeNyzBq2UJw/qw=,tag:fpmeSnye6mZalvG6SVbP0w==,type:str]",
@@ -27,8 +26,8 @@
 				"recipient": "age1su2pdqewgxqpnqnh42f4lv7s69wanjwsuvfha5m05tunlawvyf3s0jtqtc"
 			}
 		],
-		"lastmodified": "2026-12-07T18:50:09Z",
-		"mac": "ENC[AES256_GCM,data:Strzg41UiR9P6grJIS90X9wgRqK2QwqThCKkPeznx7RvG/Ok4frPvh60CQUIC/zxn0gXpydRzfBtA3BrunNm+DHgAoAx1fzg5BjcTOgngS4GWk0XhBikk4cBfmJgNwZHeXJpWjwTUbjWp2JUlTN9wjL65a2W5L3vUsDNA5g2Uow=,iv:gUJvxfXDZHMpjONFf98auP2I7vJSqbA+Fl9/G9b3HD4=,tag:hnazkaLkYtSX1BbjV7XP/A==,type:str]",
+		"lastmodified": "2026-12-08T00:10:07Z",
+		"mac": "ENC[AES256_GCM,data:ZRjl5cdHQms/34YnL33MENecxRAH+DsYRFxkaKYT8h6cFrb4fKGSABk5XjAsjM0YRCQEjsKIw5zuBHXMJ7H9aHvkZR7s5jE+sVOrwCsIM4slIVfZhz9o98rjbbHeF7qxRVkzCwnPRL+jduRHlznCr7eqdTELwnXDFrzjl0DTHF8=,iv:u9ZGKt1GS5xQ4diHpnMIpHJ3K8yU/+HUJEf0iCWUSGQ=,tag:esNZSScz4MRFR/0d04f94A==,type:str]",
 		"unencrypted_suffix": "_unencrypted",
 		"version": "3.13.3"
 	}
