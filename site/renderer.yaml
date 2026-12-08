@@ -26,7 +26,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: renderer
-              image: ghcr.io/roshbhatia/homelab-site-renderer@sha256:a102d8281462b7c73572706b71fe30dd5f57563cf87ee91362f2cdf8ca8a04c5
+              image: ghcr.io/roshbhatia/homelab-site-renderer@sha256:d4fad8dc4c78d0a210936ad46f6234ed3a1e82a8930fefa041758e7d9dd982bf
               env:
                 - name: GIT_TERMINAL_PROMPT
                   value: "0"
