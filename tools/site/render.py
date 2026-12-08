@@ -57,4 +57,4 @@ if __name__ == "__main__":
     parser.add_argument("--values", type=Path)
     args = parser.parse_args()
     os.umask(0o077)
-    render_site(args.source, args.values or args.source / "site" / "values.enc.json", args.output)
+    render_site(args.source, args.values or args.source / "tools" / "site" / "values.enc.json", args.output)

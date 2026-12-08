@@ -59,7 +59,7 @@ def publish(oras_flags: list[str], directory: Path) -> None:
     existing = manifest(oras_flags, artifact)
     if existing is None:
         rendered = directory / "rendered"
-        render_site(source, source / "site" / "values.enc.json", rendered)
+        render_site(source, source / "tools" / "site" / "values.enc.json", rendered)
         archive = directory / "site-manifests.tgz"
         archive_site(rendered, archive)
         created = subprocess.check_output(

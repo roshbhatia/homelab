@@ -4,13 +4,13 @@ on:
     branches:
       - main
     paths:
-      - apps/media-ingest/**
+      - tools/media-ingest/**
       - .github/workflows/media-ingest-ci.yml
   pull_request:
     branches:
       - main
     paths:
-      - apps/media-ingest/**
+      - tools/media-ingest/**
 
 env:
   REGISTRY: ghcr.io
@@ -50,8 +50,8 @@ jobs:
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
         with:
-          context: apps/media-ingest
-          file: apps/media-ingest/Dockerfile
+          context: tools/media-ingest
+          file: tools/media-ingest/Dockerfile
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

@@ -50,7 +50,7 @@ def secret(name: str, values: dict[str, str], labels: dict[str, str] | None = No
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Bootstrap the private OCI registry and client trust")
-    parser.add_argument("--manifest", type=Path, default=Path("site/secure-registry.yaml"))
+    parser.add_argument("--manifest", type=Path, default=Path("tools/site/secure-registry.yaml"))
     args = parser.parse_args()
 
     reader = get_password("site-artifacts-source")

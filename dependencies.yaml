@@ -201,7 +201,7 @@ dependencies:
     refPaths:
       - path: manifests/lidarr/purge-low-bitrate-job.yaml
         match: 'alpine:3.24@sha256:'
-      - path: apps/media-ingest/Dockerfile
+      - path: tools/media-ingest/Dockerfile
         match: 'alpine:3.24@sha256:'
   - name: caddy-2-alpine
     version: 003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0

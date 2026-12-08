@@ -13,9 +13,9 @@ arguments = parser.parse_args()
 if not arguments.command:
     parser.error("provide a command to run")
 
-source = Path(__file__).resolve().parents[1]
+source = Path(__file__).resolve().parents[2]
 os.umask(0o077)
 with tempfile.TemporaryDirectory(prefix="homelab-site-") as temporary:
     rendered = Path(temporary) / "rendered"
-    render_site(source, source / "site" / "values.enc.json", rendered)
+    render_site(source, source / "tools" / "site" / "values.enc.json", rendered)
     raise SystemExit(subprocess.call(arguments.command, cwd=rendered, env=os.environ | {"HOMELAB_SITE_RENDERED": "1"}))
