@@ -39,8 +39,10 @@ def archive_site(rendered: Path, archive: Path) -> None:
     with archive.open("wb") as output:
         with gzip.GzipFile(fileobj=output, filename="", mode="wb", mtime=0) as compressed:
             with tarfile.open(fileobj=compressed, mode="w") as package:
-                for name in ("manifests", "charts"):
-                    package.add(rendered / name, arcname=name, filter=normalize)
+                package.add(rendered / "manifests", arcname="manifests", filter=normalize)
+                charts = rendered / "charts"
+                if charts.is_dir():
+                    package.add(charts, arcname="charts", filter=normalize)
 
 
 def publish(oras_flags: list[str], directory: Path) -> None:
