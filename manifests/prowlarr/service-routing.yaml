@@ -6,8 +6,7 @@ metadata:
 spec:
   backend: prowlarr
   port: 9696
-  tailnetAnnotations:
-    kro.run/deletion-policy: Orphaned
+  tailnetAnnotations: {}
   tailnetHost: prowlarr.__HOMELAB_SITE_TAILNET_DOMAIN_2__
   lanHost: prowlarr.__HOMELAB_SITE_SITE_DOMAIN_1__
 ---

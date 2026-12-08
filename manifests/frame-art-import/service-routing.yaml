@@ -7,7 +7,6 @@ spec:
   backend: frame-art-import
   port: 3923
   tailnetAnnotations:
-    kro.run/deletion-policy: Orphaned
     homelab.io/expose: 'false'
   tailnetHost: frame-art.__HOMELAB_SITE_TAILNET_DOMAIN_2__
 ---

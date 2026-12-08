@@ -6,8 +6,7 @@ metadata:
 spec:
   backend: navidrome
   port: 4533
-  tailnetAnnotations:
-    kro.run/deletion-policy: Orphaned
+  tailnetAnnotations: {}
   tailnetHost: navidrome.__HOMELAB_SITE_TAILNET_DOMAIN_2__
   lanHost: navidrome.__HOMELAB_SITE_SITE_DOMAIN_1__
 ---

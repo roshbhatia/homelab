@@ -1,5 +1,0 @@
-apiVersion: v2
-name: service-ingress
-description: Tailscale + Cilium Gateway ingress for a homelab service
-type: application
-version: 0.1.0

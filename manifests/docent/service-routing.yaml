@@ -7,7 +7,6 @@ spec:
   backend: docent
   port: 8000
   tailnetAnnotations:
-    kro.run/deletion-policy: Orphaned
     homelab.io/expose: 'false'
   tailnetHost: docent.__HOMELAB_SITE_TAILNET_DOMAIN_2__
 ---

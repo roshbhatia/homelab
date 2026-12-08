@@ -6,8 +6,7 @@ metadata:
 spec:
   backend: slskd
   port: 5030
-  tailnetAnnotations:
-    kro.run/deletion-policy: Orphaned
+  tailnetAnnotations: {}
   tailnetHost: slskd.__HOMELAB_SITE_TAILNET_DOMAIN_2__
   lanHost: slskd.__HOMELAB_SITE_SITE_DOMAIN_1__
 ---

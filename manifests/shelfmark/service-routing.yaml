@@ -7,7 +7,6 @@ spec:
   backend: shelfmark
   port: 8084
   tailnetAnnotations:
-    kro.run/deletion-policy: Orphaned
     tailscale.com/tags: tag:k8s,tag:media-app
   tailnetHost: shelfmark.__HOMELAB_SITE_TAILNET_DOMAIN_2__
   lanHost: shelfmark.__HOMELAB_SITE_SITE_DOMAIN_1__

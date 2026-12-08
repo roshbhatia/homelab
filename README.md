@@ -9,7 +9,7 @@ Run `task deps:validate` after changing dependency pins.
 
 ## Site configuration
 
-SOPS stores the site values in `values.enc.json`. The age identity lives in the Homelab vault. The site renderer reads GitHub `main` and publishes the restored manifests and charts to the private OCI registry. The renderer tags each artifact with its Git revision and promotes it to `main` after upload. Argo CD generates and reconciles applications from the registry.
+SOPS stores the site values in `site/values.enc.json`. The age identity lives in the Homelab vault. The site renderer reads GitHub `main` and publishes the restored manifests to the private OCI registry. The renderer tags each artifact with its Git revision and promotes it to `main` after upload. Argo CD generates and reconciles applications from the registry.
 
 Run work that uses site values through the renderer. Set `SOPS_AGE_KEY_FILE` to the age identity file and use `nix shell nixpkgs#sops -c python3 -B site/run.py <command>`. The command runs in a temporary rendered checkout. `task ansible-up` renders automatically when invoking a playbook.
 

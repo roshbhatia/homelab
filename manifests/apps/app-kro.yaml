@@ -15,9 +15,6 @@ spec:
       valuesObject:
         rbac:
           mode: aggregation
-        config:
-          featureGates:
-            DeletionPolicy: true
   destination:
     server: https://kubernetes.default.svc
     namespace: kro-system

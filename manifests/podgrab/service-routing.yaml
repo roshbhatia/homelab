@@ -7,7 +7,6 @@ spec:
   backend: podgrab
   port: 8080
   tailnetAnnotations:
-    kro.run/deletion-policy: Orphaned
     homelab.io/expose: 'false'
   tailnetHost: podgrab.__HOMELAB_SITE_TAILNET_DOMAIN_2__
 ---

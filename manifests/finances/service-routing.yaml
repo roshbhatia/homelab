@@ -6,8 +6,7 @@ metadata:
 spec:
   backend: finances-web
   port: 80
-  tailnetAnnotations:
-    kro.run/deletion-policy: Orphaned
+  tailnetAnnotations: {}
   tailnetHost: finances.__HOMELAB_SITE_TAILNET_DOMAIN_2__
   lanHost: finances.__HOMELAB_SITE_SITE_DOMAIN_1__
 ---
@@ -19,8 +18,7 @@ metadata:
 spec:
   backend: portfolio-web
   port: 80
-  tailnetAnnotations:
-    kro.run/deletion-policy: Orphaned
+  tailnetAnnotations: {}
   tailnetHost: portfolio.__HOMELAB_SITE_TAILNET_DOMAIN_2__
   lanHost: portfolio.__HOMELAB_SITE_SITE_DOMAIN_1__
 ---

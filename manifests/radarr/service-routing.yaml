@@ -6,8 +6,7 @@ metadata:
 spec:
   backend: radarr
   port: 7878
-  tailnetAnnotations:
-    kro.run/deletion-policy: Orphaned
+  tailnetAnnotations: {}
   tailnetHost: radarr.__HOMELAB_SITE_TAILNET_DOMAIN_2__
   lanHost: radarr.__HOMELAB_SITE_SITE_DOMAIN_1__
 ---

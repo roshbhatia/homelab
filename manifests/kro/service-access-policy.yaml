@@ -16,8 +16,6 @@ spec:
         metadata:
           name: '${schema.metadata.name}-ingress'
           namespace: '${schema.metadata.namespace}'
-          annotations:
-            kro.run/deletion-policy: Orphaned
         spec:
           endpointSelector: {}
           ingress:

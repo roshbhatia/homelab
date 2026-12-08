@@ -6,8 +6,7 @@ metadata:
 spec:
   backend: lidarr
   port: 8686
-  tailnetAnnotations:
-    kro.run/deletion-policy: Orphaned
+  tailnetAnnotations: {}
   lanHost: lidarr.__HOMELAB_SITE_SITE_DOMAIN_1__
 ---
 apiVersion: kro.run/v1alpha1

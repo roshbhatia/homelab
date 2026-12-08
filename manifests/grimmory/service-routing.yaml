@@ -7,7 +7,6 @@ spec:
   backend: grimmory
   port: 6060
   tailnetAnnotations:
-    kro.run/deletion-policy: Orphaned
     tailscale.com/tags: tag:k8s,tag:media-app
   tailnetHost: grimmory.__HOMELAB_SITE_TAILNET_DOMAIN_2__
   lanHost: grimmory.__HOMELAB_SITE_SITE_DOMAIN_1__
@@ -21,7 +20,6 @@ spec:
   backend: grimmory
   port: 6061
   tailnetAnnotations:
-    kro.run/deletion-policy: Orphaned
     homelab.io/expose: 'false'
   tailnetHost: pushread.__HOMELAB_SITE_TAILNET_DOMAIN_2__
 ---
