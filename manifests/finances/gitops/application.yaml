@@ -1,15 +1,2 @@
 name: finances
 namespace: finances
-ingresses:
-  - releaseName: finances-ingress
-    values:
-      name: finances
-      port: 80
-      backend: finances-web
-  - releaseName: portfolio-ingress
-    values:
-      name: portfolio
-      port: 80
-      backend: portfolio-web
-networkPolicy:
-  allowFromNamespaces: []

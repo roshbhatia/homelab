@@ -1,13 +1,2 @@
 name: lidarr
 namespace: lidarr
-ingresses:
-  - releaseName: lidarr-ingress
-    values:
-      name: lidarr
-      port: 8686
-      tailscale: false
-networkPolicy:
-  allowFromNamespaces:
-    - slskd
-    - beets
-    - prowlarr

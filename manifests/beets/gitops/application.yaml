@@ -1,4 +1,2 @@
 name: beets
 namespace: beets
-networkPolicy:
-  allowFromNamespaces: []

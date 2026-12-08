@@ -1,14 +1,2 @@
 name: prowlarr
 namespace: prowlarr
-ingresses:
-  - releaseName: prowlarr-ingress
-    values:
-      name: prowlarr
-      port: 9696
-networkPolicy:
-  allowFromNamespaces:
-    - lidarr
-    - radarr
-    - readarr
-    - sonarr
-    - shelfmark

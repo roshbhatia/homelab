@@ -1,17 +1,2 @@
 name: grimmory
 namespace: grimmory
-ingresses:
-  - releaseName: grimmory-ingress
-    values:
-      name: grimmory
-      port: 6060
-      tailscaleTags: tag:k8s,tag:media-app
-  - releaseName: pushread-ingress
-    values:
-      name: pushread
-      backend: grimmory
-      port: 6061
-      lan: false
-networkPolicy:
-  allowFromNamespaces:
-    - mariadb-operator

@@ -1,10 +1,2 @@
 name: shelfmark
 namespace: shelfmark
-ingresses:
-  - releaseName: shelfmark-ingress
-    values:
-      name: shelfmark
-      port: 8084
-      tailscaleTags: tag:k8s,tag:media-app
-networkPolicy:
-  allowFromNamespaces: []

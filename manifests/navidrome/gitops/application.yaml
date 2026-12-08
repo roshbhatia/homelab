@@ -1,9 +1,2 @@
 name: navidrome
 namespace: navidrome
-ingresses:
-  - releaseName: navidrome-ingress
-    values:
-      name: navidrome
-      port: 4533
-networkPolicy:
-  allowFromNamespaces: []

@@ -1,5 +1,2 @@
 name: audiobookshelf
 namespace: audiobookshelf
-networkPolicy:
-  allowFromNamespaces:
-    - media-ingest

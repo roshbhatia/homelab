@@ -21,6 +21,10 @@ spec:
       namespace: argocd
     spec:
       project: default
+      source:
+        repoURL: oci://site-artifacts.argocd.svc.cluster.local/manifests
+        targetRevision: main
+        path: "manifests/{{ .name }}"
       destination:
         server: https://kubernetes.default.svc
         namespace: "{{ .namespace }}"
@@ -30,35 +34,3 @@ spec:
           selfHeal: true
         syncOptions:
           - CreateNamespace=true
-  templatePatch: |
-    spec:
-    {{- if or .ingresses .networkPolicy }}
-      sources:
-        - repoURL: oci://site-artifacts.argocd.svc.cluster.local/manifests
-          targetRevision: main
-          path: manifests/{{ .name }}
-      {{- range .ingresses }}
-        - repoURL: oci://site-artifacts.argocd.svc.cluster.local/manifests
-          targetRevision: main
-          path: charts/service-ingress
-          helm:
-            releaseName: {{ .releaseName }}
-            valuesObject:
-              {{- toYaml .values | nindent 14 }}
-      {{- end }}
-      {{- with .networkPolicy }}
-        - repoURL: oci://site-artifacts.argocd.svc.cluster.local/manifests
-          targetRevision: main
-          path: charts/service-network-policy
-          helm:
-            releaseName: {{ $.name }}-network-policy
-            valuesObject:
-              name: {{ $.name }}
-              allowFromNamespaces: {{ toJson (default (list) .allowFromNamespaces) }}
-      {{- end }}
-    {{- else }}
-      source:
-        repoURL: oci://site-artifacts.argocd.svc.cluster.local/manifests
-        targetRevision: main
-        path: manifests/{{ .name }}
-    {{- end }}
