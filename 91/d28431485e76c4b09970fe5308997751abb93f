@@ -1,0 +1,47 @@
+README.md
+  s_61fb394f8d817d::t_987ea52183faa2 12
+site/renderer.yaml
+  s_61fb394f8d817d::t_d38066a1284d7b 29
+manifests/audiobookbay-automated/service-routing.yaml
+  s_61fb394f8d817d::t_3f31179e773749 9
+manifests/feishin/service-routing.yaml
+  s_61fb394f8d817d::t_674acbe7a97181 11
+manifests/finances/service-routing.yaml
+  s_61fb394f8d817d::t_9816217068ce38 9,21
+manifests/lidarr/service-routing.yaml
+  s_61fb394f8d817d::t_f9e5583701a0ff 9
+manifests/navidrome/service-routing.yaml
+  s_61fb394f8d817d::t_59031c60659a24 9
+manifests/prowlarr/service-routing.yaml
+  s_61fb394f8d817d::t_32775dfdefa84b 9
+manifests/qbittorrent/service-routing.yaml
+  s_61fb394f8d817d::t_096f989ab1331a 9
+manifests/radarr/service-routing.yaml
+  s_61fb394f8d817d::t_79fed3c09df12a 9
+manifests/readarr/service-routing.yaml
+  s_61fb394f8d817d::t_ef8b8b12d09c71 9
+manifests/romm/service-routing.yaml
+  s_61fb394f8d817d::t_56604a7c86b220 9
+manifests/sabnzbd/service-routing.yaml
+  s_61fb394f8d817d::t_662a7851efc272 9
+manifests/slskd/service-routing.yaml
+  s_61fb394f8d817d::t_843db14aba4e54 9
+manifests/sonarr/service-routing.yaml
+  s_61fb394f8d817d::t_43fe48358c43da 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "91d28431485e76c4b09970fe5308997751abb93f",
+  "prompts": {},
+  "sessions": {
+    "s_61fb394f8d817d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eb3-a721-7020-aed5-afa1e91d6010",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
