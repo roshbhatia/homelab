@@ -1,0 +1,20 @@
+apiVersion: kro.run/v1alpha1
+kind: ServiceRoute
+metadata:
+  name: feishin
+  namespace: feishin
+spec:
+  backend: feishin
+  port: 9180
+  tailnetHost: feishin.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+  lanHost: feishin.__HOMELAB_SITE_SITE_DOMAIN_1__
+  tailnetAnnotations:
+    kro.run/deletion-policy: Orphaned
+---
+apiVersion: kro.run/v1alpha1
+kind: ServiceAccessPolicy
+metadata:
+  name: feishin
+  namespace: feishin
+spec:
+  allowFromNamespaces: []
