@@ -38,7 +38,7 @@ spec:
           burst: 20
         operator:
           replicas: 1
-        policyAuditMode: true
+        policyAuditMode: false
         rollOutCiliumPods: true
   destination:
     server: https://kubernetes.default.svc
