@@ -5,6 +5,12 @@ metadata:
   labels:
     rbac.kro.run/aggregate-to-controller: "true"
 rules:
+  - apiGroups: [kro.run]
+    resources: [serviceroutes, serviceaccesspolicies]
+    verbs: [get, list, patch, update, watch]
+  - apiGroups: [kro.run]
+    resources: [serviceroutes/status, serviceaccesspolicies/status, serviceroutes/finalizers, serviceaccesspolicies/finalizers]
+    verbs: [get, patch, update]
   - apiGroups: [networking.k8s.io]
     resources: [ingresses]
     verbs: [create, delete, get, list, patch, update, watch]
