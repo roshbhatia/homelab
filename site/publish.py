@@ -1,4 +1,5 @@
 import argparse
+import gzip
 import json
 import os
 from pathlib import Path
@@ -29,6 +30,19 @@ def manifest(references: list[str], reference: str) -> dict | None:
     raise RuntimeError("OCI manifest lookup failed")
 
 
+def archive_site(rendered: Path, archive: Path) -> None:
+    def normalize(entry: tarfile.TarInfo) -> tarfile.TarInfo:
+        entry.uid = entry.gid = entry.mtime = 0
+        entry.uname = entry.gname = ""
+        return entry
+
+    with archive.open("wb") as output:
+        with gzip.GzipFile(fileobj=output, filename="", mode="wb", mtime=0) as compressed:
+            with tarfile.open(fileobj=compressed, mode="w") as package:
+                for name in ("manifests", "charts"):
+                    package.add(rendered / name, arcname=name, filter=normalize)
+
+
 def publish(oras_flags: list[str], directory: Path) -> None:
     source = directory / "source"
     revision = os.environ.get("HOMELAB_SOURCE_BRANCH", "main")
@@ -45,11 +59,13 @@ def publish(oras_flags: list[str], directory: Path) -> None:
         rendered = directory / "rendered"
         render_site(source, source / "site" / "values.enc.json", rendered)
         archive = directory / "site-manifests.tgz"
-        with tarfile.open(archive, "w:gz") as package:
-            for name in ("manifests", "charts"):
-                package.add(rendered / name, arcname=name)
+        archive_site(rendered, archive)
+        created = subprocess.check_output(
+            ["git", "-C", str(source), "show", "-s", "--format=%cI"], text=True
+        ).strip()
         subprocess.run(
             ["oras", "push", *oras_flags, "--annotation", f"{REVISION_ANNOTATION}={commit}",
+             "--annotation", f"org.opencontainers.image.created={created}",
              artifact, f"{archive.name}:application/vnd.oci.image.layer.v1.tar+gzip"],
             cwd=directory,
             check=True,
