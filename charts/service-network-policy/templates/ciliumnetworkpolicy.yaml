@@ -3,6 +3,8 @@ kind: CiliumNetworkPolicy
 metadata:
   name: {{ required "name is required" .Values.name }}-ingress
   namespace: {{ .Release.Namespace }}
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
 spec:
   endpointSelector: {}
   ingress:

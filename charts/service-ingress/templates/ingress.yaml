@@ -4,8 +4,8 @@ kind: Ingress
 metadata:
   name: {{ include "service-ingress.name" . }}
   namespace: {{ .Release.Namespace }}
-  {{- if or .Values.funnel (not .Values.lan) .Values.tailscaleTags }}
   annotations:
+    argocd.argoproj.io/sync-options: Prune=false
     {{- if .Values.tailscaleTags }}
     tailscale.com/tags: {{ .Values.tailscaleTags | quote }}
     {{- end }}
@@ -15,7 +15,6 @@ metadata:
     {{- if not .Values.lan }}
     homelab.io/expose: "false"
     {{- end }}
-  {{- end }}
 spec:
   ingressClassName: tailscale
   rules:

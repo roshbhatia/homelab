@@ -1,0 +1,61 @@
+apiVersion: kro.run/v1alpha1
+kind: ResourceGraphDefinition
+metadata:
+  name: service-route
+spec:
+  schema:
+    apiVersion: v1alpha1
+    kind: ServiceRoute
+    spec:
+      backend: string | required=true
+      port: integer | required=true minimum=1 maximum=65535
+      tailnetHost: string | default=""
+      lanHost: string | default=""
+      tailnetAnnotations: 'map[string]string'
+  resources:
+    - id: tailnet
+      includeWhen:
+        - '${schema.spec.tailnetHost != ""}'
+      template:
+        apiVersion: networking.k8s.io/v1
+        kind: Ingress
+        metadata:
+          name: '${schema.metadata.name}'
+          namespace: '${schema.metadata.namespace}'
+          annotations: '${schema.spec.tailnetAnnotations}'
+        spec:
+          ingressClassName: tailscale
+          rules:
+            - host: '${schema.spec.tailnetHost}'
+              http:
+                paths:
+                  - path: /
+                    pathType: Prefix
+                    backend:
+                      service:
+                        name: '${schema.spec.backend}'
+                        port:
+                          number: '${schema.spec.port}'
+          tls:
+            - hosts: ['${schema.spec.tailnetHost}']
+    - id: lan
+      includeWhen:
+        - '${schema.spec.lanHost != ""}'
+      template:
+        apiVersion: gateway.networking.k8s.io/v1
+        kind: HTTPRoute
+        metadata:
+          name: '${schema.metadata.name}-lan'
+          namespace: '${schema.metadata.namespace}'
+          annotations:
+            kro.run/deletion-policy: Orphaned
+        spec:
+          parentRefs:
+            - name: lan
+              namespace: gateway
+              sectionName: https
+          hostnames: ['${schema.spec.lanHost}']
+          rules:
+            - backendRefs:
+                - name: '${schema.spec.backend}'
+                  port: '${schema.spec.port}'
