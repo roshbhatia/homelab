@@ -1,0 +1,20 @@
+site/publish.py
+  s_61fb394f8d817d::t_72bd5f60078448 2,33-39,41-45,62-65,68
+  s_61fb394f8d817d::t_d2eee64d97cb7e 40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "81c86f236090fa23ca452223bc61b09564eb3d05",
+  "prompts": {},
+  "sessions": {
+    "s_61fb394f8d817d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eb3-a721-7020-aed5-afa1e91d6010",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
