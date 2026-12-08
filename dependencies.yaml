@@ -112,7 +112,7 @@ dependencies:
       - path: manifests/slskd/soularr-cronjob.yaml
         match: 'mrusse08/soularr:latest@sha256:'
   - name: finances-web
-    version: 0b6756512cbdec091a51b5e2c87ae4de44007fc6
+    version: be0e27b3942ec2eccd5bc9a4bff59decf00d4c7b
     scheme: semver
     upstream:
       flavour: container
@@ -121,7 +121,7 @@ dependencies:
       - path: manifests/finances/deployment.yaml
         match: 'finances-web:'
   - name: finances-portfolio
-    version: 0b6756512cbdec091a51b5e2c87ae4de44007fc6
+    version: be0e27b3942ec2eccd5bc9a4bff59decf00d4c7b
     scheme: semver
     upstream:
       flavour: container
@@ -130,7 +130,7 @@ dependencies:
       - path: manifests/finances/portfolio-deployment.yaml
         match: 'finances-portfolio:'
   - name: finances-updater
-    version: 0b6756512cbdec091a51b5e2c87ae4de44007fc6
+    version: be0e27b3942ec2eccd5bc9a4bff59decf00d4c7b
     scheme: semver
     upstream:
       flavour: container
