@@ -20,6 +20,12 @@ configuration. Sanoid maintains local ZFS snapshots for application files.
 Recover application volumes from a separate application-data copy after a
 pool loss. [k0s backup coverage](https://docs.k0sproject.io/stable/backup/)
 
+Finances, Audiobookshelf, Lidarr, and Grimmory bind their existing ZFS state
+directories through retained local persistent volumes. Restore the files to
+their original directories before deploying the workloads on a replacement
+node. Recover Grimmory's database from a logical MariaDB dump. Keep the shared
+media directories on the same filesystem so imports can preserve hard links.
+
 On a replacement controller, restore the matching encryption configuration to
 `/etc/k0s/secret-encryption.yaml`, owned by `root:root` with mode `0640`, before
 starting k0s with the restored etcd data. The configuration contains the key

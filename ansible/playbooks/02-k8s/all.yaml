@@ -4,6 +4,5 @@
 - import_playbook: 03-argocd-password.yaml
 - import_playbook: 04-argocd-reconciliation-rate.yaml
 - import_playbook: 05-kubeconfig-local.yaml
-- import_playbook: 06-argocd-github-credentials.yaml
 - import_playbook: 07-argocd-app.yaml
 - import_playbook: 08-ghcr-secret.yaml
