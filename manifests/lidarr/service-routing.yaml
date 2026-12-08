@@ -1,0 +1,22 @@
+apiVersion: kro.run/v1alpha1
+kind: ServiceRoute
+metadata:
+  name: lidarr
+  namespace: lidarr
+spec:
+  backend: lidarr
+  port: 8686
+  tailnetAnnotations:
+    kro.run/deletion-policy: Orphaned
+  lanHost: lidarr.__HOMELAB_SITE_SITE_DOMAIN_1__
+---
+apiVersion: kro.run/v1alpha1
+kind: ServiceAccessPolicy
+metadata:
+  name: lidarr
+  namespace: lidarr
+spec:
+  allowFromNamespaces:
+  - slskd
+  - beets
+  - prowlarr

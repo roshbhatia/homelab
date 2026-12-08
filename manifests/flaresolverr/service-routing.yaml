@@ -1,0 +1,8 @@
+apiVersion: kro.run/v1alpha1
+kind: ServiceAccessPolicy
+metadata:
+  name: flaresolverr
+  namespace: flaresolverr
+spec:
+  allowFromNamespaces:
+  - prowlarr

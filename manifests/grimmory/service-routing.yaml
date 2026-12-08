@@ -1,0 +1,35 @@
+apiVersion: kro.run/v1alpha1
+kind: ServiceRoute
+metadata:
+  name: grimmory
+  namespace: grimmory
+spec:
+  backend: grimmory
+  port: 6060
+  tailnetAnnotations:
+    kro.run/deletion-policy: Orphaned
+    tailscale.com/tags: tag:k8s,tag:media-app
+  tailnetHost: grimmory.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+  lanHost: grimmory.__HOMELAB_SITE_SITE_DOMAIN_1__
+---
+apiVersion: kro.run/v1alpha1
+kind: ServiceRoute
+metadata:
+  name: pushread
+  namespace: grimmory
+spec:
+  backend: grimmory
+  port: 6061
+  tailnetAnnotations:
+    kro.run/deletion-policy: Orphaned
+    homelab.io/expose: 'false'
+  tailnetHost: pushread.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+---
+apiVersion: kro.run/v1alpha1
+kind: ServiceAccessPolicy
+metadata:
+  name: grimmory
+  namespace: grimmory
+spec:
+  allowFromNamespaces:
+  - mariadb-operator

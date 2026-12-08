@@ -1,0 +1,33 @@
+apiVersion: kro.run/v1alpha1
+kind: ServiceRoute
+metadata:
+  name: finances
+  namespace: finances
+spec:
+  backend: finances-web
+  port: 80
+  tailnetAnnotations:
+    kro.run/deletion-policy: Orphaned
+  tailnetHost: finances.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+  lanHost: finances.__HOMELAB_SITE_SITE_DOMAIN_1__
+---
+apiVersion: kro.run/v1alpha1
+kind: ServiceRoute
+metadata:
+  name: portfolio
+  namespace: finances
+spec:
+  backend: portfolio-web
+  port: 80
+  tailnetAnnotations:
+    kro.run/deletion-policy: Orphaned
+  tailnetHost: portfolio.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+  lanHost: portfolio.__HOMELAB_SITE_SITE_DOMAIN_1__
+---
+apiVersion: kro.run/v1alpha1
+kind: ServiceAccessPolicy
+metadata:
+  name: finances
+  namespace: finances
+spec:
+  allowFromNamespaces: []

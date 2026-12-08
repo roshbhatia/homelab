@@ -1,0 +1,27 @@
+apiVersion: kro.run/v1alpha1
+kind: ServiceRoute
+metadata:
+  name: qbittorrent
+  namespace: qbittorrent
+spec:
+  backend: qbittorrent
+  port: 8080
+  tailnetAnnotations:
+    kro.run/deletion-policy: Orphaned
+  tailnetHost: qbittorrent.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+  lanHost: qbittorrent.__HOMELAB_SITE_SITE_DOMAIN_1__
+---
+apiVersion: kro.run/v1alpha1
+kind: ServiceAccessPolicy
+metadata:
+  name: qbittorrent
+  namespace: qbittorrent
+spec:
+  allowFromNamespaces:
+  - lidarr
+  - radarr
+  - readarr
+  - sonarr
+  - prowlarr
+  - shelfmark
+  - audiobookbay-automated

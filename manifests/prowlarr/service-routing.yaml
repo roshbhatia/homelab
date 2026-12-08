@@ -1,0 +1,25 @@
+apiVersion: kro.run/v1alpha1
+kind: ServiceRoute
+metadata:
+  name: prowlarr
+  namespace: prowlarr
+spec:
+  backend: prowlarr
+  port: 9696
+  tailnetAnnotations:
+    kro.run/deletion-policy: Orphaned
+  tailnetHost: prowlarr.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+  lanHost: prowlarr.__HOMELAB_SITE_SITE_DOMAIN_1__
+---
+apiVersion: kro.run/v1alpha1
+kind: ServiceAccessPolicy
+metadata:
+  name: prowlarr
+  namespace: prowlarr
+spec:
+  allowFromNamespaces:
+  - lidarr
+  - radarr
+  - readarr
+  - sonarr
+  - shelfmark

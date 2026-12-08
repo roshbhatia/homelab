@@ -1,0 +1,20 @@
+apiVersion: kro.run/v1alpha1
+kind: ServiceRoute
+metadata:
+  name: sabnzbd
+  namespace: sabnzbd
+spec:
+  backend: sabnzbd
+  port: 8080
+  tailnetAnnotations:
+    kro.run/deletion-policy: Orphaned
+  tailnetHost: sabnzbd.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+  lanHost: sabnzbd.__HOMELAB_SITE_SITE_DOMAIN_1__
+---
+apiVersion: kro.run/v1alpha1
+kind: ServiceAccessPolicy
+metadata:
+  name: sabnzbd
+  namespace: sabnzbd
+spec:
+  allowFromNamespaces: []

@@ -1,9 +1,2 @@
 name: feishin
 namespace: feishin
-ingresses:
-  - releaseName: feishin-ingress
-    values:
-      name: feishin
-      port: 9180
-networkPolicy:
-  allowFromNamespaces: []

@@ -1,0 +1,20 @@
+apiVersion: kro.run/v1alpha1
+kind: ServiceRoute
+metadata:
+  name: navidrome
+  namespace: navidrome
+spec:
+  backend: navidrome
+  port: 4533
+  tailnetAnnotations:
+    kro.run/deletion-policy: Orphaned
+  tailnetHost: navidrome.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+  lanHost: navidrome.__HOMELAB_SITE_SITE_DOMAIN_1__
+---
+apiVersion: kro.run/v1alpha1
+kind: ServiceAccessPolicy
+metadata:
+  name: navidrome
+  namespace: navidrome
+spec:
+  allowFromNamespaces: []

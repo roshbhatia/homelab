@@ -1,0 +1,21 @@
+apiVersion: kro.run/v1alpha1
+kind: ServiceRoute
+metadata:
+  name: readarr
+  namespace: readarr
+spec:
+  backend: readarr
+  port: 8787
+  tailnetAnnotations:
+    kro.run/deletion-policy: Orphaned
+  tailnetHost: readarr.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+  lanHost: readarr.__HOMELAB_SITE_SITE_DOMAIN_1__
+---
+apiVersion: kro.run/v1alpha1
+kind: ServiceAccessPolicy
+metadata:
+  name: readarr
+  namespace: readarr
+spec:
+  allowFromNamespaces:
+  - prowlarr

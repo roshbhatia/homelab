@@ -1,0 +1,21 @@
+apiVersion: kro.run/v1alpha1
+kind: ServiceRoute
+metadata:
+  name: radarr
+  namespace: radarr
+spec:
+  backend: radarr
+  port: 7878
+  tailnetAnnotations:
+    kro.run/deletion-policy: Orphaned
+  tailnetHost: radarr.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+  lanHost: radarr.__HOMELAB_SITE_SITE_DOMAIN_1__
+---
+apiVersion: kro.run/v1alpha1
+kind: ServiceAccessPolicy
+metadata:
+  name: radarr
+  namespace: radarr
+spec:
+  allowFromNamespaces:
+  - prowlarr

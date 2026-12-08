@@ -1,0 +1,21 @@
+apiVersion: kro.run/v1alpha1
+kind: ServiceRoute
+metadata:
+  name: slskd
+  namespace: slskd
+spec:
+  backend: slskd
+  port: 5030
+  tailnetAnnotations:
+    kro.run/deletion-policy: Orphaned
+  tailnetHost: slskd.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+  lanHost: slskd.__HOMELAB_SITE_SITE_DOMAIN_1__
+---
+apiVersion: kro.run/v1alpha1
+kind: ServiceAccessPolicy
+metadata:
+  name: slskd
+  namespace: slskd
+spec:
+  allowFromNamespaces:
+  - lidarr

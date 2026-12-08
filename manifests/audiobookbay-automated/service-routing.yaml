@@ -1,0 +1,20 @@
+apiVersion: kro.run/v1alpha1
+kind: ServiceRoute
+metadata:
+  name: audiobookbay-automated
+  namespace: audiobookbay-automated
+spec:
+  backend: audiobookbay-automated
+  port: 5078
+  tailnetAnnotations:
+    kro.run/deletion-policy: Orphaned
+  tailnetHost: audiobookbay-automated.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+  lanHost: audiobookbay-automated.__HOMELAB_SITE_SITE_DOMAIN_1__
+---
+apiVersion: kro.run/v1alpha1
+kind: ServiceAccessPolicy
+metadata:
+  name: audiobookbay-automated
+  namespace: audiobookbay-automated
+spec:
+  allowFromNamespaces: []

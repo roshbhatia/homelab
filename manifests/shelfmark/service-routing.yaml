@@ -1,0 +1,21 @@
+apiVersion: kro.run/v1alpha1
+kind: ServiceRoute
+metadata:
+  name: shelfmark
+  namespace: shelfmark
+spec:
+  backend: shelfmark
+  port: 8084
+  tailnetAnnotations:
+    kro.run/deletion-policy: Orphaned
+    tailscale.com/tags: tag:k8s,tag:media-app
+  tailnetHost: shelfmark.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+  lanHost: shelfmark.__HOMELAB_SITE_SITE_DOMAIN_1__
+---
+apiVersion: kro.run/v1alpha1
+kind: ServiceAccessPolicy
+metadata:
+  name: shelfmark
+  namespace: shelfmark
+spec:
+  allowFromNamespaces: []
