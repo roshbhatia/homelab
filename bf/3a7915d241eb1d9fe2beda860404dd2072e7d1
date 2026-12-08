@@ -1,0 +1,49 @@
+README.md
+  s_61fb394f8d817d::t_c499f70b6fb6a6 3,5,7-33
+.github/workflows/site-renderer-ci.yml
+  s_61fb394f8d817d::t_ff3e3a91133527 6-9,30
+AGENTS.md
+  s_61fb394f8d817d::t_ff3e3a91133527 3,7,15,17,19,21,23
+  s_61fb394f8d817d::t_eaa858e0565e70 11
+tools/site/publish.py
+  s_61fb394f8d817d::t_ff3e3a91133527 1-116
+tools/site/values.enc.json
+  s_61fb394f8d817d::t_ff3e3a91133527 1-34
+.github/workflows/readme.yml
+  s_61fb394f8d817d::t_eaa858e0565e70 1-36
+Taskfile.yml
+  s_61fb394f8d817d::t_eaa858e0565e70 4-7
+  s_61fb394f8d817d::t_ff3e3a91133527 13
+dependencies.yaml
+  s_61fb394f8d817d::t_ff3e3a91133527 204
+.github/workflows/media-ingest-ci.yml
+  s_61fb394f8d817d::t_ff3e3a91133527 7,13,53-54
+tools/site/render.py
+  s_61fb394f8d817d::t_ff3e3a91133527 1-60
+tools/site/bootstrap_registry.py
+  s_61fb394f8d817d::t_ff3e3a91133527 1-87
+tools/readme.py
+  s_61fb394f8d817d::t_eaa858e0565e70 1-22
+.gitignore
+  s_61fb394f8d817d::t_ff3e3a91133527 6-7
+tools/site/run.py
+  s_61fb394f8d817d::t_ff3e3a91133527 1-21
+site/values.enc.json
+  s_61fb394f8d817d::t_d1a168bb2a645a 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bf3a7915d241eb1d9fe2beda860404dd2072e7d1",
+  "prompts": {},
+  "sessions": {
+    "s_61fb394f8d817d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eb3-a721-7020-aed5-afa1e91d6010",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
