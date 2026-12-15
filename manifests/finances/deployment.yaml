@@ -17,13 +17,13 @@ spec:
       labels:
         app: finances-web
       annotations:
-        deploy.homelab/deployed-sha: "5d267c7a64564b048e110a5da5620b7bdee6d79f"
+        deploy.homelab/deployed-sha: "cbd1081dd40c9eebf81b17b08f34d22d8e096922"
     spec:
       imagePullSecrets:
         - name: ghcr-pull-secret
       containers:
         - name: web
-          image: ghcr.io/roshbhatia/finances-web:5d267c7a64564b048e110a5da5620b7bdee6d79f
+          image: ghcr.io/roshbhatia/finances-web:cbd1081dd40c9eebf81b17b08f34d22d8e096922
           imagePullPolicy: Always
           ports:
             - containerPort: 4321
