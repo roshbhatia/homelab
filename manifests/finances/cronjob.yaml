@@ -25,7 +25,7 @@ spec:
             - name: ghcr-pull-secret
           containers:
             - name: updater
-              image: ghcr.io/roshbhatia/finances-updater:6cbf601e8c419580a27dfad2af4c3e819395d7dc
+              image: ghcr.io/roshbhatia/finances-updater:8c16b9a6b7c8afbdaeecc63bf5a64d11ae1661a3
               env:
                 - name: LUNCHMONEY_API_TOKEN
                   valueFrom:
