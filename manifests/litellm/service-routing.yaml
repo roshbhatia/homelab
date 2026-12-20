@@ -1,0 +1,20 @@
+# Tailnet only: the proxy has no master key, so it must not reach the LAN gateway.
+apiVersion: kro.run/v1alpha1
+kind: ServiceRoute
+metadata:
+  name: litellm
+  namespace: litellm
+spec:
+  backend: litellm
+  port: 4000
+  tailnetAnnotations:
+    homelab.io/expose: 'false'
+  tailnetHost: litellm.__HOMELAB_SITE_TAILNET_DOMAIN_2__
+---
+apiVersion: kro.run/v1alpha1
+kind: ServiceAccessPolicy
+metadata:
+  name: litellm
+  namespace: litellm
+spec:
+  allowFromNamespaces: []
