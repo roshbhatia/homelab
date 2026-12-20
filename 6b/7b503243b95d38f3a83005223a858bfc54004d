@@ -1,0 +1,22 @@
+manifests/argocd-ingress/styles.yaml
+  s_ae16574587f870::t_55806cf46e9034 18,47-64
+  s_ae16574587f870::t_95c5466095079b 7-11,13-17,19-35,38-39,42-45,65-201,204-206,209-210,213-214
+ansible/playbooks/02-k8s/04-argocd-reconciliation-rate.yaml
+  s_ae16574587f870::t_bd990dc3d1f0e1 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6b7b503243b95d38f3a83005223a858bfc54004d",
+  "prompts": {},
+  "sessions": {
+    "s_ae16574587f870": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a3c30f53-e55d-42c7-8969-62a64521b5b3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
