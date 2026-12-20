@@ -92,7 +92,7 @@ function render(services) {
 
     if (!hasRoute) {
       const route = document.createElement("span");
-      route.textContent = internal ? "CLUSTER INTERNAL" : "NO BROWSER ROUTE";
+      route.textContent = internal ? "cluster internal" : "no browser route";
       clusterDetails.before(route);
     }
 
@@ -117,7 +117,7 @@ function filter() {
 
   const loaded = directoryKey !== undefined;
   if (loaded) {
-    count.textContent = terms.length ? `${visible} OF ${rows.length}` : `${rows.length} REGISTERED`;
+    count.textContent = terms.length ? `${visible} of ${rows.length} items` : `${rows.length} items`;
   }
 
   let status = "";
@@ -156,10 +156,10 @@ async function refresh() {
     const generatedAt = typeof data.generatedAt === "string" ? Date.parse(data.generatedAt) : NaN;
     if (Number.isFinite(generatedAt)) {
       updated.dateTime = new Date(generatedAt).toISOString();
-      updated.textContent = "REPORT GENERATED: " + updated.dateTime.slice(0, 19).replace("T", " ") + " UTC";
+      updated.textContent = "Updated " + updated.dateTime.slice(0, 16).replace("T", " ") + " UTC";
     } else {
       updated.removeAttribute("datetime");
-      updated.textContent = "REPORT TIME UNAVAILABLE";
+      updated.textContent = "Update time unavailable";
     }
   } catch {
     failed = true;
@@ -175,7 +175,7 @@ async function refresh() {
 
 function updateTimer() {
   const remaining = Math.max(0, Math.ceil((nextRefreshAt - Date.now()) / 1000));
-  refreshButton.textContent = inFlight ? "REFRESHING…" : `NEXT REFRESH: ${remaining}s`;
+  refreshButton.textContent = inFlight ? "Refreshing…" : `Refresh (${remaining}s)`;
 }
 
 filterToggle.addEventListener("click", () => {
