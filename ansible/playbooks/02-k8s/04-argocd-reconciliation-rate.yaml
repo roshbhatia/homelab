@@ -14,5 +14,5 @@
           - configmap
           - argocd-cm
           - --type=merge
-          - '-p={"data":{"timeout.reconciliation":"30s","kustomize.buildOptions":"--enable-helm","ui.cssurl":"./custom/system.css"}}'
+          - '-p={"data":{"timeout.reconciliation":"30s","kustomize.buildOptions":"--enable-helm","ui.cssurl":"./custom/rose-pine.css"}}'
       changed_when: true
