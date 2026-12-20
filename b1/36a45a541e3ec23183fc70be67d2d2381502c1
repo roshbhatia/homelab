@@ -1,0 +1,105 @@
+ansible/playbooks/00-system/14-k9s.yaml
+  s_ae16574587f870::t_6042377cb34049 10-15
+ansible/playbooks/02-k8s/01-argocd-install.yaml
+  s_ae16574587f870::t_514c1b5aaab714 16
+dependencies.yaml
+  s_ae16574587f870::t_a11c48dfcc9592 3,12,21,30,43,52,61,79,142,153,162,185,228,256,265,276,285,315,325,334,362,371,380,416,425
+manifests/1password-connect/kustomization.yaml
+  s_ae16574587f870::t_78b2a4c1d5256c 6
+manifests/1password-secrets-operator/kustomization.yaml
+  s_ae16574587f870::t_23e0a3509fa11a 6
+manifests/adguard/statefulset.yaml
+  s_ae16574587f870::t_ac0f7a1e4bc756 19,44
+manifests/apps/app-cert-manager.yaml
+  s_ae16574587f870::t_e46b4e72211e8d 13
+manifests/apps/app-cilium.yaml
+  s_ae16574587f870::t_a4f9511d73c831 13
+manifests/apps/app-redis-operator.yaml
+  s_ae16574587f870::t_e993d8cd8099e9 13,18
+manifests/audiobookbay-automated/force-start-cronjob.yaml
+  s_ae16574587f870::t_3813c9437241f6 24
+manifests/audiobookshelf/values.yaml
+  s_ae16574587f870::t_11f8ded8c98c8f 3
+manifests/beets/cronjob.yaml
+  s_ae16574587f870::t_90a787edc26a9a 27
+manifests/beets/flac-to-mp3-job.yaml
+  s_ae16574587f870::t_261b35ffc3467f 22
+manifests/docent/deployment.yaml
+  s_ae16574587f870::t_8e2035b0b64b3c 30
+manifests/frame-art-import/cronjob.yaml
+  s_ae16574587f870::t_ce04b8b5fd85a0 29
+manifests/frame-art-import/deployment.yaml
+  s_ae16574587f870::t_db61dddf97368e 30
+manifests/gateway/lan-expose.yaml
+  s_ae16574587f870::t_5d9047373e69c5 55
+manifests/grimmory/database.yaml
+  s_ae16574587f870::t_a2499bf104ed1a 7
+manifests/grimmory/deployment.yaml
+  s_ae16574587f870::t_511b08c9a1b650 40,46,69,193
+manifests/homepage/discovery.yaml
+  s_ae16574587f870::t_4443cca89c133b 82
+manifests/lidarr/album-art-job.yaml
+  s_ae16574587f870::t_02f02a57d84285 22
+manifests/lidarr/kustomization.yaml
+  s_ae16574587f870::t_b652875e96dc6a 18
+manifests/lidarr/normalize-library-job.yaml
+  s_ae16574587f870::t_1fa6bf8bd89524 29
+manifests/lidarr/purge-low-bitrate-job.yaml
+  s_ae16574587f870::t_e2825a4a66b0c1 24
+manifests/local-path-zfs/local-path-zfs.yaml
+  s_ae16574587f870::t_73b7e45eb3557b 127
+manifests/media-ingest/cronjob-audiobook-ingest.yaml
+  s_ae16574587f870::t_457ab31264f0b3 30
+manifests/media-ingest/cronjob-ebook-ingest.yaml
+  s_ae16574587f870::t_ee69795b601632 23
+manifests/nanohive/deployment.yaml
+  s_ae16574587f870::t_22442f00a36ac0 25
+manifests/navidrome/deployment.yaml
+  s_ae16574587f870::t_c319f3db3968d5 22
+manifests/prowlarr/deployment.yaml
+  s_ae16574587f870::t_d87ea5afdd1ad4 30
+manifests/qbittorrent/values.yaml
+  s_ae16574587f870::t_5b0ef522fb54dc 3
+manifests/radarr/deployment.yaml
+  s_ae16574587f870::t_70597c9b070cfe 22
+manifests/romm/datastores.yaml
+  s_ae16574587f870::t_2fb15a91f272b2 7
+manifests/romm/deployment.yaml
+  s_ae16574587f870::t_f0ff3a9c2b42b8 55
+manifests/sabnzbd/deployment.yaml
+  s_ae16574587f870::t_887e5e4b4b42cc 22
+manifests/shelfmark/deployment.yaml
+  s_ae16574587f870::t_89b725830c97be 24
+manifests/slskd/download-quarantine-cronjob.yaml
+  s_ae16574587f870::t_45e4c8864fe8ca 27
+manifests/slskd/requeue-cronjob.yaml
+  s_ae16574587f870::t_c52949cb372612 28
+manifests/slskd/search-cleanup-cronjob.yaml
+  s_ae16574587f870::t_f4052980253e95 27
+manifests/slskd/transfers-cleanup-cronjob.yaml
+  s_ae16574587f870::t_25212a79b2a9d8 27
+manifests/slskd/watchdog-cronjob.yaml
+  s_ae16574587f870::t_a4bdd0c21ab699 28
+manifests/sonarr/deployment.yaml
+  s_ae16574587f870::t_415b3162fa13ae 22
+manifests/tailscale-operator/kustomization.yaml
+  s_ae16574587f870::t_f8a9f8e99e33c5 12
+manifests/tsidp/deployment.yaml
+  s_ae16574587f870::t_2d635b77782c64 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b136a45a541e3ec23183fc70be67d2d2381502c1",
+  "prompts": {},
+  "sessions": {
+    "s_ae16574587f870": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a3c30f53-e55d-42c7-8969-62a64521b5b3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
