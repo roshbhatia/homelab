@@ -23,4 +23,4 @@ configs:
   cm:
     timeout.reconciliation: 30s
     kustomize.buildOptions: --enable-helm
-    ui.cssurl: ./custom/rose-pine.css
+    ui.cssurl: ./custom/system.css
