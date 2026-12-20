@@ -1,0 +1,23 @@
+manifests/apps/applicationset-services.yaml
+  s_61fb394f8d817d::t_d956e800910b49 24-27
+AGENTS.md
+  s_61fb394f8d817d::t_d956e800910b49 5
+README.md
+  s_61fb394f8d817d::t_d956e800910b49 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2a5cd30ad12d9a7217b8a79e56a5e77b827d971c",
+  "prompts": {},
+  "sessions": {
+    "s_61fb394f8d817d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eb3-a721-7020-aed5-afa1e91d6010",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

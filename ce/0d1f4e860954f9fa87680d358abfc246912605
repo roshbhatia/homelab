@@ -1,0 +1,29 @@
+manifests/slskd/scripts/download-quarantine.py
+  s_61fb394f8d817d::t_411cfc68de63f5 1-96,99-224,227-245
+  s_61fb394f8d817d::t_61f3d242a86924 97-98,225-226
+manifests/slskd/kustomization.yaml
+  s_61fb394f8d817d::t_2ec5e5a5624fbb 11,16-18
+README.md
+  s_61fb394f8d817d::t_61f3d242a86924 28-41
+manifests/slskd/download-quarantine-cronjob.yaml
+  s_61fb394f8d817d::t_61f3d242a86924 6
+  s_61fb394f8d817d::t_2ec5e5a5624fbb 1-5,7-66
+dependencies.yaml
+  s_61fb394f8d817d::t_2ec5e5a5624fbb 178-179
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ce0d1f4e860954f9fa87680d358abfc246912605",
+  "prompts": {},
+  "sessions": {
+    "s_61fb394f8d817d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eb3-a721-7020-aed5-afa1e91d6010",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

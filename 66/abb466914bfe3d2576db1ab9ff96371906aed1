@@ -1,0 +1,67 @@
+manifests/app-of-apps.yaml
+  s_61fb394f8d817d::t_a308e7007ab76b 11
+manifests/apps/app-kubevirt.yaml
+  s_61fb394f8d817d::t_a308e7007ab76b 11
+manifests/apps/app-adguard.yaml
+  s_61fb394f8d817d::t_a308e7007ab76b 11
+manifests/apps/app-gateway.yaml
+  s_61fb394f8d817d::t_a308e7007ab76b 11
+site/secure-registry.yaml
+  s_61fb394f8d817d::t_8ddfd89e89f584 1-184
+manifests/apps/app-external-dns.yaml
+  s_61fb394f8d817d::t_a308e7007ab76b 11
+manifests/apps/app-tailscale-operator.yaml
+  s_61fb394f8d817d::t_a308e7007ab76b 11
+manifests/apps/app-cert-manager-config.yaml
+  s_61fb394f8d817d::t_a308e7007ab76b 11
+manifests/apps/applicationset-services.yaml
+  s_61fb394f8d817d::t_a308e7007ab76b 11-12,16,38,42,51,62
+manifests/apps/app-ere.yaml
+  s_61fb394f8d817d::t_a308e7007ab76b 11
+manifests/apps/app-argocd-ingress.yaml
+  s_61fb394f8d817d::t_a308e7007ab76b 11
+site/renderer.yaml
+  s_61fb394f8d817d::t_c3635cee249022 43-48,53-58
+  s_61fb394f8d817d::t_8efd82772f8733 29
+manifests/homepage/routes.yaml
+  s_61fb394f8d817d::t_6302a377fc9f94 1-40
+manifests/apps/app-cilium-lb.yaml
+  s_61fb394f8d817d::t_a308e7007ab76b 11
+manifests/homepage/kustomization.yaml
+  s_61fb394f8d817d::t_c3635cee249022 7-8
+manifests/apps/app-tailscale-rbac.yaml
+  s_61fb394f8d817d::t_a308e7007ab76b 11
+manifests/apps/app-1password-connect.yaml
+  s_61fb394f8d817d::t_a308e7007ab76b 11
+README.md
+  s_61fb394f8d817d::t_d61a6e431f0943 6
+manifests/apps/app-tsidp.yaml
+  s_61fb394f8d817d::t_a308e7007ab76b 11
+site/README.md
+  s_61fb394f8d817d::t_8efd82772f8733 9
+  s_61fb394f8d817d::t_d61a6e431f0943 3,7-8,10-11
+manifests/homepage/application.yaml
+  s_61fb394f8d817d::t_6302a377fc9f94 1-2
+manifests/apps/app-1password-secrets-operator.yaml
+  s_61fb394f8d817d::t_a308e7007ab76b 11
+manifests/homepage/network-policy.yaml
+  s_61fb394f8d817d::t_6302a377fc9f94 1-21
+manifests/apps/app-local-path-zfs.yaml
+  s_61fb394f8d817d::t_a308e7007ab76b 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "66abb466914bfe3d2576db1ab9ff96371906aed1",
+  "prompts": {},
+  "sessions": {
+    "s_61fb394f8d817d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eb3-a721-7020-aed5-afa1e91d6010",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

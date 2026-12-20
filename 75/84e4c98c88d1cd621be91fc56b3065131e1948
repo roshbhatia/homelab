@@ -1,0 +1,23 @@
+manifests/homepage/scripts/discover.sh
+  s_61fb394f8d817d::t_d68126f9ead417 58
+ansible/playbooks/00-system/14-k9s.yaml
+  s_61fb394f8d817d::t_d68126f9ead417 9,292,294,296-311,314,316-317,319-329,332-333,336,338,340-342,381,383-384
+  s_61fb394f8d817d::t_a23deda48cfab8 330-331,335,337,339
+  s_61fb394f8d817d::t_016625144a4465 334
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7584e4c98c88d1cd621be91fc56b3065131e1948",
+  "prompts": {},
+  "sessions": {
+    "s_61fb394f8d817d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eb3-a721-7020-aed5-afa1e91d6010",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

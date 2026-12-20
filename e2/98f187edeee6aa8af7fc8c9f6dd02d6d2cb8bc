@@ -1,0 +1,35 @@
+site/bootstrap_registry.py
+  s_61fb394f8d817d::t_9b47ceefecdefc 1,3-87
+  s_61fb394f8d817d::t_75769c972e1222 2
+.github/workflows/site-renderer-ci.yml
+  s_61fb394f8d817d::t_c3635cee249022 1-32
+site/publish.py
+  s_61fb394f8d817d::t_b5d19f55372971 1,5,14-15,19-29,32-33,35-44,47-50,52-53,57-58,60-75,78-98
+site/pyproject.toml
+  s_61fb394f8d817d::t_448f226e7c2f66 1-11,13-14
+  s_61fb394f8d817d::t_9b47ceefecdefc 12,15
+site/.dockerignore
+  s_61fb394f8d817d::t_75769c972e1222 1-6
+.gitignore
+  s_61fb394f8d817d::t_b5d19f55372971 11-12
+site/Dockerfile
+  s_61fb394f8d817d::t_448f226e7c2f66 3,9,12,15-16
+  s_61fb394f8d817d::t_9b47ceefecdefc 11
+  s_61fb394f8d817d::t_b5d19f55372971 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e298f187edeee6aa8af7fc8c9f6dd02d6d2cb8bc",
+  "prompts": {},
+  "sessions": {
+    "s_61fb394f8d817d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eb3-a721-7020-aed5-afa1e91d6010",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

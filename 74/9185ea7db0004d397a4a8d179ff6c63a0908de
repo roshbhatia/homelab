@@ -1,0 +1,28 @@
+manifests/homepage/kustomization.yaml
+  s_61fb394f8d817d::t_6caa5dc4fe2bfd 9
+  s_61fb394f8d817d::t_32a9395772f6e0 12-13
+manifests/homepage/directory.css
+  s_61fb394f8d817d::t_32a9395772f6e0 1-161
+manifests/homepage/directory.js
+  s_61fb394f8d817d::t_32a9395772f6e0 1-77,82-100,106,108,114,118,120-157
+  s_61fb394f8d817d::t_6caa5dc4fe2bfd 78-81,101-105,107,109-113,115-117,119
+manifests/homepage/index.html
+  s_61fb394f8d817d::t_32a9395772f6e0 4-8,11-15,17-18,20-22,25-27,29,31-46
+  s_61fb394f8d817d::t_f43b645d87be69 30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "749185ea7db0004d397a4a8d179ff6c63a0908de",
+  "prompts": {},
+  "sessions": {
+    "s_61fb394f8d817d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eb3-a721-7020-aed5-afa1e91d6010",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

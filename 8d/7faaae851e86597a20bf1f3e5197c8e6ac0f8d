@@ -1,0 +1,79 @@
+manifests/audiobookbay-automated/service-routing.yaml
+  s_61fb394f8d817d::t_ed561191a4c02d 1-20
+manifests/audiobookshelf/kustomization.yaml
+  s_61fb394f8d817d::t_14e3d43089d934 4
+manifests/audiobookshelf/service-routing.yaml
+  s_61fb394f8d817d::t_2d17883c2c4274 1-8
+manifests/beets/kustomization.yaml
+  s_61fb394f8d817d::t_2b16c221b05404 5
+manifests/beets/service-routing.yaml
+  s_61fb394f8d817d::t_866104e89def3a 1-7
+manifests/dagger/kustomization.yaml
+  s_61fb394f8d817d::t_0339fcac48b35b 3-4
+manifests/dagger/service-routing.yaml
+  s_61fb394f8d817d::t_71996d632f1bd8 1-7
+manifests/docent/service-routing.yaml
+  s_61fb394f8d817d::t_d9b40e7e070d63 1-20
+manifests/finances/service-routing.yaml
+  s_61fb394f8d817d::t_0f24babebe989f 1-33
+manifests/flaresolverr/service-routing.yaml
+  s_61fb394f8d817d::t_8977ce92424a34 1-8
+manifests/frame-art-import/kustomization.yaml
+  s_61fb394f8d817d::t_42adbea23d7333 4
+manifests/frame-art-import/service-routing.yaml
+  s_61fb394f8d817d::t_f8cdd388dbcf8e 1-20
+manifests/grimmory/kustomization.yaml
+  s_61fb394f8d817d::t_22b005c5abd2b1 4
+manifests/grimmory/service-routing.yaml
+  s_61fb394f8d817d::t_aeca3625ef93b1 1-35
+manifests/lidarr/kustomization.yaml
+  s_61fb394f8d817d::t_3ada6687515f47 4
+manifests/lidarr/service-routing.yaml
+  s_61fb394f8d817d::t_4c3aae30445e91 1-22
+manifests/media-ingest/service-routing.yaml
+  s_61fb394f8d817d::t_01c851abb8d2f5 1-7
+manifests/nanohive/service-routing.yaml
+  s_61fb394f8d817d::t_2737a2902cc127 1-7
+manifests/navidrome/service-routing.yaml
+  s_61fb394f8d817d::t_cd8dd1b7f33227 1-20
+manifests/podgrab/service-routing.yaml
+  s_61fb394f8d817d::t_232ba8d1ef39f8 1-20
+manifests/prowlarr/service-routing.yaml
+  s_61fb394f8d817d::t_3c9f9982b88731 1-25
+manifests/qbittorrent/kustomization.yaml
+  s_61fb394f8d817d::t_001b6929e05dae 3-4
+manifests/qbittorrent/service-routing.yaml
+  s_61fb394f8d817d::t_d9d876a1bf725d 1-27
+manifests/radarr/service-routing.yaml
+  s_61fb394f8d817d::t_fc3d33686eeecd 1-21
+manifests/readarr/service-routing.yaml
+  s_61fb394f8d817d::t_f162642fba140b 1-21
+manifests/romm/service-routing.yaml
+  s_61fb394f8d817d::t_3368ea5cc93657 1-21
+manifests/sabnzbd/service-routing.yaml
+  s_61fb394f8d817d::t_d3d069d1a6db30 1-20
+manifests/shelfmark/service-routing.yaml
+  s_61fb394f8d817d::t_b3b6962ee2a6cf 1-21
+manifests/slskd/kustomization.yaml
+  s_61fb394f8d817d::t_7e54230e68b6c0 5
+manifests/slskd/service-routing.yaml
+  s_61fb394f8d817d::t_39edd569197916 1-21
+manifests/sonarr/service-routing.yaml
+  s_61fb394f8d817d::t_9b9f610b57048d 1-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8d7faaae851e86597a20bf1f3e5197c8e6ac0f8d",
+  "prompts": {},
+  "sessions": {
+    "s_61fb394f8d817d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eb3-a721-7020-aed5-afa1e91d6010",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

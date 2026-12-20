@@ -1,0 +1,25 @@
+README.md
+  s_61fb394f8d817d::t_fa9bbcf11f9b9c 8-46
+site/values.enc.json
+  s_61fb394f8d817d::t_98440ce0a045e6 29-30
+.gitignore
+  s_61fb394f8d817d::t_6310e27dad9770 13-14
+AGENTS.md
+  s_61fb394f8d817d::t_ababa998e100dd 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "dacd2c7bf06fbf89bdfc4486df24f2d309f04812",
+  "prompts": {},
+  "sessions": {
+    "s_61fb394f8d817d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24eb3-a721-7020-aed5-afa1e91d6010",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
