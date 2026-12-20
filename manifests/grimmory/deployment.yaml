@@ -37,13 +37,13 @@ spec:
             value: "1"
       initContainers:
         - name: wait-for-database
-          image: busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+          image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
           command:
             - /bin/sh
             - -c
             - until nc -z grimmory-db 3306; do sleep 2; done
         - name: configure-pushread-proxy
-          image: busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+          image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
           env:
             - name: OPDS_USERNAME
               valueFrom:
@@ -66,7 +66,7 @@ spec:
               mountPath: /config
       containers:
         - name: grimmory
-          image: grimmory/grimmory:v3.5.1
+          image: grimmory/grimmory:v3.6.0
           ports:
             - name: http
               containerPort: 6060
@@ -190,7 +190,7 @@ spec:
                 value: "1"
           containers:
             - name: auto-import
-              image: python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+              image: python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
               command:
                 - python
                 - /scripts/auto-import.py

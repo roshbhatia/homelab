@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: docent
-          image: ghcr.io/danmunz/docent@sha256:ca933813b3e87553f76db74f542230e487734e080b46e16239af4d89adf49a13
+          image: ghcr.io/danmunz/docent@sha256:a01eea2abd86515efd831731f892685411091435243e1d0effb31ee792207b8c
           imagePullPolicy: IfNotPresent
           command: ["uv"]
           args: ["run", "--no-sync", "python3", "server.py"]

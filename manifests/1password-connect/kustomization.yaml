@@ -3,7 +3,7 @@ kind: Kustomization
 helmCharts:
   - name: connect
     releaseName: 1password-connect
-    version: 2.4.3
+    version: 2.4.4
     repo: https://1password.github.io/connect-helm-charts
     namespace: 1password
     valuesInline:

@@ -21,7 +21,7 @@ spec:
             - tsidp.__HOMELAB_SITE_TAILNET_DOMAIN_2__
       containers:
         - name: shelfmark
-          image: ghcr.io/calibrain/shelfmark:1.7.0
+          image: ghcr.io/calibrain/shelfmark:1.8.0
           ports:
             - containerPort: 8084
           env:

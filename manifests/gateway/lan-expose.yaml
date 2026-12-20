@@ -52,7 +52,7 @@ spec:
           serviceAccountName: lan-expose
           containers:
             - name: reconcile
-              image: alpine/k8s:1.37.2
+              image: alpine/k8s:1.38.0
               command: [/bin/sh, /etc/lan-expose/reconcile.sh]
               volumeMounts:
                 - name: config

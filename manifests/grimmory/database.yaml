@@ -4,7 +4,7 @@ metadata:
   name: grimmory-db
   namespace: grimmory
 spec:
-  image: mariadb:11.8.9
+  image: mariadb:11.8.10
   rootPasswordSecretKeyRef:
     name: grimmory-db-root
     key: password

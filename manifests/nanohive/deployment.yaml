@@ -22,7 +22,7 @@ spec:
             value: "1"
       containers:
         - name: nanohive
-          image: ghcr.io/rodzalendo/nanohive-abs-theme:2.7.2@sha256:f7fca9dbe21e2a96898b70c60e99a55338096b1001122d1c97b5f6aaf612c1ab
+          image: ghcr.io/rodzalendo/nanohive-abs-theme:2.8.2@sha256:0d2e965597a95efcd6a0a50909477da98c4262fd6c57b2165551d0fb647a0b61
           env:
             - name: ABS_UPSTREAM
               value: http://audiobookshelf.audiobookshelf.svc.cluster.local

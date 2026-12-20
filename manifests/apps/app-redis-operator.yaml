@@ -10,12 +10,12 @@ spec:
   source:
     repoURL: https://ot-container-kit.github.io/helm-charts
     chart: redis-operator
-    targetRevision: 0.27.0
+    targetRevision: 0.28.0
     helm:
       releaseName: redis-operator
       valuesObject:
         redisOperator:
-          imageTag: v0.27.0
+          imageTag: v0.28.0
           imagePullPolicy: IfNotPresent
           webhook: false
           metrics:

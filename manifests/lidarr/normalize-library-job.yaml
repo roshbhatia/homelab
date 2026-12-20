@@ -26,7 +26,7 @@ spec:
                 value: "1"
           containers:
             - name: normalize
-              image: lscr.io/linuxserver/beets:2.14.1-ls361
+              image: lscr.io/linuxserver/beets:2.15.0-ls366
               command: ["sh", "-c"]
               args:
                 - |

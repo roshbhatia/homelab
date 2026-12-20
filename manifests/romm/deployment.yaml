@@ -52,7 +52,7 @@ spec:
               until nc -z romm-redis 6379; do sleep 2; done
       containers:
         - name: romm
-          image: rommapp/romm:5.4.1
+          image: rommapp/romm:5.5.2
           ports:
             - name: http
               containerPort: 8080

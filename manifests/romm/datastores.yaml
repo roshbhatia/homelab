@@ -4,7 +4,7 @@ metadata:
   name: romm-db
   namespace: romm
 spec:
-  image: mariadb:11.8.9
+  image: mariadb:11.8.10
   rootPasswordSecretKeyRef:
     name: romm-db-root
     key: password

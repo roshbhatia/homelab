@@ -79,7 +79,7 @@ spec:
           serviceAccountName: homepage-discovery
           containers:
             - name: discover
-              image: alpine/k8s:1.37.2
+              image: alpine/k8s:1.38.0
               command: [/bin/sh, /etc/discovery/discover.sh]
               env:
                 - name: TS_DOMAIN

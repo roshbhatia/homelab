@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: radarr
-          image: lscr.io/linuxserver/radarr:7.0.3.10918-ls328
+          image: lscr.io/linuxserver/radarr:7.0.3.10918-ls331
           ports:
             - containerPort: 7878
           env:
