@@ -18,6 +18,7 @@ Kubernetes homelab managed by Argo CD, with [Ansible](ansible/) for host setup a
 - [grimmory](manifests/grimmory/)
 - [homepage](manifests/homepage/)
 - [lidarr](manifests/lidarr/)
+- [litellm](manifests/litellm/)
 - [media-ingest](manifests/media-ingest/)
 - [nanohive](manifests/nanohive/)
 - [navidrome](manifests/navidrome/)
