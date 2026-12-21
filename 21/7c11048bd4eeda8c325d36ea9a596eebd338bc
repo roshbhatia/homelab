@@ -1,0 +1,16 @@
+README.md
+  h_9ee7ffa72fd255 72-74
+scripts/check-media-auth.py
+  h_9ee7ffa72fd255 26,29,32-34,51-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "217c11048bd4eeda8c325d36ea9a596eebd338bc",
+  "prompts": {},
+  "humans": {
+    "h_9ee7ffa72fd255": {
+      "author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

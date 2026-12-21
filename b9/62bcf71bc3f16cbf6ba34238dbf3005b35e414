@@ -1,0 +1,19 @@
+ansible/playbooks/01-k0s/03-zfs-storage.yaml
+  s_df142d9d9da5a3::t_ed41d0a54704c6 5,10-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b962bcf71bc3f16cbf6ba34238dbf3005b35e414",
+  "prompts": {},
+  "sessions": {
+    "s_df142d9d9da5a3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a16643-3c4e-7a42-bf10-32b8d3ca1f79",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

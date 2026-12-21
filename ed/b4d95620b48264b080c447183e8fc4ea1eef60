@@ -1,0 +1,23 @@
+ansible/playbooks/00-system/11-opencode.yaml
+  s_df142d9d9da5a3::t_1a1d2b3534120d 5,9,16
+apps/paseo/Dockerfile
+  s_df142d9d9da5a3::t_afba05b2c2b694 7,22-24,59-60,73,162
+dependencies.yaml
+  s_df142d9d9da5a3::t_93355b9e296e5b 461,472,480-481,485,488,508,517,535,625
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "edb4d95620b48264b080c447183e8fc4ea1eef60",
+  "prompts": {},
+  "sessions": {
+    "s_df142d9d9da5a3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a16643-3c4e-7a42-bf10-32b8d3ca1f79",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

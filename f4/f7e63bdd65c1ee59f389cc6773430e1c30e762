@@ -1,0 +1,23 @@
+dependencies.yaml
+  s_df142d9d9da5a3::t_1f53f06f03c1c3 133,142
+manifests/finances/cronjob.yaml
+  s_df142d9d9da5a3::t_9772f787b176b1 24
+manifests/finances/deployment.yaml
+  s_df142d9d9da5a3::t_c7f0a0a43f8709 26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f4f7e63bdd65c1ee59f389cc6773430e1c30e762",
+  "prompts": {},
+  "sessions": {
+    "s_df142d9d9da5a3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a16643-3c4e-7a42-bf10-32b8d3ca1f79",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

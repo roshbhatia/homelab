@@ -1,0 +1,21 @@
+manifests/qbittorrent/kustomization.yaml
+  s_6136d001866a22::t_de5a5512056fd9 3,11-12
+manifests/qbittorrent/values.yaml
+  s_6136d001866a22::t_de5a5512056fd9 10-12,22-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "879c27586b3a199733c29eae321a7fa60236fc0b",
+  "prompts": {},
+  "sessions": {
+    "s_6136d001866a22": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e2860779-8472-4fea-9a74-d82a705e017b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

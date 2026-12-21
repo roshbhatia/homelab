@@ -1,0 +1,21 @@
+manifests/tailscale-operator/kustomization.yaml
+  s_df142d9d9da5a3::t_fdf9f3ca9648c2 11
+manifests/tailscale-operator/proxyclass.yaml
+  s_df142d9d9da5a3::t_fdf9f3ca9648c2 8-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "10522c85b9d0d50f50ef37d95b8cc1b39e8f4f9b",
+  "prompts": {},
+  "sessions": {
+    "s_df142d9d9da5a3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a16643-3c4e-7a42-bf10-32b8d3ca1f79",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

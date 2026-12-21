@@ -1,0 +1,22 @@
+manifests/gateway/lan-expose.yaml
+  s_70f5e903eb9c39::t_d31ea590612af1 15-17,107-126,128-155,157,160,162,165-169,171-180,182-201,206,208-209
+  s_70f5e903eb9c39::t_bb207485062595 127,156,158-159,161,163-164,170,181,202-205,207
+README.md
+  s_70f5e903eb9c39::t_0238439fe44ba9 47-59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e7116e1d1cbebe75991a4b13d7af2bd6ecffcbfd",
+  "prompts": {},
+  "sessions": {
+    "s_70f5e903eb9c39": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20b99-2be8-7b72-be4a-176959142dfb",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

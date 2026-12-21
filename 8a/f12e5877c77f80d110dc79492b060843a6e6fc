@@ -1,0 +1,26 @@
+manifests/argocd-ingress/ingress.yaml
+  s_70f5e903eb9c39::t_ad8a263a0c0067 6-7
+charts/service-ingress/templates/ingress.yaml
+  s_70f5e903eb9c39::t_72e086ee5c1c92 7,9,11-14
+manifests/apps/app-prometheus.yaml
+  s_70f5e903eb9c39::t_ad8a263a0c0067 51-52,109-110,141-142
+ansible/playbooks/00-system/09-avahi.yaml
+  s_70f5e903eb9c39::t_72e086ee5c1c92 50,61
+  s_70f5e903eb9c39::t_ad8a263a0c0067 56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8af12e5877c77f80d110dc79492b060843a6e6fc",
+  "prompts": {},
+  "sessions": {
+    "s_70f5e903eb9c39": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20b99-2be8-7b72-be4a-176959142dfb",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

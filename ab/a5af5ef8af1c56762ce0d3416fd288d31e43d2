@@ -1,0 +1,27 @@
+ansible/playbooks/02-k8s/01-argocd-install.yaml
+  s_df142d9d9da5a3::t_d2a009968cc669 16
+dependencies.yaml
+  s_df142d9d9da5a3::t_1bb1ab3ca593d6 151,253,379
+manifests/apps/app-cilium.yaml
+  s_df142d9d9da5a3::t_902fc02deb47c9 13
+manifests/media-ingest/cronjob-audiobook-ingest.yaml
+  s_df142d9d9da5a3::t_1c0d518c263fec 30
+manifests/media-ingest/cronjob-ebook-ingest.yaml
+  s_df142d9d9da5a3::t_98e6bcd99b4ec0 23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "aba5af5ef8af1c56762ce0d3416fd288d31e43d2",
+  "prompts": {},
+  "sessions": {
+    "s_df142d9d9da5a3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a16643-3c4e-7a42-bf10-32b8d3ca1f79",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

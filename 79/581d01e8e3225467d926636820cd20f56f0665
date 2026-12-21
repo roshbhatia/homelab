@@ -1,0 +1,23 @@
+ansible/playbooks/00-system/files/wezterm-headless.control
+  s_d2d448cefaa2bf::t_7b537a64f57b1a 2,12
+ansible/playbooks/00-system/vars/wezterm.yaml
+  s_d2d448cefaa2bf::t_a3bbd419198704 3-5
+ansible/playbooks/00-system/14-k9s.yaml
+  s_d2d448cefaa2bf::t_7b537a64f57b1a 217-230
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "79581d01e8e3225467d926636820cd20f56f0665",
+  "prompts": {},
+  "sessions": {
+    "s_d2d448cefaa2bf": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1eb81-5b2b-78b2-84fd-673be95ed315",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

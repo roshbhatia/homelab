@@ -1,0 +1,21 @@
+dependencies.yaml
+  s_df142d9d9da5a3::t_1afb362d3bda8b 95
+manifests/audiobookshelf/values.yaml
+  s_df142d9d9da5a3::t_e4c04dc84d8ea8 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "11d6ee61ae624fe8a1d57b64d85e2f150e5bff15",
+  "prompts": {},
+  "sessions": {
+    "s_df142d9d9da5a3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a16643-3c4e-7a42-bf10-32b8d3ca1f79",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
