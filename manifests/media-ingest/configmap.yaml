@@ -14,7 +14,8 @@ data:
     SLSKD_DOWNLOADS_DIR="${SLSKD_DOWNLOADS_DIR:-}"
     EBOOK_INGEST_DIR="${EBOOK_INGEST_DIR:-/calibre-ingest}"
     SLSKD_INCOMPLETE_DIR="${SLSKD_INCOMPLETE_DIR:-}"
-    SETTLE_MINUTES="${SETTLE_MINUTES:-60}"
+    SETTLE_MINUTES="${SETTLE_MINUTES:-5}"
+    BOOKLET_SETTLE_MINUTES="${BOOKLET_SETTLE_MINUTES:-60}"
 
     EBOOK_EXTS="epub pdf mobi azw azw3 kepub cbz cbr cb7 cbc fb2 fbz djvu kfx"
     AUDIO_PATTERN='\.(flac|mp3|m4a|wav|ape|ogg|opus|wma|aiff|aif|dsf|wv)$'
@@ -29,6 +30,13 @@ data:
       if [ "$top" != "$rel" ]; then
         echo "$2/$top"
       fi
+    }
+
+    settle_minutes() {
+      case "$1" in
+        *.[pP][dD][fF]) echo "$BOOKLET_SETTLE_MINUTES" ;;
+        *) echo "$SETTLE_MINUTES" ;;
+      esac
     }
 
     is_stable() {
@@ -78,6 +86,7 @@ data:
         fi
 
         release="$(release_dir "$f" "$root")"
+        settle="$(settle_minutes "$f")"
         if [ -z "$release" ]; then
           if has_audio "$(dirname "$f")" -maxdepth 1; then
             echo "[ebook-ingest] skipping music-release file: $f"
@@ -89,8 +98,8 @@ data:
         elif [ -n "$SLSKD_INCOMPLETE_DIR" ] && [ -d "$SLSKD_INCOMPLETE_DIR/$(basename "$release")" ]; then
           echo "[ebook-ingest] release still downloading, skipping: $f"
           continue
-        elif [ -n "$(find "$release" -mmin -"$SETTLE_MINUTES" 2>/dev/null | head -n 1)" ]; then
-          echo "[ebook-ingest] release changed within ${SETTLE_MINUTES}m, skipping: $f"
+        elif [ -n "$(find "$release" -mmin -"$settle" 2>/dev/null | head -n 1)" ]; then
+          echo "[ebook-ingest] release changed within ${settle}m, skipping: $f"
           continue
         fi
 
