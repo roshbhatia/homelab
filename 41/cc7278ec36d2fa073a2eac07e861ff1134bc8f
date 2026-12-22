@@ -1,0 +1,19 @@
+manifests/media-ingest/configmap.yaml
+  s_80d37444adb50d::t_808f02096f1049 17-18,35-41,89,101-102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "41cc7278ec36d2fa073a2eac07e861ff1134bc8f",
+  "prompts": {},
+  "sessions": {
+    "s_80d37444adb50d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "be0b3daa-7f7a-40a0-adff-3326673b5e8b",
+        "model": "unknown"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
