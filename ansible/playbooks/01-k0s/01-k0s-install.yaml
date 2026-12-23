@@ -54,6 +54,22 @@
               type: etcd
             network:
               provider: custom
+              coreDNS:
+                patches:
+                  - target:
+                      kind: Deployment
+                      name: coredns
+                      namespace: kube-system
+                    patch:
+                      type: JSON
+                      content: |
+                        - op: add
+                          path: /spec/template/spec/tolerations/-
+                          value:
+                            key: homelab.local/compute
+                            operator: Equal
+                            value: "true"
+                            effect: NoSchedule
               kubeProxy:
                 disabled: true
             telemetry:
