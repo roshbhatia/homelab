@@ -5,13 +5,6 @@ metadata:
   namespace: litellm
 data:
   config.yaml: |
-    model_list:
-      # Qwen3-32B Q4_K_M, split by llama.cpp RPC across urth (Vulkan) and arrakis (CUDA).
-      - model_name: qwen3-32b
-        litellm_params:
-          model: openai/qwen3-32b
-          api_base: http://urth-llama.litellm.svc.cluster.local:8080/v1
-          api_key: none
-          timeout: 600
+    model_list: []
     litellm_settings:
       drop_params: true
