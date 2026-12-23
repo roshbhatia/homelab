@@ -15,6 +15,11 @@ spec:
       labels:
         app: audiobookbay-automated
     spec:
+      tolerations:
+        - key: homelab.local/compute
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
       containers:
         - name: audiobookbay-automated
           image: ghcr.io/jamesry96/audiobookbay-automated:latest@sha256:be58c8a0c2ef4ec4c1a1cc6714791b5b72c8bf62a24774ee8c784257c87a2678

@@ -15,6 +15,11 @@ spec:
       labels:
         app: feishin
     spec:
+      tolerations:
+        - key: homelab.local/compute
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
       dnsConfig:
         options:
           - name: ndots

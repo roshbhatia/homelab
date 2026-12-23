@@ -63,7 +63,7 @@
         mode: "0644"
       register: k0s_config
     - name: Install k0s controller
-      command: /usr/local/bin/k0s install controller --single -c /etc/k0s/k0s.yaml
+      command: /usr/local/bin/k0s install controller --enable-worker --no-taints -c /etc/k0s/k0s.yaml
       changed_when: true
       ignore_errors: yes
     - name: Enable and start k0scontroller service
@@ -122,7 +122,7 @@
         content: |
           [Service]
           ExecStart=
-          ExecStart=/usr/local/bin/k0s controller --config=/etc/k0s/k0s.yaml --single=true --kubelet-extra-args="--max-pods=128 --resolv-conf=/etc/k0s/kubelet-resolv.conf"
+          ExecStart=/usr/local/bin/k0s controller --config=/etc/k0s/k0s.yaml --enable-worker --no-taints --kubelet-extra-args="--max-pods=128 --resolv-conf=/etc/k0s/kubelet-resolv.conf"
         dest: /etc/systemd/system/k0scontroller.service.d/20-kubelet-max-pods.conf
         mode: "0644"
       register: kubelet_max_pods

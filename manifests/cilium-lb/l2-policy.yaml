@@ -9,4 +9,4 @@ spec:
     - ^enp2s0$
   nodeSelector:
     matchLabels:
-      kubernetes.io/os: linux
+      kubernetes.io/hostname: __HOMELAB_SITE_SITE_HOST_3__

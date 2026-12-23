@@ -1,0 +1,23 @@
+- name: Export the service dataset to homelab workers
+  hosts: __HOMELAB_SITE_SITE_HOST_3__
+  become: true
+  vars:
+    export_options: rw,sync,root_squash,no_subtree_check,mountpoint
+  tasks:
+    - name: Create the NFS exports directory
+      ansible.builtin.file:
+        path: /etc/exports.d
+        state: directory
+        mode: "0755"
+
+    - name: Allow the two LAN workers and the controller to mount service directories
+      ansible.builtin.copy:
+        dest: /etc/exports.d/homelab-services.exports
+        mode: "0644"
+        content: |
+          /storage/services arrakis.local({{ export_options }}) urth.local({{ export_options }}) __HOMELAB_SITE_LAN_ADDRESS_9__({{ export_options }})
+      notify: Reload NFS exports
+
+  handlers:
+    - name: Reload NFS exports
+      ansible.builtin.command: exportfs -ra

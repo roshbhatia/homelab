@@ -6,3 +6,4 @@
 - import_playbook: 05-kubecolor.yaml
 - import_playbook: 06-cilium-proxy-sysctl.yaml
 - import_playbook: 07-runner-tools.yaml
+- import_playbook: 08-nfs-storage.yaml

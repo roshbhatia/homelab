@@ -13,6 +13,11 @@ spec:
       backoffLimit: 1
       template:
         spec:
+          tolerations:
+            - key: homelab.local/compute
+              operator: Equal
+              value: "true"
+              effect: NoSchedule
           restartPolicy: Never
           securityContext:
             runAsUser: 1000
@@ -68,14 +73,18 @@ spec:
                 path: /proc/pressure
                 type: Directory
             - name: downloads
-              hostPath:
+              nfs:
+                server: __HOMELAB_SITE_LAN_ADDRESS_9__
                 path: /storage/services/qbittorrent/downloads
             - name: slskd-downloads
-              hostPath:
+              nfs:
+                server: __HOMELAB_SITE_LAN_ADDRESS_9__
                 path: /storage/services/slskd/data/downloads
             - name: slskd-incomplete
-              hostPath:
+              nfs:
+                server: __HOMELAB_SITE_LAN_ADDRESS_9__
                 path: /storage/services/slskd/data/incomplete
             - name: calibre-ingest
-              hostPath:
+              nfs:
+                server: __HOMELAB_SITE_LAN_ADDRESS_9__
                 path: /storage/services/books/ingest

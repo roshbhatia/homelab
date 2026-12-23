@@ -20,6 +20,11 @@ spec:
         # LiteLLM reads its config only at start; bump this when configmap.yaml changes.
         checksum/config: qwen3-32b-v1
     spec:
+      tolerations:
+        - key: homelab.local/compute
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
       containers:
         - name: litellm
           image: ghcr.io/berriai/litellm:v1.114.2
