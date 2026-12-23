@@ -34,3 +34,16 @@ spec:
           selfHeal: true
         syncOptions:
           - CreateNamespace=true
+  templatePatch: |
+    {{- with (get . "tailscaleEgressService") }}
+    spec:
+      ignoreDifferences:
+        - kind: Service
+          name: {{ . | toJson }}
+          jsonPointers:
+            - /spec/externalName
+      syncPolicy:
+        syncOptions:
+          - CreateNamespace=true
+          - RespectIgnoreDifferences=true
+    {{- end }}
