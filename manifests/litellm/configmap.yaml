@@ -5,6 +5,12 @@ metadata:
   namespace: litellm
 data:
   config.yaml: |
-    model_list: []
+    model_list:
+      - model_name: qwen3.8-27b
+        litellm_params:
+          model: openai/qwen3.8-27b
+          api_base: http://urth-llama.litellm.svc.cluster.local:8080/v1
+          api_key: none
+          timeout: 600
     litellm_settings:
       drop_params: true

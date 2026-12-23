@@ -18,7 +18,7 @@ spec:
         app: litellm
       annotations:
         # LiteLLM reads its config only at start; bump this when configmap.yaml changes.
-        checksum/config: model-list-v2
+        checksum/config: model-list-v3
     spec:
       containers:
         - name: litellm
