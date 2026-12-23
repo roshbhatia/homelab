@@ -39,6 +39,11 @@ spec:
           env:
             - name: TZ
               value: America/Los_Angeles
+            - name: LITELLM_MASTER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-credentials
+                  key: credential
           volumeMounts:
             - name: config
               mountPath: /etc/litellm

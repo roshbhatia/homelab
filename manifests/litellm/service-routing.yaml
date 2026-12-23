@@ -1,4 +1,4 @@
-# Tailnet only: the proxy has no master key, so it must not reach the LAN gateway.
+# Keep the authenticated proxy on the tailnet.
 apiVersion: kro.run/v1alpha1
 kind: ServiceRoute
 metadata:
