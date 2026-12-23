@@ -1,56 +1,6 @@
 {
   "lockfile_version": "1",
   "packages": {
-    "ansible@2.21.2": {
-      "last_modified": "2026-08-08T22:24:59Z",
-      "resolved": "github:NixOS/nixpkgs/fe6deff5fad4a42d0e08d2bab3f2d6c7c88f3fe5#ansible",
-      "source": "devbox-search",
-      "version": "2.21.2",
-      "systems": {
-        "aarch64-darwin": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/hbhyzpvvcsgg1w8lmgs2bv0s5ii8b5ra-python3.14-ansible-core-2.21.2",
-              "default": true
-            },
-            {
-              "name": "dist",
-              "path": "/nix/store/5slw0r8nl3cjn4pvn4rmadj0a8n3yz9i-python3.14-ansible-core-2.21.2-dist"
-            }
-          ],
-          "store_path": "/nix/store/hbhyzpvvcsgg1w8lmgs2bv0s5ii8b5ra-python3.14-ansible-core-2.21.2"
-        },
-        "aarch64-linux": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/7ayy5d20a198541pca8znq4b2lwgll7d-python3.14-ansible-core-2.21.2",
-              "default": true
-            },
-            {
-              "name": "dist",
-              "path": "/nix/store/f56pwcizn8zk0a5cdw9y96r5fp1nydfr-python3.14-ansible-core-2.21.2-dist"
-            }
-          ],
-          "store_path": "/nix/store/7ayy5d20a198541pca8znq4b2lwgll7d-python3.14-ansible-core-2.21.2"
-        },
-        "x86_64-linux": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/hwlw07w3x3693s2chqwk632wcsn48azn-python3.14-ansible-core-2.21.2",
-              "default": true
-            },
-            {
-              "name": "dist",
-              "path": "/nix/store/g83wf44cg60frg86v454z3lk9wz148vd-python3.14-ansible-core-2.21.2-dist"
-            }
-          ],
-          "store_path": "/nix/store/hwlw07w3x3693s2chqwk632wcsn48azn-python3.14-ansible-core-2.21.2"
-        }
-      }
-    },
     "argocd@3.4.6": {
       "last_modified": "2026-08-06T00:10:29Z",
       "resolved": "github:NixOS/nixpkgs/70ce234312134a463ba7728e94da2486a1d237ac#argocd",

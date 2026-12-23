@@ -232,8 +232,8 @@ dependencies:
       name: argo-cd
       url: https://argoproj.github.io/argo-helm
     refPaths:
-      - path: ansible/playbooks/02-k8s/01-argocd-install.yaml
-        match: 'argo/argo-cd --version '
+      - path: tools/recovery/bootstrap.py
+        match: 'argo_chart_version = "'
   - name: slskd
     version: 0.26.2
     scheme: semver
@@ -340,69 +340,6 @@ dependencies:
     refPaths:
       - path: manifests/apps/app-cilium.yaml
         match: '    targetRevision: '
-  - name: ttyd
-    version: 1.7.7
-    scheme: semver
-    upstream:
-      flavour: github
-      url: tsl0922/ttyd
-    refPaths:
-      - path: ansible/playbooks/00-system/08-ttyd.yaml
-        match: ttyd/releases/download/
-  - name: ioskeley-mono
-    version: v2.2.0
-    scheme: semver
-    upstream:
-      flavour: github
-      url: ahatem/IoskeleyMono
-    refPaths:
-      - path: ansible/playbooks/00-system/08-ttyd.yaml
-        match: 'ioskeley_version: '
-  - name: k9s
-    version: v0.60.0
-    scheme: semver
-    upstream:
-      flavour: github
-      url: derailed/k9s
-    refPaths:
-      - path: ansible/playbooks/00-system/14-k9s.yaml
-        match: 'k9s_version: '
-  - name: argocd-cli
-    version: v3.6.7
-    scheme: semver
-    upstream:
-      flavour: github
-      url: argoproj/argo-cd
-    refPaths:
-      - path: ansible/playbooks/00-system/14-k9s.yaml
-        match: 'argocd_version: '
-  - name: cmctl
-    version: v2.7.0
-    scheme: semver
-    upstream:
-      flavour: github
-      url: cert-manager/cmctl
-    refPaths:
-      - path: ansible/playbooks/00-system/14-k9s.yaml
-        match: 'cmctl_version: '
-  - name: kubecolor
-    version: 0.9.0
-    scheme: semver
-    upstream:
-      flavour: github
-      url: kubecolor/kubecolor
-    refPaths:
-      - path: ansible/playbooks/01-k0s/05-kubecolor.yaml
-        match: 'kubecolor_version: '
-  - name: opencode
-    version: 1.19.6
-    scheme: semver
-    upstream:
-      flavour: github
-      url: sst/opencode
-    refPaths:
-      - path: ansible/playbooks/00-system/11-opencode.yaml
-        match: 'opencode_version: '
   - name: lidarr
     version: 3.2.1
     scheme: semver
