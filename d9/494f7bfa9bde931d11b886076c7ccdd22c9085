@@ -1,0 +1,19 @@
+ansible/playbooks/01-k0s/01-k0s-install.yaml
+  s_4118f74a00c9dc::t_ac4e81cdee4ed5 57-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d9494f7bfa9bde931d11b886076c7ccdd22c9085",
+  "prompts": {},
+  "sessions": {
+    "s_4118f74a00c9dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a0bc-17d9-75f0-b19d-2a6fa2702cac",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
