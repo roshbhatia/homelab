@@ -28,27 +28,27 @@ spec:
       serviceAccountName: homepage-discovery
       automountServiceAccountToken: false
       containers:
-        - name: caddy
-          image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+        - name: glance
+          image: glanceapp/glance:v0.8.8@sha256:4d7445bc7971836858ffddee5d7501f1efbabb6e694a45b1dde1a789bb1943bb
           ports:
-            - containerPort: 80
+            - containerPort: 8080
           livenessProbe:
             httpGet:
-              path: /
-              port: 80
+              path: /api/healthz
+              port: 8080
             initialDelaySeconds: 30
             periodSeconds: 30
           readinessProbe:
             httpGet:
-              path: /services.json
-              port: 80
-            initialDelaySeconds: 5
+              path: /api/healthz
+              port: 8080
             periodSeconds: 10
           volumeMounts:
-            - name: site
-              mountPath: /etc/caddy
-            - name: services
-              mountPath: /etc/caddy-data
+            - {name: glance, mountPath: /app/config, readOnly: true}
+            - {name: assets, mountPath: /app/assets, readOnly: true}
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 256Mi}
         - name: discovery
           image: python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
           command: [python, -B, /etc/discovery/discover.py]
@@ -57,7 +57,6 @@ spec:
             - {name: LAN_DOMAIN, value: __HOMELAB_SITE_SITE_DOMAIN_1__}
           volumeMounts:
             - {name: discovery, mountPath: /etc/discovery, readOnly: true}
-            - {name: services, mountPath: /data}
             - {name: api, mountPath: /var/run/secrets/kubernetes.io/serviceaccount, readOnly: true}
           resources:
             requests: {cpu: 10m, memory: 32Mi}
@@ -72,8 +71,7 @@ spec:
               - configMap:
                   name: kube-root-ca.crt
                   items: [{key: ca.crt, path: ca.crt}]
-        - name: site
-          configMap:
-            name: homepage-files
-        - name: services
-          emptyDir: {}
+        - name: glance
+          configMap: {name: homepage-glance}
+        - name: assets
+          configMap: {name: homepage-assets}

@@ -1,49 +1,36 @@
 {
-  "front": ["Listen", "Read and play", "Home"],
   "groups": {
-    "Listen": {
+    "Media library": {
       "audiobookshelf": ["Audiobookshelf", "Audiobooks"],
-      "navidrome": ["Navidrome", "Music library"],
-      "feishin": ["Feishin", "Music player"]
-    },
-    "Read and play": {
+      "feishin": ["Feishin", "Music player"],
       "grimmory": ["Grimmory", "Books"],
+      "navidrome": ["Navidrome", "Music library"],
+      "podgrab": ["Podgrab", "Podcasts"],
+      "pushread": ["PushRead", "Book feed"],
       "romm": ["RomM", "Retro games"]
     },
-    "Home": {
-      "docent": ["Docent", "Art for the Frame TV"],
-      "finances": ["Finances", "Household ledger"],
-      "portfolio": ["Portfolio", "Investments"]
-    },
     "Downloads": {
-      "audiobookbay-automated": ["AudiobookBay", "Find audiobooks"],
+      "audiobookbay-automated": ["AudiobookBay", "Audiobook search"],
       "lidarr": ["Lidarr", "Music"],
-      "podgrab": ["Podgrab", "Podcasts"],
       "prowlarr": ["Prowlarr", "Search sources"],
       "qbittorrent": ["qBittorrent", "Torrents"],
       "radarr": ["Radarr", "Movies"],
       "sabnzbd": ["SABnzbd", "Usenet"],
-      "shelfmark": ["Shelfmark", "Find books"],
+      "shelfmark": ["Shelfmark", "Book search"],
       "slskd": ["slskd", "Soulseek"],
       "sonarr": ["Sonarr", "TV shows"]
     },
-    "Admin": {
-      "argocd": ["Argo CD", "Cluster deployments"],
+    "Personal": {
+      "docent": ["Docent", "Art for the Frame TV"],
+      "finances": ["Finances", "Household ledger"],
       "frame-art": ["Frame Art", "Frame TV"],
+      "portfolio": ["Portfolio", "Investments"]
+    },
+    "Infrastructure": {
+      "argocd": ["Argo CD", "Cluster deployments"],
       "k9s": ["K9s", "Cluster console"],
-      "pushread": ["PushRead", "Book feed"],
       "router": ["Router", "Home network"]
     }
-  },
-  "checks": {
-    "argocd": "/healthz",
-    "radarr": "/ping",
-    "sonarr": "/ping",
-    "lidarr": "/ping",
-    "prowlarr": "/ping",
-    "navidrome": "/ping",
-    "audiobookshelf": "/healthcheck",
-    "pushread": "/api/v1/opds"
   },
   "extraServices": [
     {

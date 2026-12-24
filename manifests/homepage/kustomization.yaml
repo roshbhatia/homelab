@@ -7,13 +7,14 @@ resources:
   - routes.yaml
   - network-policy.yaml
 configMapGenerator:
-  - name: homepage-files
+  - name: homepage-glance
     namespace: homepage
     files:
-      - index.html
+      - glance.yml
+  - name: homepage-assets
+    namespace: homepage
+    files:
       - directory.css
-      - directory.js
-      - Caddyfile
   - name: homepage-discovery
     namespace: homepage
     files:

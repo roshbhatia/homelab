@@ -210,10 +210,17 @@ dependencies:
       flavour: container
       url: docker.io/library/caddy
     refPaths:
-      - path: manifests/homepage/deployment.yaml
-        match: 'caddy:2-alpine@sha256:'
       - path: manifests/grimmory/deployment.yaml
         match: 'caddy:2-alpine@sha256:'
+  - name: glance
+    version: 0.8.8
+    scheme: semver
+    upstream:
+      flavour: github
+      url: glanceapp/glance
+    refPaths:
+      - path: manifests/homepage/deployment.yaml
+        match: 'glanceapp/glance:v'
   - name: dagger-helm
     version: 0.21.12
     scheme: semver

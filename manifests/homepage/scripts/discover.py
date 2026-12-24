@@ -1,126 +1,48 @@
-"""Publish a fresh directory after each complete observation of the cluster."""
+"""Serve the cluster's published services, grouped for the Glance page."""
 
-import concurrent.futures
 import http.client
 import json
 import os
 import re
 import ssl
-import time
-import urllib.error
 import urllib.request
 from collections import defaultdict
-from datetime import UTC, datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
 
 TOKEN_DIR = Path("/var/run/secrets/kubernetes.io/serviceaccount")
 CATALOG = Path("/etc/discovery/catalog.json")
-OUTPUT = Path("/data/services.json")
 DNS_LABEL = re.compile(r"[a-z0-9](?:[-a-z0-9]*[a-z0-9])?")
-CLUSTER_TLS = None
 
 
-def api(path):
+def items(path):
     req = urllib.request.Request(
         "https://kubernetes.default.svc.cluster.local" + path,
         headers={
             "Authorization": "Bearer " + (TOKEN_DIR / "token").read_text().strip()
         },
     )
-    with urllib.request.urlopen(req, context=CLUSTER_TLS, timeout=8) as response:
-        return json.load(response)
+    tls = ssl.create_default_context(cafile=str(TOKEN_DIR / "ca.crt"))
+    with urllib.request.urlopen(req, context=tls, timeout=4) as response:
+        return json.load(response)["items"]
 
 
-def items(path):
-    return api(path)["items"]
-
-
-def storage_problems():
-    """Disk problems that the storage host reports into a ConfigMap."""
-    stopped = ["Storage checks have stopped reporting"]
-    try:
-        data = api("/api/v1/namespaces/homepage/configmaps/host-health")["data"]
-    except urllib.error.HTTPError as error:
-        if error.code == 404:
-            return stopped
-        raise
-    if time.time() - int(data["checkedAt"]) > 1200:
-        return stopped
-    return [
-        problem["message"]
-        for problem in json.loads(data["problems"])
-        if problem["key"].startswith(("disk:", "pool:", "smart:"))
-    ]
-
-
-def http_check(url, path):
-    parts = urlsplit(url)
-    started = time.monotonic()
-    conn = (
-        http.client.HTTPSConnection
-        if parts.scheme == "https"
-        else http.client.HTTPConnection
-    )(parts.hostname, parts.port, timeout=4)
-    try:
-        conn.request(
-            "GET", path, headers={"User-Agent": "homelab-homepage/1", "Accept": "*/*"}
-        )
-        code = conn.getresponse().status
-        state = (
-            "online"
-            if 200 <= code < 300
-            else "redirect"
-            if 300 <= code < 400
-            else "auth"
-            if code == 401
-            else "issue"
-        )
-        return {
-            "state": state,
-            "detail": f"HTTP {code} · {path}",
-            "ms": round((time.monotonic() - started) * 1000),
-        }
-    except (OSError, http.client.HTTPException) as error:
-        return {"state": "issue", "detail": str(error)[:160]}
-    finally:
-        conn.close()
-
-
-def snapshot():
+def directory():
     catalog = json.loads(CATALOG.read_text())
     domain, lan = os.environ["TS_DOMAIN"], os.environ["LAN_DOMAIN"]
     services, locations = {}, defaultdict(set)
-    labels = {
-        name: (label, note, group)
-        for group, entries in catalog["groups"].items()
-        for name, (label, note) in entries.items()
-    }
     for obj in items("/apis/discovery.k8s.io/v1/endpointslices"):
         meta = obj["metadata"]
         key = (meta["namespace"], meta["labels"].get("kubernetes.io/service-name"))
         locations[key].update(
-            ep["nodeName"]
-            for ep in obj.get("endpoints", [])
-            if ep.get("nodeName") and ep.get("conditions", {}).get("ready") is not False
+            ep["nodeName"] for ep in obj.get("endpoints") or [] if ep.get("nodeName")
         )
 
-    def add(name, route, url, hosts=()):
+    def add(name, route, url, hosts):
         if name == "homepage" or not DNS_LABEL.fullmatch(name):
             return
-        label, note, group = labels.get(name, (name, "", "Other"))
-        row = services.setdefault(
-            name,
-            {
-                "id": name,
-                "name": label,
-                "note": note,
-                "group": group,
-                "hosts": set(),
-                "routes": {},
-            },
-        )
-        row["routes"][route] = url + catalog["landingPaths"].get(name, "")
+        row = services.setdefault(name, {"hosts": set(), "tailnet": "", "lan": ""})
+        row[route] = url + catalog["landingPaths"].get(name, "")
         row["hosts"].update(hosts)
 
     for obj in items("/apis/networking.k8s.io/v1/ingresses"):
@@ -134,97 +56,59 @@ def snapshot():
                 continue
             nodes = set()
             for path in rule.get("http", {}).get("paths", []):
-                nodes.update(
-                    locations[ns, path["backend"].get("service", {}).get("name")]
-                )
-            add(host.removesuffix("." + domain), "Tailnet", "https://" + host, nodes)
+                nodes |= locations[ns, path["backend"].get("service", {}).get("name")]
+            add(host.removesuffix("." + domain), "tailnet", "https://" + host, nodes)
     for obj in items("/apis/gateway.networking.k8s.io/v1/httproutes"):
         spec, ns = obj["spec"], obj["metadata"]["namespace"]
         nodes = set()
         for rule in spec.get("rules", []):
             for ref in rule.get("backendRefs", []):
-                if ref.get("kind", "Service") == "Service" and ref.get("weight", 1):
-                    nodes.update(locations[ref.get("namespace", ns), ref["name"]])
+                if ref.get("kind", "Service") == "Service":
+                    nodes |= locations[ref.get("namespace", ns), ref["name"]]
         for host in spec.get("hostnames", []):
             if host.endswith("." + lan):
-                add(host.removesuffix("." + lan), "LAN", "https://" + host, nodes)
-    for obj in items("/api/v1/services?labelSelector=homelab.io%2Fexpose%3Dtrue"):
-        meta, ports = obj["metadata"], obj["spec"].get("ports", [])
-        if ports:
-            name, ns = meta["name"], meta["namespace"]
-            add(
-                name,
-                "Cluster",
-                f"http://{name}.{ns}.svc.cluster.local:{ports[0]['port']}",
-                locations[ns, name],
-            )
+                add(host.removesuffix("." + lan), "lan", "https://" + host, nodes)
     for extra in catalog["extraServices"]:
         name = extra["name"]
-        add(
-            name,
-            "Tailnet",
-            extra.get("url", f"https://{name}.{domain}"),
-            [extra["host"]],
-        )
+        add(name, "tailnet", f"https://{name}.{domain}", [extra["host"]])
 
-    hosts = []
-    for node in items("/api/v1/nodes"):
-        ready = next(
-            (c for c in node["status"]["conditions"] if c["type"] == "Ready"), {}
-        )
-        control = "node-role.kubernetes.io/control-plane" in node["metadata"]["labels"]
-        hosts.append(
+    known = {name for entries in catalog["groups"].values() for name in entries}
+    other = {name: (name, "") for name in services if name not in known}
+    groups = []
+    for title, entries in [*catalog["groups"].items(), ("Other", other)]:
+        rows = [
             {
-                "name": node["metadata"]["name"],
-                "role": "Control plane" if control else "Worker",
-                "state": {"True": "online", "False": "issue"}.get(
-                    ready.get("status"), "unknown"
-                ),
-                "detail": "Kubernetes · " + ready.get("reason", "Unknown"),
+                "name": label,
+                "note": note,
+                "url": services[name]["tailnet"] or services[name]["lan"],
+                "lan": services[name]["lan"] if services[name]["tailnet"] else "",
+                "hosts": ", ".join(sorted(services[name]["hosts"])),
             }
-        )
-    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
-        checks = []
-        for entry in services.values():
-            entry["hosts"] = sorted(entry["hosts"])
-            route = next(
-                key for key in ("Tailnet", "LAN", "Cluster") if key in entry["routes"]
-            )
-            entry["checkedRoute"] = route
-            checks.append(
-                (
-                    entry,
-                    pool.submit(
-                        http_check,
-                        entry["routes"][route],
-                        catalog["checks"].get(entry["id"], "/"),
-                    ),
-                )
-            )
-        for entry, future in checks:
-            entry.update(future.result())
-    return {
-        "services": sorted(services.values(), key=lambda x: x["name"].casefold()),
-        "hosts": sorted(hosts, key=lambda x: x["name"]),
-        "front": catalog["front"],
-        "groups": [*catalog["groups"], "Other"],
-        "problems": storage_problems(),
-        "generatedAt": datetime.now(UTC).isoformat(),
-    }
+            for name, (label, note) in entries.items()
+            if name in services
+        ]
+        if rows:
+            groups.append({"title": title, "services": rows})
+    return {"groups": groups}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        try:
+            status, body = 200, directory()
+        except (OSError, http.client.HTTPException, ValueError, KeyError) as error:
+            print(f"Discovery failed: {error}", flush=True)
+            status, body = 503, {"error": "discovery failed"}
+        payload = json.dumps(body).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def log_message(self, *_):
+        pass
 
 
 if __name__ == "__main__":
-    CLUSTER_TLS = ssl.create_default_context(cafile=str(TOKEN_DIR / "ca.crt"))
-    while True:
-        try:
-            data = snapshot()
-            temporary = OUTPUT.with_suffix(".tmp")
-            temporary.write_text(json.dumps(data))
-            temporary.replace(OUTPUT)
-            print(
-                f"Observed {len(data['services'])} services and {len(data['hosts'])} hosts",
-                flush=True,
-            )
-        except (OSError, http.client.HTTPException, ValueError, KeyError) as error:
-            print(f"Snapshot failed: {error}", flush=True)
-        time.sleep(45)
+    ThreadingHTTPServer(("127.0.0.1", 8081), Handler).serve_forever()

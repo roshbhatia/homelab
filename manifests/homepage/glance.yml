@@ -1,0 +1,44 @@
+server:
+  port: 8080
+  assets-path: /app/assets
+
+theme:
+  light: true
+  background-color: 60 33 95
+  primary-color: 147 41 24
+  disable-picker: true
+  custom-css-file: /assets/directory.css
+
+branding:
+  app-name: Homelab
+  hide-footer: true
+
+pages:
+  - name: Homelab
+    width: wide
+    hide-desktop-navigation: true
+    columns:
+      - size: full
+        widgets:
+          - type: custom-api
+            title: Services
+            hide-header: true
+            frameless: true
+            cache: 1m
+            url: http://127.0.0.1:8081/
+            template: |
+              <h1 class="masthead">Homelab directory</h1>
+              {{ range .JSON.Array "groups" }}
+              <section class="group">
+                <h2>{{ .String "title" }}</h2>
+                <ul>
+                  {{ range .Array "services" }}
+                  <li>
+                    <span class="service"><a href="{{ .String "url" }}">{{ .String "name" }}</a>{{ if .String "lan" }}<a class="lan" href="{{ .String "lan" }}">LAN</a>{{ end }}</span>
+                    <span class="note">{{ .String "note" }}</span>
+                    <span class="host">{{ .String "hosts" }}</span>
+                  </li>
+                  {{ end }}
+                </ul>
+              </section>
+              {{ end }}
