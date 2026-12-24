@@ -22,7 +22,7 @@ CLUSTER_TLS = None
 
 def items(path):
     req = urllib.request.Request(
-        "https://kubernetes.default.svc" + path,
+        "https://kubernetes.default.svc.cluster.local" + path,
         headers={
             "Authorization": "Bearer " + (TOKEN_DIR / "token").read_text().strip()
         },
