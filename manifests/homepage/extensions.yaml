@@ -1,0 +1,153 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: homepage-glance-k8s
+  namespace: homepage
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: homepage-glance-k8s
+rules:
+  - apiGroups: ["", metrics.k8s.io]
+    resources: [nodes]
+    verbs: [list]
+  - apiGroups: [""]
+    resources: [services]
+    verbs: [list]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses]
+    verbs: [list]
+  - apiGroups: [gateway.networking.k8s.io]
+    resources: [httproutes]
+    verbs: [list]
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets, daemonsets]
+    verbs: [list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: homepage-glance-k8s
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: homepage-glance-k8s
+subjects:
+  - kind: ServiceAccount
+    name: homepage-glance-k8s
+    namespace: homepage
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: homepage-glance-k8s
+  namespace: homepage
+  labels:
+    app: homepage-glance-k8s
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: homepage-glance-k8s
+  template:
+    metadata:
+      labels:
+        app: homepage-glance-k8s
+    spec:
+      tolerations:
+        - key: homelab.local/compute
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
+      serviceAccountName: homepage-glance-k8s
+      containers:
+        - name: glance-k8s
+          image: ghcr.io/lukasdietrich/glance-k8s/glance-k8s:v0.5.11@sha256:b34dc50c670136dc8806fe1e9e711f8257defa8351140e5f970828aefd28f38c
+          ports:
+            - containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: homepage-glance-k8s
+  namespace: homepage
+spec:
+  selector:
+    app: homepage-glance-k8s
+  ports:
+    - port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: homepage-github-graph
+  namespace: homepage
+  labels:
+    app: homepage-github-graph
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: homepage-github-graph
+  template:
+    metadata:
+      labels:
+        app: homepage-github-graph
+    spec:
+      tolerations:
+        - key: homelab.local/compute
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
+      automountServiceAccountToken: false
+      containers:
+        - name: github-graph
+          image: haumea/glance-github-graph:latest@sha256:7377807a75d384f09a2bafe3d30a094b947303a7f77ff5722cd90210b5ef892a
+          env:
+            - {name: CACHE_ENABLED, value: "true"}
+          ports:
+            - containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+          readinessProbe:
+            tcpSocket: {port: 8080}
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket: {port: 8080}
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: homepage-github-graph
+  namespace: homepage
+spec:
+  selector:
+    app: homepage-github-graph
+  ports:
+    - port: 8080

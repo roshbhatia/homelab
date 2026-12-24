@@ -4,6 +4,7 @@ resources:
   - deployment.yaml
   - service.yaml
   - discovery.yaml
+  - extensions.yaml
   - routes.yaml
   - network-policy.yaml
 configMapGenerator:
@@ -15,6 +16,10 @@ configMapGenerator:
     namespace: homepage
     files:
       - directory.css
+      - fonts/IoskeleyMono-Bold.woff2
+      - fonts/IoskeleyMono-Italic.woff2
+      - fonts/IoskeleyMono-Regular.woff2
+      - fonts/IoskeleyMono-SemiCondensedBold.woff2
   - name: homepage-discovery
     namespace: homepage
     files:

@@ -221,6 +221,24 @@ dependencies:
     refPaths:
       - path: manifests/homepage/deployment.yaml
         match: 'glanceapp/glance:v'
+  - name: glance-k8s
+    version: 0.5.11
+    scheme: semver
+    upstream:
+      flavour: github
+      url: lukasdietrich/glance-k8s
+    refPaths:
+      - path: manifests/homepage/extensions.yaml
+        match: 'glance-k8s/glance-k8s:v'
+  - name: glance-github-graph
+    version: 7377807a75d384f09a2bafe3d30a094b947303a7f77ff5722cd90210b5ef892a
+    scheme: semver
+    upstream:
+      flavour: container
+      url: docker.io/haumea/glance-github-graph
+    refPaths:
+      - path: manifests/homepage/extensions.yaml
+        match: 'glance-github-graph:latest@sha256:'
   - name: dagger-helm
     version: 0.21.12
     scheme: semver

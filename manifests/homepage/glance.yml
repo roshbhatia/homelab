@@ -4,8 +4,8 @@ server:
 
 theme:
   light: true
-  background-color: 60 33 95
-  primary-color: 147 41 24
+  background-color: 0 0 93
+  primary-color: 227 100 40
   disable-picker: true
   custom-css-file: /assets/directory.css
 
@@ -16,7 +16,6 @@ branding:
 
 pages:
   - name: Home
-    width: wide
     columns:
       - size: full
         widgets:
@@ -27,7 +26,7 @@ pages:
             cache: 1m
             url: http://127.0.0.1:8081/
             template: |
-              <h1 class="masthead">Homelab directory</h1>
+              <div class="groups">
               {{ range .JSON.Array "groups" }}
               <section class="group">
                 <h2>{{ .String "title" }}</h2>
@@ -42,16 +41,128 @@ pages:
                 </ul>
               </section>
               {{ end }}
+              </div>
+
+          - type: extension
+            title: GitHub activity
+            url: http://homepage-github-graph:8080/graph/roshbhatia
+            allow-potentially-dangerous-html: true
+            cache: 1h
+            parameters:
+              background-color: "#e6e6e6"
+              primary-color: "#00794c"
+              svg-height: 150
+              show-months: true
+              show-weekdays: true
+              font-size: 9
 
   - name: Feed
-    width: wide
     columns:
-      - size: small
+      - size: full
+        widgets:
+          - type: hacker-news
+            limit: 15
+            collapse-after: 8
+
+          - type: lobsters
+            sort-by: hot
+            limit: 15
+            collapse-after: 8
+            tags:
+              - programming
+              - linux
+              - security
+              - go
+
+          - type: rss
+            title: Google News
+            cache: 1h
+            collapse-after: 8
+            feeds:
+              - url: https://news.google.com/rss
+                title: Google News
+
+          - type: custom-api
+            title: Trending (Bluesky)
+            cache: 1h
+            url: https://public.api.bsky.app/xrpc/app.bsky.feed.getFeed?feed=at://did:plc:kkf4naxqmweop7dv4l2iqqf5/app.bsky.feed.generator/news-2-0
+            template: |
+              <ul class="list list-gap-10 collapsible-container" data-collapse-after="6">
+                {{ range .JSON.Array "feed" }}
+                  {{ if .String "post.embed.external.title" }}
+                    <li>
+                      <a class="size-title-dynamic color-primary-if-not-visited" href="{{ .String "post.embed.external.uri" }}">{{ .String "post.embed.external.title" }}</a>
+                      <ul class="list-horizontal-text">
+                        <li>{{ .String "post.author.displayName" }}</li>
+                      </ul>
+                    </li>
+                  {{ end }}
+                {{ end }}
+              </ul>
+
+          - type: custom-api
+            title: Trending (Mastodon)
+            cache: 3h
+            url: https://mastodon.social/api/v1/trends/links
+            template: |
+              <ul class="list list-gap-10 collapsible-container" data-collapse-after="6">
+                {{ range .JSON.Array "" }}
+                  <li>
+                    <a class="size-title-dynamic color-primary-if-not-visited" href="{{ .String "url" }}">{{ .String "title" }}</a>
+                    <ul class="list-horizontal-text">
+                      <li>{{ .String "provider_name" }}</li>
+                      <li>{{ .String "description" }}</li>
+                    </ul>
+                  </li>
+                {{ end }}
+              </ul>
+
+      - size: full
         widgets:
           - type: weather
             units: metric
             hour-format: 12h
             location: Portland, Oregon, United States
+
+          - type: custom-api
+            title: Astronomy picture of the day
+            cache: 6h
+            url: https://science.nasa.gov/wp-json/wp/v2/apod-basic?per_page=1
+            headers:
+              Accept: application/json
+            template: |
+              <p><a href="{{ .JSON.String "0.permalink" }}" target="_blank" rel="noreferrer">{{ .JSON.String "0.title" }}</a></p>
+              {{ if eq (.JSON.String "0.media_type") "image" }}
+                <img class="picture" src="{{ .JSON.String "0.hdurl" }}" alt="{{ .JSON.String "0.alt" }}" loading="lazy">
+              {{ else }}
+                <p>Today's entry is not an image. Open the link to see it.</p>
+              {{ end }}
+
+          - type: custom-api
+            title: On this day
+            cache: 6h
+            # Glance requires a URL here; the template requests today's date itself.
+            url: http://127.0.0.1:8081/
+            template: |
+              {{ $date := now | formatTime "01/02" }}
+              {{
+                $resp := newRequest (concat "https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/" $date)
+                  | withHeader "Accept" "application/json"
+                  | withHeader "User-Agent" "glance-dashboard/1.0 (+https://github.com/glanceapp/glance)"
+                  | getResponse
+              }}
+              {{ if ne $resp.Response.StatusCode 200 }}
+                <p class="color-negative">Wikipedia returned {{ $resp.Response.Status }}</p>
+              {{ else }}
+                <ul class="list list-gap-10 collapsible-container" data-collapse-after="6">
+                  {{ range $resp.JSON.Array "events" }}
+                    <li class="event">
+                      <span class="year">{{ .Int "year" }}</span>
+                      <a href="{{ .String "pages.0.content_urls.desktop.page" }}" target="_blank" rel="noreferrer">{{ .String "text" }}</a>
+                    </li>
+                  {{ end }}
+                </ul>
+              {{ end }}
 
           - type: custom-api
             title: NBA Today
@@ -93,65 +204,6 @@ pages:
                 <p class="size-h6 color-text-subdue" style="margin-top: 6px;">{{ .JSON.String "alt" }}</p>
               </div>
 
-      - size: full
-        widgets:
-          - type: hacker-news
-            limit: 15
-            collapse-after: 8
-
-          - type: lobsters
-            sort-by: hot
-            limit: 15
-            collapse-after: 8
-            tags:
-              - programming
-              - linux
-              - security
-              - go
-
-          - type: custom-api
-            title: Trending (Bluesky)
-            cache: 1h
-            url: https://public.api.bsky.app/xrpc/app.bsky.feed.getFeed?feed=at://did:plc:kkf4naxqmweop7dv4l2iqqf5/app.bsky.feed.generator/news-2-0
-            template: |
-              <ul class="list list-gap-10 collapsible-container" data-collapse-after="6">
-                {{ range .JSON.Array "feed" }}
-                  {{ if .String "post.embed.external.title" }}
-                    <li>
-                      <a class="size-title-dynamic color-primary-if-not-visited" href="{{ .String "post.embed.external.uri" }}">{{ .String "post.embed.external.title" }}</a>
-                      <ul class="list-horizontal-text">
-                        <li>{{ .String "post.author.displayName" }}</li>
-                      </ul>
-                    </li>
-                  {{ end }}
-                {{ end }}
-              </ul>
-
-          - type: custom-api
-            title: Trending (Mastodon)
-            cache: 3h
-            url: https://mastodon.social/api/v1/trends/links
-            template: |
-              <ul class="list list-gap-10 collapsible-container" data-collapse-after="6">
-                {{ range .JSON.Array "" }}
-                  <li>
-                    <a class="size-title-dynamic color-primary-if-not-visited" href="{{ .String "url" }}">{{ .String "title" }}</a>
-                    <ul class="list-horizontal-text">
-                      <li>{{ .String "provider_name" }}</li>
-                      <li>{{ .String "description" }}</li>
-                    </ul>
-                  </li>
-                {{ end }}
-              </ul>
-
-          - type: rss
-            title: Google News
-            cache: 1h
-            collapse-after: 8
-            feeds:
-              - url: https://news.google.com/rss
-                title: Google News
-
           - type: rss
             title: Games
             cache: 1h
@@ -161,3 +213,22 @@ pages:
                 title: Eurogamer
               - url: https://www.rockpapershotgun.com/feed
                 title: Rock Paper Shotgun
+
+  - name: Cluster
+    columns:
+      - size: full
+        widgets:
+          - type: extension
+            title: Nodes
+            url: http://homepage-glance-k8s:8080/extension/nodes
+            allow-potentially-dangerous-html: true
+            cache: 30s
+
+          - type: extension
+            title: Apps
+            url: http://homepage-glance-k8s:8080/extension/apps
+            allow-potentially-dangerous-html: true
+            cache: 30s
+            parameters:
+              show-if: |
+                namespace not in ["1password", "argocd", "cdi", "cert-manager", "external-dns", "kro-system", "kube-system", "kubevirt", "local-path-storage", "local-path-zfs", "mariadb-operator", "redis-operator", "reflector", "tailscale"]
