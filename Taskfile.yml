@@ -5,6 +5,14 @@ tasks:
     desc: Generate the README from the service directories
     cmds:
       - python3 -B tools/readme.py
+  kubeconfig:
+    desc: Write a Tailscale-authenticated kubeconfig (use -- PATH to override ~/.kube/homelab.yaml)
+    vars:
+      TARGET: '{{.CLI_ARGS | default "$HOME/.kube/homelab.yaml"}}'
+    cmds:
+      - mkdir -p "$(dirname "{{.TARGET}}")"
+      - KUBECONFIG="{{.TARGET}}" tailscale configure kubeconfig tailscale-operator
+      - chmod 600 "{{.TARGET}}"
   recover:network:
     desc: Install the rendered network inventory on the controller
     cmds:
