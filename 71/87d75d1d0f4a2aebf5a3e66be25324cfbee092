@@ -1,0 +1,19 @@
+manifests/homepage/deployment.yaml
+  s_4118f74a00c9dc::t_a2b6de06e9b70f 23-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7187d75d1d0f4a2aebf5a3e66be25324cfbee092",
+  "prompts": {},
+  "sessions": {
+    "s_4118f74a00c9dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a0bc-17d9-75f0-b19d-2a6fa2702cac",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
