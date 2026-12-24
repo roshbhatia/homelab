@@ -14,18 +14,6 @@ configMapGenerator:
       - directory.css
       - directory.js
       - Caddyfile
-      - system-css/ChiKareGo2.woff
-      - system-css/ChiKareGo2.woff2
-      - system-css/ChicagoFLF.woff
-      - system-css/ChicagoFLF.woff2
-      - system-css/FindersKeepers.woff
-      - system-css/FindersKeepers.woff2
-      - system-css/LICENSE
-      - system-css/button-default.svg
-      - system-css/button.svg
-      - system-css/monaco.woff
-      - system-css/monaco.woff2
-      - system-css/system.css
   - name: homepage-discovery
     namespace: homepage
     files:

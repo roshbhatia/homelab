@@ -3,51 +3,30 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Homelab · Service directory</title>
+    <title>Home</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="/system.css" />
     <link rel="stylesheet" href="/directory.css" />
     <script defer src="/directory.js"></script>
   </head>
   <body>
     <main>
-      <header class="masthead">
-        <h1>Homelab directory</h1>
-        <div class="sync">
-          <time id="checked"></time
-          ><button id="refresh" type="button">Refresh</button>
-        </div>
-      </header>
-      <div class="layout">
-        <nav aria-label="Directory navigation">
-          <section>
-            <h2>Index</h2>
-            <div id="views"></div>
-          </section>
-          <section>
-            <h2>Collections</h2>
-            <div id="groups"></div>
-          </section>
-        </nav>
-        <section class="content" aria-labelledby="heading">
-          <div class="toolbar">
-            <h2 id="heading">All services</h2>
-            <input
-              id="query"
-              type="search"
-              autocomplete="off"
-              aria-label="Search this view"
-              placeholder="Search services…"
-            />
-          </div>
-          <p id="notice" role="status">Loading directory…</p>
-          <table aria-labelledby="heading">
-            <thead id="columns"></thead>
-            <tbody id="listing"></tbody>
-          </table>
-        </section>
-      </div>
+      <form id="search" role="search">
+        <input
+          id="query"
+          type="search"
+          autocomplete="off"
+          autofocus
+          aria-label="Find an app"
+          placeholder="Find an app"
+        />
+      </form>
+      <ul id="problems" role="status" hidden></ul>
+      <div id="apps"><p>Loading…</p></div>
+      <footer>
+        <span id="summary"></span>
+        <a id="toggle" href="#details">Details</a>
+      </footer>
     </main>
-    <noscript>Enable JavaScript to load the directory.</noscript>
+    <noscript>Enable JavaScript to load the page.</noscript>
   </body>
 </html>

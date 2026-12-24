@@ -1,35 +1,38 @@
 {
+  "front": ["Listen", "Read and play", "Home"],
   "groups": {
-    "Infrastructure": {
-      "argocd": "Argo CD",
-      "k9s": "K9s",
-      "router": "Router"
+    "Listen": {
+      "audiobookshelf": ["Audiobookshelf", "Audiobooks"],
+      "navidrome": ["Navidrome", "Music library"],
+      "feishin": ["Feishin", "Music player"]
     },
-    "Media library": {
-      "audiobookshelf": "Audiobookshelf",
-      "feishin": "Feishin",
-      "grimmory": "Grimmory",
-      "navidrome": "Navidrome",
-      "podgrab": "Podgrab",
-      "pushread": "PushRead",
-      "romm": "RomM"
+    "Read and play": {
+      "grimmory": ["Grimmory", "Books"],
+      "romm": ["RomM", "Retro games"]
+    },
+    "Home": {
+      "docent": ["Docent", "Art for the Frame TV"],
+      "finances": ["Finances", "Household ledger"],
+      "portfolio": ["Portfolio", "Investments"]
     },
     "Downloads": {
-      "audiobookbay-automated": "AudiobookBay",
-      "lidarr": "Lidarr",
-      "prowlarr": "Prowlarr",
-      "qbittorrent": "qBittorrent",
-      "radarr": "Radarr",
-      "sabnzbd": "SABnzbd",
-      "shelfmark": "Shelfmark",
-      "slskd": "slskd",
-      "sonarr": "Sonarr"
+      "audiobookbay-automated": ["AudiobookBay", "Find audiobooks"],
+      "lidarr": ["Lidarr", "Music"],
+      "podgrab": ["Podgrab", "Podcasts"],
+      "prowlarr": ["Prowlarr", "Search sources"],
+      "qbittorrent": ["qBittorrent", "Torrents"],
+      "radarr": ["Radarr", "Movies"],
+      "sabnzbd": ["SABnzbd", "Usenet"],
+      "shelfmark": ["Shelfmark", "Find books"],
+      "slskd": ["slskd", "Soulseek"],
+      "sonarr": ["Sonarr", "TV shows"]
     },
-    "Personal": {
-      "docent": "Docent",
-      "finances": "Finances",
-      "frame-art": "Frame Art",
-      "portfolio": "Portfolio"
+    "Admin": {
+      "argocd": ["Argo CD", "Cluster deployments"],
+      "frame-art": ["Frame Art", "Frame TV"],
+      "k9s": ["K9s", "Cluster console"],
+      "pushread": ["PushRead", "Book feed"],
+      "router": ["Router", "Home network"]
     }
   },
   "checks": {

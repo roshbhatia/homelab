@@ -7,6 +7,7 @@ import os
 import re
 import ssl
 import time
+import urllib.error
 import urllib.request
 from collections import defaultdict
 from datetime import UTC, datetime
@@ -20,7 +21,7 @@ DNS_LABEL = re.compile(r"[a-z0-9](?:[-a-z0-9]*[a-z0-9])?")
 CLUSTER_TLS = None
 
 
-def items(path):
+def api(path):
     req = urllib.request.Request(
         "https://kubernetes.default.svc.cluster.local" + path,
         headers={
@@ -28,7 +29,29 @@ def items(path):
         },
     )
     with urllib.request.urlopen(req, context=CLUSTER_TLS, timeout=8) as response:
-        return json.load(response)["items"]
+        return json.load(response)
+
+
+def items(path):
+    return api(path)["items"]
+
+
+def storage_problems():
+    """Disk problems that the storage host reports into a ConfigMap."""
+    stopped = ["Storage checks have stopped reporting"]
+    try:
+        data = api("/api/v1/namespaces/homepage/configmaps/host-health")["data"]
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return stopped
+        raise
+    if time.time() - int(data["checkedAt"]) > 1200:
+        return stopped
+    return [
+        problem["message"]
+        for problem in json.loads(data["problems"])
+        if problem["key"].startswith(("disk:", "pool:", "smart:"))
+    ]
 
 
 def http_check(url, path):
@@ -69,9 +92,9 @@ def snapshot():
     domain, lan = os.environ["TS_DOMAIN"], os.environ["LAN_DOMAIN"]
     services, locations = {}, defaultdict(set)
     labels = {
-        name: (label, group)
+        name: (label, note, group)
         for group, entries in catalog["groups"].items()
-        for name, label in entries.items()
+        for name, (label, note) in entries.items()
     }
     for obj in items("/apis/discovery.k8s.io/v1/endpointslices"):
         meta = obj["metadata"]
@@ -85,10 +108,17 @@ def snapshot():
     def add(name, route, url, hosts=()):
         if name == "homepage" or not DNS_LABEL.fullmatch(name):
             return
-        label, group = labels.get(name, (name, "Other services"))
+        label, note, group = labels.get(name, (name, "", "Other"))
         row = services.setdefault(
             name,
-            {"id": name, "name": label, "group": group, "hosts": set(), "routes": {}},
+            {
+                "id": name,
+                "name": label,
+                "note": note,
+                "group": group,
+                "hosts": set(),
+                "routes": {},
+            },
         )
         row["routes"][route] = url + catalog["landingPaths"].get(name, "")
         row["hosts"].update(hosts)
@@ -176,6 +206,9 @@ def snapshot():
     return {
         "services": sorted(services.values(), key=lambda x: x["name"].casefold()),
         "hosts": sorted(hosts, key=lambda x: x["name"]),
+        "front": catalog["front"],
+        "groups": [*catalog["groups"], "Other"],
+        "problems": storage_problems(),
         "generatedAt": datetime.now(UTC).isoformat(),
     }
 

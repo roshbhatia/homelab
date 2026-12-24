@@ -34,3 +34,28 @@ subjects:
   - kind: ServiceAccount
     name: homepage-discovery
     namespace: homepage
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: homepage-host-health
+  namespace: homepage
+rules:
+  - apiGroups: [""]
+    resources: [configmaps]
+    resourceNames: [host-health]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: homepage-host-health
+  namespace: homepage
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: homepage-host-health
+subjects:
+  - kind: ServiceAccount
+    name: homepage-discovery
+    namespace: homepage
