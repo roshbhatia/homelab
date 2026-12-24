@@ -68,9 +68,6 @@ def directory():
         for host in spec.get("hostnames", []):
             if host.endswith("." + lan):
                 add(host.removesuffix("." + lan), "lan", "https://" + host, nodes)
-    for extra in catalog["extraServices"]:
-        name = extra["name"]
-        add(name, "tailnet", f"https://{name}.{domain}", [extra["host"]])
 
     known = {name for entries in catalog["groups"].values() for name in entries}
     other = {name: (name, "") for name in services if name not in known}

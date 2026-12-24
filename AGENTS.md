@@ -53,5 +53,3 @@ On a replacement controller, restore the matching encryption configuration to
 starting k0s with the restored etcd data. On the replacement host, keep the controller stopped, run `sudo k0s restore /path/to/k0s_backup.tar.gz` against the empty k0s data directory, then start `k0scontroller`. The configuration contains the key
 used to encrypt Kubernetes Secrets. A new key is appropriate for a new cluster
 with an empty datastore. [Kubernetes encryption configuration](https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/)
-
-The K9s portal uses a dedicated Tailscale identity in `/var/lib/tailscaled-k9s`. Restore that state or enroll the replacement with `sudo tailscale --socket=/run/tailscaled-k9s/tailscaled.sock up --hostname=k9s`. Set its HTTPS target with `sudo tailscale --socket=/run/tailscaled-k9s/tailscaled.sock serve --bg --https=443 http://127.0.0.1:7682` and verify access from the tailnet.

@@ -28,16 +28,9 @@
     },
     "Infrastructure": {
       "argocd": ["Argo CD", "Cluster deployments"],
-      "k9s": ["K9s", "Cluster console"],
       "router": ["Router", "Home network"]
     }
   },
-  "extraServices": [
-    {
-      "name": "k9s",
-      "host": "vorgossos"
-    }
-  ],
   "landingPaths": {
     "pushread": "/api/v1/opds"
   }
