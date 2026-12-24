@@ -1,0 +1,21 @@
+AGENTS.md
+  s_3808a04a934fd7::t_9f9ab8d95a965b 21-22
+Taskfile.yml
+  s_3808a04a934fd7::t_7cc49fea8c2291 8-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6aba1ca3385ea910a8822dd90031f9c8d57811fb",
+  "prompts": {},
+  "sessions": {
+    "s_3808a04a934fd7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "72fdd88f-6829-4128-8582-1d113823074e",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
