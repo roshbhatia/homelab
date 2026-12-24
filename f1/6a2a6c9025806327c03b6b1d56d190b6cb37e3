@@ -1,0 +1,19 @@
+tools/site/values.enc.json
+  s_3808a04a934fd7::t_273ba8679d561a 26-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f16a2a6c9025806327c03b6b1d56d190b6cb37e3",
+  "prompts": {},
+  "sessions": {
+    "s_3808a04a934fd7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "72fdd88f-6829-4128-8582-1d113823074e",
+        "model": "unknown"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
