@@ -6,6 +6,17 @@
   --green: #24573c;
   --mono:
     ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --border-radius: 0;
+  --color-widget-background: transparent;
+  --color-widget-background-highlight: #e9ede2;
+  --color-widget-content-border: var(--rule);
+  --color-separator: var(--rule);
+  --color-text-highlight: var(--ink);
+  --color-text-paragraph: var(--ink);
+  --color-text-base: var(--muted);
+  --color-text-base-muted: var(--muted);
+  --color-text-subdue: var(--muted);
+  --color-primary: var(--green);
 }
 body {
   color: var(--ink);
@@ -15,22 +26,84 @@ body {
     Arial,
     sans-serif;
 }
-.mobile-navigation {
-  display: none;
+.header-container {
+  margin-top: 22px;
 }
-.masthead {
+.header {
+  align-items: baseline;
+  height: auto;
   padding: 10px 0 16px;
+  background: none;
+  border: 0;
+  border-top: 6px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+.logo {
+  height: auto;
+  padding: 0;
+  border: 0;
+}
+.desktop-navigation {
+  justify-content: flex-end;
+  height: auto;
+}
+.nav-item {
+  height: auto;
+  padding-bottom: 2px;
+  color: var(--muted);
+  font: 13px var(--mono);
+  line-height: 1.4;
+  border-bottom: 2px solid transparent;
+}
+.nav-item-current {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+.mobile-navigation {
+  background: var(--paper);
+  border-top: 1px solid var(--ink);
+}
+.widget-header {
+  margin: 0;
+  padding: 8px 0;
+  font: 600 11px/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  border-top: 2px solid var(--ink);
+}
+.widget-content:not(.widget-content-frameless) {
+  padding-inline: 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  box-shadow: none;
+}
+.widget-content .list-horizontal-text {
+  font: 12px/1.5 var(--mono);
+}
+.widget-content img {
+  border-radius: 0 !important;
+}
+.logo,
+.masthead {
   color: var(--ink);
   font: 700 clamp(28px, 3.5vw, 48px) / 1.1 Helvetica, Arial, sans-serif;
   letter-spacing: -0.055em;
+}
+.masthead {
+  display: none;
+  padding: 10px 0 16px;
   border-top: 6px solid var(--ink);
   border-bottom: 1px solid var(--ink);
+}
+.group:first-of-type {
+  margin-top: 0;
+}
+.group + .group {
+  margin-top: 28px;
 }
 .group {
   display: grid;
   grid-template-columns: minmax(145px, 195px) minmax(0, 1fr);
   gap: clamp(20px, 3.3vw, 52px);
-  margin-top: 28px;
 }
 .group h2 {
   padding-top: 8px;
@@ -90,5 +163,11 @@ body {
   }
   .host {
     display: none;
+  }
+}
+@media (max-width: 1190px) {
+  .masthead {
+    display: block;
+    margin-bottom: 20px;
   }
 }

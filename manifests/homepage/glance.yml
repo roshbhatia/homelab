@@ -11,12 +11,12 @@ theme:
 
 branding:
   app-name: Homelab
+  logo-text: Homelab directory
   hide-footer: true
 
 pages:
-  - name: Homelab
+  - name: Home
     width: wide
-    hide-desktop-navigation: true
     columns:
       - size: full
         widgets:
@@ -42,3 +42,122 @@ pages:
                 </ul>
               </section>
               {{ end }}
+
+  - name: Feed
+    width: wide
+    columns:
+      - size: small
+        widgets:
+          - type: weather
+            units: metric
+            hour-format: 12h
+            location: Portland, Oregon, United States
+
+          - type: custom-api
+            title: NBA Today
+            url: https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard
+            cache: 30s
+            template: |
+              {{ $events := .JSON.Array "events" }}
+              {{ if eq (len $events) 0 }}
+              <div class="color-text-subdue">No games today</div>
+              {{ else }}
+              <ul class="list list-gap-10 collapsible-container" data-collapse-after="4">
+                {{ range $events }}
+                {{ $home := index (.Array "competitions.0.competitors") 0 }}
+                {{ $away := index (.Array "competitions.0.competitors") 1 }}
+                {{ $state := .String "competitions.0.status.type.name" }}
+                {{ $status := .String "competitions.0.status.type.shortDetail" }}
+                <li>
+                  <div class="flex items-center gap-10">
+                    <span class="color-highlight">{{ $away.String "team.abbreviation" }}</span>
+                    {{ if ne $state "STATUS_SCHEDULED" }}
+                    <span class="size-h4">{{ $away.String "score" }} - {{ $home.String "score" }}</span>
+                    {{ end }}
+                    <span class="color-highlight">{{ $home.String "team.abbreviation" }}</span>
+                    <span class="color-text-subdue size-h6">{{ $status }}</span>
+                  </div>
+                </li>
+                {{ end }}
+              </ul>
+              {{ end }}
+
+          - type: custom-api
+            title: XKCD
+            cache: 6h
+            url: https://xkcd.com/info.0.json
+            template: |
+              <div style="text-align: center;">
+                <p class="size-h4 color-highlight" style="margin-bottom: 8px;">{{ .JSON.String "title" }}</p>
+                <img src="{{ .JSON.String "img" }}" alt="{{ .JSON.String "alt" }}" style="max-width: 100%; border-radius: 4px;">
+                <p class="size-h6 color-text-subdue" style="margin-top: 6px;">{{ .JSON.String "alt" }}</p>
+              </div>
+
+      - size: full
+        widgets:
+          - type: hacker-news
+            limit: 15
+            collapse-after: 8
+
+          - type: lobsters
+            sort-by: hot
+            limit: 15
+            collapse-after: 8
+            tags:
+              - programming
+              - linux
+              - security
+              - go
+
+          - type: custom-api
+            title: Trending (Bluesky)
+            cache: 1h
+            url: https://public.api.bsky.app/xrpc/app.bsky.feed.getFeed?feed=at://did:plc:kkf4naxqmweop7dv4l2iqqf5/app.bsky.feed.generator/news-2-0
+            template: |
+              <ul class="list list-gap-10 collapsible-container" data-collapse-after="6">
+                {{ range .JSON.Array "feed" }}
+                  {{ if .String "post.embed.external.title" }}
+                    <li>
+                      <a class="size-title-dynamic color-primary-if-not-visited" href="{{ .String "post.embed.external.uri" }}">{{ .String "post.embed.external.title" }}</a>
+                      <ul class="list-horizontal-text">
+                        <li>{{ .String "post.author.displayName" }}</li>
+                      </ul>
+                    </li>
+                  {{ end }}
+                {{ end }}
+              </ul>
+
+          - type: custom-api
+            title: Trending (Mastodon)
+            cache: 3h
+            url: https://mastodon.social/api/v1/trends/links
+            template: |
+              <ul class="list list-gap-10 collapsible-container" data-collapse-after="6">
+                {{ range .JSON.Array "" }}
+                  <li>
+                    <a class="size-title-dynamic color-primary-if-not-visited" href="{{ .String "url" }}">{{ .String "title" }}</a>
+                    <ul class="list-horizontal-text">
+                      <li>{{ .String "provider_name" }}</li>
+                      <li>{{ .String "description" }}</li>
+                    </ul>
+                  </li>
+                {{ end }}
+              </ul>
+
+          - type: rss
+            title: Google News
+            cache: 1h
+            collapse-after: 8
+            feeds:
+              - url: https://news.google.com/rss
+                title: Google News
+
+          - type: rss
+            title: Games
+            cache: 1h
+            collapse-after: 8
+            feeds:
+              - url: https://www.eurogamer.net/feed
+                title: Eurogamer
+              - url: https://www.rockpapershotgun.com/feed
+                title: Rock Paper Shotgun
