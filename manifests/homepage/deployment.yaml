@@ -20,6 +20,11 @@ spec:
           operator: Equal
           value: "true"
           effect: NoSchedule
+      # Probe published hostnames directly before trying cluster search domains.
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
       serviceAccountName: homepage-discovery
       automountServiceAccountToken: false
       containers:
