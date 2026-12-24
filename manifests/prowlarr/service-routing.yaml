@@ -6,9 +6,9 @@ metadata:
 spec:
   backend: prowlarr
   port: 9696
-  tailnetAnnotations: {}
+  tailnetAnnotations:
+    homelab.io/expose: 'false'
   tailnetHost: prowlarr.__HOMELAB_SITE_TAILNET_DOMAIN_2__
-  lanHost: prowlarr.__HOMELAB_SITE_SITE_DOMAIN_1__
 ---
 apiVersion: kro.run/v1alpha1
 kind: ServiceAccessPolicy
