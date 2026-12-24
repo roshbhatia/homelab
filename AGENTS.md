@@ -36,10 +36,14 @@ configuration. The host retains the Sanoid snapshot policy. Its timer was inacti
 Recover application volumes from a separate application-data copy after a
 pool loss. [k0s backup coverage](https://docs.k0sproject.io/stable/backup/)
 
-Finances, Audiobookshelf, Lidarr, and Grimmory bind their existing ZFS state
+Finances, Audiobookshelf, and Lidarr bind their existing ZFS state
 directories through retained local persistent volumes. Restore the files to
 their original directories before deploying the workloads on a replacement
-node. Recover Grimmory's database from a logical MariaDB dump. Keep the shared
+node. Keep SQLite database writers on Vorgossos. Worker-eligible applications
+tolerate the compute taint and mount shared files over NFSv4. Grimmory and RomM
+use the existing directories on Vorgossos. Restore their directory ownership
+(UID/GID 1000) on the NFS server before starting the frontends. Keep the
+retained grimmory-data claim for recovery. Recover Grimmory's database from a logical MariaDB dump. Keep the shared
 media directories on the same filesystem so imports can preserve hard links.
 
 On a replacement controller, restore the matching encryption configuration to

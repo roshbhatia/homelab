@@ -367,21 +367,3 @@ dependencies:
     refPaths:
       - path: manifests/prowlarr/deployment.yaml
         match: 'lscr.io/linuxserver/prowlarr:'
-  - name: opencode
-    version: 2.4.1
-    scheme: semver
-    upstream:
-      flavour: github
-      url: anomalyco/opencode
-    refPaths:
-      - path: manifests/opencode/start.sh
-        match: 'version='
-  - name: opencode-inference-proxy
-    version: 83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
-    scheme: semver
-    upstream:
-      flavour: container
-      url: docker.io/library/nginx
-    refPaths:
-      - path: manifests/opencode/litellm-client.yaml
-        match: 'nginx:stable-alpine@sha256:'

@@ -3,10 +3,7 @@
     "Infrastructure": {
       "argocd": "Argo CD",
       "k9s": "K9s",
-      "litellm": "LiteLLM",
-      "opencode": "OpenCode",
-      "router": "Router",
-      "llama-server": "llama.cpp"
+      "router": "Router"
     },
     "Media library": {
       "audiobookshelf": "Audiobookshelf",
@@ -38,8 +35,6 @@
   },
   "checks": {
     "argocd": "/healthz",
-    "litellm": "/health/readiness",
-    "opencode": "/api/info",
     "radarr": "/ping",
     "sonarr": "/ping",
     "lidarr": "/ping",
@@ -47,18 +42,12 @@
     "prowlarr": "/ping",
     "navidrome": "/ping",
     "audiobookshelf": "/healthcheck",
-    "llama-server": "/health",
     "pushread": "/api/v1/opds"
   },
   "extraServices": [
     {
       "name": "k9s",
       "host": "vorgossos"
-    },
-    {
-      "name": "llama-server",
-      "host": "urth",
-      "url": "http://urth.__HOMELAB_SITE_TAILNET_DOMAIN_2__:8080"
     }
   ],
   "landingPaths": {

@@ -27,6 +27,20 @@ spec:
       labels:
         app: grimmory
     spec:
+      tolerations:
+        - key: homelab.local/compute
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [urth]
       hostAliases:
         - ip: 10.96.0.48
           hostnames:
@@ -149,16 +163,17 @@ spec:
               readOnly: true
       volumes:
         - name: data
-          persistentVolumeClaim:
-            claimName: grimmory-data
+          nfs:
+            server: __HOMELAB_SITE_LAN_ADDRESS_9__
+            path: /storage/services/grimmory/data
         - name: books
-          hostPath:
+          nfs:
+            server: __HOMELAB_SITE_LAN_ADDRESS_9__
             path: /storage/services/books/library
-            type: Directory
         - name: bookdrop
-          hostPath:
+          nfs:
+            server: __HOMELAB_SITE_LAN_ADDRESS_9__
             path: /storage/services/books/ingest
-            type: Directory
         - name: pushread-proxy-config
           emptyDir: {}
 ---

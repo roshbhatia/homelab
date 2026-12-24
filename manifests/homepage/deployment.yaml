@@ -15,6 +15,11 @@ spec:
       labels:
         app: homepage
     spec:
+      tolerations:
+        - key: homelab.local/compute
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
       serviceAccountName: homepage-discovery
       automountServiceAccountToken: false
       containers:
