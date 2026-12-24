@@ -19,7 +19,6 @@ spec:
   allowFromNamespaces:
   - lidarr
   - radarr
-  - readarr
   - sonarr
   - prowlarr
   - shelfmark

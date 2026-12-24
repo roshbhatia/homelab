@@ -25,7 +25,6 @@ Kubernetes homelab managed by Argo CD, with [sysinit](https://github.com/roshbha
 - [prowlarr](manifests/prowlarr/)
 - [qbittorrent](manifests/qbittorrent/)
 - [radarr](manifests/radarr/)
-- [readarr](manifests/readarr/)
 - [romm](manifests/romm/)
 - [sabnzbd](manifests/sabnzbd/)
 - [shelfmark](manifests/shelfmark/)
