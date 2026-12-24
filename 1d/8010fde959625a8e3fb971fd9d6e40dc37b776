@@ -1,0 +1,23 @@
+manifests/homepage/directory.css
+  s_4118f74a00c9dc::t_664cb0ee5cf31a 73,104,163,201,223,274,383-403
+manifests/homepage/scripts/catalog.json
+  s_4118f74a00c9dc::t_0bd0734989ba3b 8-9,49-51,53-67
+manifests/homepage/scripts/discover.py
+  s_4118f74a00c9dc::t_540dcb6d909523 74,109,149-154
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1d8010fde959625a8e3fb971fd9d6e40dc37b776",
+  "prompts": {},
+  "sessions": {
+    "s_4118f74a00c9dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a0bc-17d9-75f0-b19d-2a6fa2702cac",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

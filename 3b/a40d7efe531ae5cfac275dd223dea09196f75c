@@ -1,0 +1,35 @@
+AGENTS.md
+  s_4118f74a00c9dc::t_3555f12ca2e9e7 6,17,19,21-25,35,47,51
+README.md
+  s_4118f74a00c9dc::t_e4c3827f6b699f 5
+Taskfile.yml
+  s_4118f74a00c9dc::t_0207bdaa24a15a 8-17,19
+dependencies.yaml
+  s_4118f74a00c9dc::t_b01642cae56762 235-236
+tools/readme.py
+  s_4118f74a00c9dc::t_50cf659c63f467 12
+tools/recovery/bootstrap.py
+  s_4118f74a00c9dc::t_cc75c1ebc88bd0 1-13,15,18-21,24-25,28-99,102
+tools/recovery/install-network.sh
+  s_4118f74a00c9dc::t_0d956e548efb62 1-4
+tools/recovery/network.env
+  s_4118f74a00c9dc::t_64b2f4a93fcbd7 1-4
+tools/recovery/router.sh
+  s_4118f74a00c9dc::t_e86348558e7b65 2-23,25-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3ba40d7efe531ae5cfac275dd223dea09196f75c",
+  "prompts": {},
+  "sessions": {
+    "s_4118f74a00c9dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a0bc-17d9-75f0-b19d-2a6fa2702cac",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

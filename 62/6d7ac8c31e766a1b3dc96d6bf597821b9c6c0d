@@ -1,0 +1,37 @@
+ansible/playbooks/01-k0s/01-k0s-install.yaml
+  s_4118f74a00c9dc::t_d08ac3be49c958 66,125
+ansible/playbooks/01-k0s/08-nfs-storage.yaml
+  s_4118f74a00c9dc::t_e61f45f6edb4ca 1-23
+ansible/playbooks/01-k0s/all.yaml
+  s_4118f74a00c9dc::t_b4fcf0388c694e 9
+manifests/audiobookbay-automated/deployment.yaml
+  s_4118f74a00c9dc::t_cf52c300957750 18-22
+manifests/cilium-lb/l2-policy.yaml
+  s_4118f74a00c9dc::t_b998a30be53f0b 12
+manifests/feishin/deployment.yaml
+  s_4118f74a00c9dc::t_ab864f644792f4 18-22
+manifests/homepage/deployment.yaml
+  s_4118f74a00c9dc::t_92f834cd8c3007 18-22
+manifests/litellm/deployment.yaml
+  s_4118f74a00c9dc::t_92a66fdccad6f0 23-27
+manifests/media-ingest/cronjob-audiobook-ingest.yaml
+  s_4118f74a00c9dc::t_344883aa70fdfa 17-21,92-93,96-97,100-101
+manifests/media-ingest/cronjob-ebook-ingest.yaml
+  s_4118f74a00c9dc::t_91afeeb96d7284 16-20,76-77,80-81,84-85,88-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "626d7ac8c31e766a1b3dc96d6bf597821b9c6c0d",
+  "prompts": {},
+  "sessions": {
+    "s_4118f74a00c9dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a0bc-17d9-75f0-b19d-2a6fa2702cac",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

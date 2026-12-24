@@ -1,0 +1,47 @@
+README.md
+  s_4118f74a00c9dc::t_f809fd860585cb 25
+dependencies.yaml
+  s_4118f74a00c9dc::t_9b5d1701c98ec7 370-387
+manifests/litellm/opencode-client-policy.yaml
+  s_4118f74a00c9dc::t_4257323b9ea13d 1-17
+manifests/opencode/credentials.yaml
+  s_4118f74a00c9dc::t_0c5af34d6c3331 1-15
+manifests/opencode/default.conf.template
+  s_4118f74a00c9dc::t_24daf95a434ffe 1-16
+manifests/opencode/disk.yaml
+  s_4118f74a00c9dc::t_360d5be4bd6949 1-18
+manifests/opencode/gitops/application.yaml
+  s_4118f74a00c9dc::t_96d81f10521c4c 1-2
+manifests/opencode/kustomization.yaml
+  s_4118f74a00c9dc::t_47eebf2dae272c 1-21
+manifests/opencode/litellm-client.yaml
+  s_4118f74a00c9dc::t_6acb181a48ebdc 1-45
+manifests/opencode/network-policy.yaml
+  s_4118f74a00c9dc::t_283e7a8b9e7d72 1-31
+manifests/opencode/opencode.json
+  s_4118f74a00c9dc::t_0dc40532e88f2a 1-21
+manifests/opencode/opencode.service
+  s_4118f74a00c9dc::t_6831a0d79626c1 1-17
+manifests/opencode/service.yaml
+  s_4118f74a00c9dc::t_effaae59821e2b 1-24
+manifests/opencode/start.sh
+  s_4118f74a00c9dc::t_69b0093c6f78f0 1-22
+manifests/opencode/vm.yaml
+  s_4118f74a00c9dc::t_2e4bb84c2b2b77 1-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6fa115cc7f2be5e96078bc3b0a062003455d89e1",
+  "prompts": {},
+  "sessions": {
+    "s_4118f74a00c9dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a0bc-17d9-75f0-b19d-2a6fa2702cac",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+manifests/litellm/credentials.yaml
+  s_4118f74a00c9dc::t_3e3be0ef50eddd 1-9
+manifests/litellm/deployment.yaml
+  s_4118f74a00c9dc::t_3e3be0ef50eddd 42-46
+manifests/litellm/service-routing.yaml
+  s_4118f74a00c9dc::t_3e3be0ef50eddd 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cf7ed10a1362549f5009d57a4fd2e7b2dcc08ee8",
+  "prompts": {},
+  "sessions": {
+    "s_4118f74a00c9dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a0bc-17d9-75f0-b19d-2a6fa2702cac",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}

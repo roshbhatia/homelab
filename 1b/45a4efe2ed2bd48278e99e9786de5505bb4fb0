@@ -1,0 +1,21 @@
+manifests/apps/applicationset-services.yaml
+  s_4118f74a00c9dc::t_d17822d8d3f3d9 37-49
+manifests/litellm/gitops/application.yaml
+  s_4118f74a00c9dc::t_acbc0cb16a8454 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1b45a4efe2ed2bd48278e99e9786de5505bb4fb0",
+  "prompts": {},
+  "sessions": {
+    "s_4118f74a00c9dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a0bc-17d9-75f0-b19d-2a6fa2702cac",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
