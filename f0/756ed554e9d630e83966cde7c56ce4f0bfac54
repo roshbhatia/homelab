@@ -1,0 +1,37 @@
+AGENTS.md
+  s_4118f74a00c9dc::t_82d30307ad2494 39,42-46
+manifests/audiobookbay-automated/deployment.yaml
+  s_4118f74a00c9dc::t_96e8b6a70841cc 18-22
+manifests/feishin/deployment.yaml
+  s_4118f74a00c9dc::t_eee0424010b032 18-22
+manifests/flaresolverr/deployment.yaml
+  s_4118f74a00c9dc::t_6417161b339450 20-24
+manifests/grimmory/deployment.yaml
+  s_4118f74a00c9dc::t_aad4a8ed17f1eb 30-43,166-168,170-171,174-175
+manifests/homepage/deployment.yaml
+  s_4118f74a00c9dc::t_3dcc21b065f433 18-22
+manifests/homepage/scripts/catalog.json
+  s_4118f74a00c9dc::t_e7d03868d2d90f 6
+manifests/media-ingest/cronjob-audiobook-ingest.yaml
+  s_4118f74a00c9dc::t_9d5acc31a060e4 17-21
+manifests/media-ingest/cronjob-ebook-ingest.yaml
+  s_4118f74a00c9dc::t_111841bc26df7a 16-20
+manifests/romm/deployment.yaml
+  s_4118f74a00c9dc::t_3557bcb98ba941 20-33,129-130,133-134,137-138,141-142
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f0756ed554e9d630e83966cde7c56ce4f0bfac54",
+  "prompts": {},
+  "sessions": {
+    "s_4118f74a00c9dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a0bc-17d9-75f0-b19d-2a6fa2702cac",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Roshan Bhatia <rshnbhatia@gmail.com>"
+    }
+  }
+}
