@@ -71,7 +71,7 @@ def workstation(name, domain):
             ready = sock.recv(128).startswith(b"SSH-")
         detail = "SSH answered" if ready else "Unexpected SSH banner"
     except OSError as error:
-        ready, detail = False, str(error)[:160]
+        ready, detail = False, "SSH from the portal: " + str(error)[:140]
     return {
         "name": name,
         "role": "Workstation",
@@ -106,7 +106,7 @@ def snapshot():
             name,
             {"id": name, "name": label, "group": group, "hosts": set(), "routes": {}},
         )
-        row["routes"][route] = url
+        row["routes"][route] = url + catalog["landingPaths"].get(name, "")
         row["hosts"].update(hosts)
 
     for obj in items("/apis/networking.k8s.io/v1/ingresses"):
@@ -146,7 +146,12 @@ def snapshot():
             )
     for extra in catalog["extraServices"]:
         name = extra["name"]
-        add(name, "Tailnet", f"https://{name}.{domain}", [extra["host"]])
+        add(
+            name,
+            "Tailnet",
+            extra.get("url", f"https://{name}.{domain}"),
+            [extra["host"]],
+        )
 
     hosts = []
     for node in items("/api/v1/nodes"):

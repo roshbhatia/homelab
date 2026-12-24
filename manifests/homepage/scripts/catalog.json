@@ -5,7 +5,8 @@
       "k9s": "K9s",
       "litellm": "LiteLLM",
       "opencode": "OpenCode",
-      "router": "Router"
+      "router": "Router",
+      "llama-server": "llama.cpp"
     },
     "Media library": {
       "audiobookshelf": "Audiobookshelf",
@@ -45,8 +46,23 @@
     "readarr": "/ping",
     "prowlarr": "/ping",
     "navidrome": "/ping",
-    "audiobookshelf": "/healthcheck"
+    "audiobookshelf": "/healthcheck",
+    "llama-server": "/health",
+    "pushread": "/api/v1/opds"
   },
-  "extraServices": [{ "name": "k9s", "host": "vorgossos" }],
-  "workstations": ["hyperion", "lv426"]
+  "extraServices": [
+    {
+      "name": "k9s",
+      "host": "vorgossos"
+    },
+    {
+      "name": "llama-server",
+      "host": "urth",
+      "url": "http://urth.__HOMELAB_SITE_TAILNET_DOMAIN_2__:8080"
+    }
+  ],
+  "workstations": ["hyperion", "lv426"],
+  "landingPaths": {
+    "pushread": "/api/v1/opds"
+  }
 }
