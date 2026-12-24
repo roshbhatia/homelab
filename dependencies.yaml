@@ -190,8 +190,6 @@ dependencies:
       flavour: container
       url: docker.io/library/busybox
     refPaths:
-      - path: manifests/adguard/statefulset.yaml
-        match: 'busybox:1.37@sha256:'
       - path: manifests/grimmory/deployment.yaml
         match: 'busybox:1.37@sha256:'
   - name: alpine-3.24

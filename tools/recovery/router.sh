@@ -7,7 +7,6 @@ case "${1:-}" in
 esac
 test "${HOMELAB_SITE_RENDERED:-}" = 1
 echo 'ASUS LAN > DHCP Server'
-echo 'DNS Server 1: __HOMELAB_SITE_LAN_ADDRESS_7__'
 echo 'IP Pool Starting Address: __HOMELAB_SITE_LAN_ADDRESS_4__'
 echo 'IP Pool Ending Address: __HOMELAB_SITE_LAN_ADDRESS_5__'
 ssh -o ConnectTimeout=8 admin@__HOMELAB_SITE_LAN_ADDRESS_2__ sh -s -- "$mode" <<'ROUTER'
@@ -22,7 +21,6 @@ setting() {
     changed=1
   fi
 }
-setting dhcp_dns1_x __HOMELAB_SITE_LAN_ADDRESS_7__
 setting dhcp_start __HOMELAB_SITE_LAN_ADDRESS_4__
 setting dhcp_end __HOMELAB_SITE_LAN_ADDRESS_5__
 if [ "$changed" = 1 ]; then
