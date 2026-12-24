@@ -1,0 +1,70 @@
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: opencode
+  namespace: opencode
+spec:
+  runStrategy: Always
+  template:
+    metadata:
+      labels:
+        app: opencode
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: vorgossos
+      domain:
+        cpu:
+          cores: 2
+          model: host-model
+        resources:
+          requests:
+            cpu: 500m
+            memory: 4Gi
+        devices:
+          disks:
+            - name: root
+              disk: {bus: virtio}
+              bootOrder: 1
+            - name: cloudinit
+              disk: {bus: virtio}
+            - name: setup
+              disk: {bus: virtio}
+            - name: login
+              disk: {bus: virtio}
+          interfaces:
+            - name: default
+              masquerade: {}
+              ports:
+                - {name: web, port: 4096}
+                - {name: ssh, port: 22}
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+        - name: root
+          dataVolume:
+            name: opencode-root
+        - name: setup
+          configMap:
+            name: opencode-setup
+            volumeLabel: OCSETUP
+        - name: login
+          secret:
+            secretName: opencode-login
+            volumeLabel: OCLOGIN
+        - name: cloudinit
+          cloudInitNoCloud:
+            userData: |
+              #cloud-config
+              hostname: opencode
+              ssh_pwauth: false
+              ssh_authorized_keys:
+                - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIWYK84u+ZlSasw3Z7LwsA2eT9S7xDXKVj61xOqAubKe
+              mounts:
+                - [LABEL=OCSETUP, /opt/opencode-config, iso9660, "ro,nofail", "0", "0"]
+                - [LABEL=OCLOGIN, /etc/opencode-login, iso9660, "ro,nofail,mode=0400", "0", "0"]
+              runcmd:
+                - [install, -d, -o, ubuntu, -g, ubuntu, /home/ubuntu/workspace]
+                - [ln, -sf, /opt/opencode-config/opencode.service, /etc/systemd/system/opencode.service]
+                - [systemctl, daemon-reload]
+                - [systemctl, enable, --now, --no-block, opencode.service]

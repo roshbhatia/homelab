@@ -22,6 +22,7 @@ Kubernetes homelab managed by Argo CD, with [sysinit](https://github.com/roshbha
 - [media-ingest](manifests/media-ingest/)
 - [nanohive](manifests/nanohive/)
 - [navidrome](manifests/navidrome/)
+- [opencode](manifests/opencode/)
 - [podgrab](manifests/podgrab/)
 - [prowlarr](manifests/prowlarr/)
 - [qbittorrent](manifests/qbittorrent/)
