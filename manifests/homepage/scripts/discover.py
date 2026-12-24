@@ -5,7 +5,6 @@ import http.client
 import json
 import os
 import re
-import socket
 import ssl
 import time
 import urllib.request
@@ -63,21 +62,6 @@ def http_check(url, path):
         return {"state": "issue", "detail": str(error)[:160]}
     finally:
         conn.close()
-
-
-def workstation(name, domain):
-    try:
-        with socket.create_connection((name + "." + domain, 22), timeout=4) as sock:
-            ready = sock.recv(128).startswith(b"SSH-")
-        detail = "SSH answered" if ready else "Unexpected SSH banner"
-    except OSError as error:
-        ready, detail = False, "SSH from the portal: " + str(error)[:140]
-    return {
-        "name": name,
-        "role": "Workstation",
-        "state": "online" if ready else "issue",
-        "detail": detail,
-    }
 
 
 def snapshot():
@@ -170,9 +154,6 @@ def snapshot():
             }
         )
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
-        remotes = [
-            pool.submit(workstation, name, domain) for name in catalog["workstations"]
-        ]
         checks = []
         for entry in services.values():
             entry["hosts"] = sorted(entry["hosts"])
@@ -192,7 +173,6 @@ def snapshot():
             )
         for entry, future in checks:
             entry.update(future.result())
-        hosts.extend(future.result() for future in remotes)
     return {
         "services": sorted(services.values(), key=lambda x: x["name"].casefold()),
         "hosts": sorted(hosts, key=lambda x: x["name"]),

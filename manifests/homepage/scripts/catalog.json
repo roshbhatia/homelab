@@ -61,7 +61,6 @@
       "url": "http://urth.__HOMELAB_SITE_TAILNET_DOMAIN_2__:8080"
     }
   ],
-  "workstations": ["hyperion", "lv426"],
   "landingPaths": {
     "pushread": "/api/v1/opds"
   }
