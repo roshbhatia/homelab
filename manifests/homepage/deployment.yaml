@@ -15,6 +15,8 @@ spec:
       labels:
         app: homepage
     spec:
+      serviceAccountName: homepage-discovery
+      automountServiceAccountToken: false
       containers:
         - name: caddy
           image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
@@ -28,7 +30,7 @@ spec:
             periodSeconds: 30
           readinessProbe:
             httpGet:
-              path: /
+              path: /services.json
               port: 80
             initialDelaySeconds: 5
             periodSeconds: 10
@@ -37,11 +39,31 @@ spec:
               mountPath: /etc/caddy
             - name: services
               mountPath: /etc/caddy-data
+        - name: discovery
+          image: python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
+          command: [python, -B, /etc/discovery/discover.py]
+          env:
+            - {name: TS_DOMAIN, value: __HOMELAB_SITE_TAILNET_DOMAIN_2__}
+            - {name: LAN_DOMAIN, value: __HOMELAB_SITE_SITE_DOMAIN_1__}
+          volumeMounts:
+            - {name: discovery, mountPath: /etc/discovery, readOnly: true}
+            - {name: services, mountPath: /data}
+            - {name: api, mountPath: /var/run/secrets/kubernetes.io/serviceaccount, readOnly: true}
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 128Mi}
       volumes:
+        - name: discovery
+          configMap: {name: homepage-discovery}
+        - name: api
+          projected:
+            sources:
+              - serviceAccountToken: {path: token}
+              - configMap:
+                  name: kube-root-ca.crt
+                  items: [{key: ca.crt, path: ca.crt}]
         - name: site
           configMap:
             name: homepage-files
         - name: services
-          configMap:
-            name: homepage-services
-            optional: true
+          emptyDir: {}

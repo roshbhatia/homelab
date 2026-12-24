@@ -156,6 +156,8 @@ dependencies:
       flavour: container
       url: docker.io/library/python
     refPaths:
+      - path: manifests/homepage/deployment.yaml
+        match: 'python:3.12-alpine@sha256:'
       - path: manifests/lidarr/purge-low-bitrate-job.yaml
         match: 'python:3.12-alpine@sha256:'
   - name: python-3.12-slim
@@ -268,8 +270,6 @@ dependencies:
       flavour: container
       url: docker.io/alpine/k8s
     refPaths:
-      - path: manifests/homepage/discovery.yaml
-        match: 'alpine/k8s:'
       - path: manifests/gateway/lan-expose.yaml
         match: 'alpine/k8s:'
   - name: romm

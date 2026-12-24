@@ -16,7 +16,7 @@ rules:
     resources: [httproutes]
     verbs: [get, list]
   - apiGroups: [""]
-    resources: [services]
+    resources: [services, nodes]
     verbs: [get, list]
   - apiGroups: ["discovery.k8s.io"]
     resources: [endpointslices]
@@ -34,71 +34,3 @@ subjects:
   - kind: ServiceAccount
     name: homepage-discovery
     namespace: homepage
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: homepage-discovery
-  namespace: homepage
-rules:
-  - apiGroups: [""]
-    resources: [configmaps]
-    verbs: [get, create, update, patch]
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: homepage-discovery
-  namespace: homepage
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: Role
-  name: homepage-discovery
-subjects:
-  - kind: ServiceAccount
-    name: homepage-discovery
-    namespace: homepage
----
-apiVersion: batch/v1
-kind: CronJob
-metadata:
-  name: homepage-discovery
-  namespace: homepage
-spec:
-  schedule: "*/5 * * * *"
-  concurrencyPolicy: Forbid
-  startingDeadlineSeconds: 120
-  successfulJobsHistoryLimit: 1
-  failedJobsHistoryLimit: 3
-  jobTemplate:
-    spec:
-      backoffLimit: 2
-      template:
-        spec:
-          restartPolicy: Never
-          serviceAccountName: homepage-discovery
-          containers:
-            - name: discover
-              image: alpine/k8s:1.38.0
-              command: [/bin/sh, /etc/discovery/discover.sh]
-              env:
-                - name: TS_DOMAIN
-                  value: __HOMELAB_SITE_TAILNET_DOMAIN_2__
-              volumeMounts:
-                - name: discovery
-                  mountPath: /etc/discovery
-                  readOnly: true
-              resources:
-                requests:
-                  cpu: 10m
-                  memory: 64Mi
-                limits:
-                  memory: 256Mi
-              securityContext:
-                capabilities:
-                  drop: [ALL]
-          volumes:
-            - name: discovery
-              configMap:
-                name: homepage-discovery
-                defaultMode: 0555

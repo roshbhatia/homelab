@@ -1,198 +1,318 @@
 "use strict";
-
-const query = document.querySelector("#query");
-const filterToggle = document.querySelector("#filter-toggle");
-const filterPanel = document.querySelector("#filter-panel");
-const refreshButton = document.querySelector("#refresh");
-const directory = document.querySelector("#services");
-const rowTemplate = document.querySelector("#service-row");
-const message = document.querySelector("#message");
-const count = document.querySelector("#count");
-const updated = document.querySelector("#updated");
-
-const refreshInterval = 30000;
-const healthLabels = {
-  ready: "Backend ready",
-  unready: "No ready endpoints for one or more backends",
-  unknown: "Backend readiness unavailable",
+const $ = (id) => document.getElementById(id);
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+const patterns = {
+  folder: [
+    "..........",
+    ".####.....",
+    ".#..#####.",
+    "##########",
+    "#........#",
+    "#........#",
+    "#........#",
+    "##########",
+  ],
+  host: [
+    ".########.",
+    "##......##",
+    "##......##",
+    "##......##",
+    ".########.",
+    "....##....",
+    "..######..",
+    "..........",
+  ],
+  stack: [
+    "##########",
+    "#......#.#",
+    "##########",
+    "..........",
+    "##########",
+    "#......#.#",
+    "##########",
+    "..........",
+  ],
+  media: [
+    "..######..",
+    ".##....##.",
+    "##..##..##",
+    "#..#..#..#",
+    "#..#..#..#",
+    "##..##..##",
+    ".##....##.",
+    "..######..",
+  ],
+  down: [
+    "....##....",
+    "....##....",
+    "....##....",
+    "..######..",
+    "...####...",
+    "....##....",
+    "#........#",
+    "##########",
+  ],
+  alert: [
+    "....##....",
+    "...####...",
+    "...#..#...",
+    "..##..##..",
+    ".###..###.",
+    ".########.",
+    "####..####",
+    "##########",
+  ],
 };
-let nextRefreshAt = Date.now();
-
-let rows = [];
-let directoryKey;
-let inFlight = false;
-let failed = false;
-
-function safeUrl(value) {
-  if (typeof value !== "string") return null;
+const glyphs = {
+  "All services": "folder",
+  Hosts: "host",
+  "Needs attention": "alert",
+  Infrastructure: "stack",
+  "Media library": "media",
+  Downloads: "down",
+};
+function icon(label, scale = 1) {
+  const canvas = el("canvas");
+  canvas.width = 12;
+  canvas.height = 10;
+  canvas.style.width = 12 * scale + "px";
+  canvas.style.height = 10 * scale + "px";
+  canvas.setAttribute("aria-hidden", "true");
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#647c72";
+  (patterns[glyphs[label]] || patterns.folder).forEach((row, y) =>
+    [...row].forEach((ch, x) => {
+      if (ch === "#") ctx.fillRect(x + 1, y + 1, 1, 1);
+    }),
+  );
+  return canvas;
+}
+const states = {
+  online: "Online",
+  issue: "Issue",
+  auth: "Sign-in",
+  redirect: "Redirect",
+  unknown: "Unknown",
+  stale: "Stale",
+};
+let data,
+  failed = false,
+  fetching = false,
+  current = { kind: "all", name: "All services" };
+function stale() {
+  return !data || Date.now() - Date.parse(data.generatedAt) > 150000;
+}
+function select(kind, name) {
+  current = { kind, name };
+  $("query").value = "";
+  render();
+}
+function navButton(kind, name, total) {
+  const b = el("button");
+  b.type = "button";
+  b.append(icon(name), el("span", name), el("span", String(total), "total"));
+  if (current.kind === kind && current.name === name)
+    b.setAttribute("aria-current", "page");
+  b.onclick = () => select(kind, name);
+  return b;
+}
+function link(url, label, cls) {
+  let target;
   try {
-    const url = new URL(value);
-    if ((url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password) {
-      return url;
-    }
+    target = new URL(url);
   } catch {
-    return null;
+    return el("span", label, cls);
   }
-  return null;
+  if (!["http:", "https:"].includes(target.protocol))
+    return el("span", label, cls);
+  const a = el("a", label, cls);
+  a.href = target.href;
+  return a;
 }
-
-function readServices(data) {
-  if (!Array.isArray(data?.services)) throw new TypeError("Invalid directory");
-  return data.services.map((entry) => {
-    if (typeof entry?.name !== "string" || !entry.name.trim()) {
-      throw new TypeError("Invalid service");
-    }
-    const name = typeof entry.label === "string" && entry.label.trim()
-      ? entry.label
-      : entry.name;
-    const description = typeof entry.desc === "string" && entry.desc.trim() !== "SERVICE"
-      ? entry.desc.trim()
-      : "";
-    return {
-      name,
-      searchName: entry.name,
-      description,
-      health: Object.hasOwn(healthLabels, entry.health) ? entry.health : "unknown",
-      routes: [
-        ["Tailscale", safeUrl(entry.ts)?.href],
-        ["LAN", safeUrl(entry.lan)?.href],
-      ],
-      internal: safeUrl(entry.internal)?.href,
-    };
-  });
+function health(item, source) {
+  const d = el("details"),
+    state = stale() ? "stale" : item.state;
+  const s = el("summary", states[state] || "Unknown", "status");
+  s.dataset.state = state;
+  d.append(
+    s,
+    el(
+      "p",
+      [
+        source,
+        item.detail,
+        item.ms != null ? item.ms + " ms" : "",
+        stale() ? "Last observation is out of date" : "",
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    ),
+  );
+  return d;
 }
-
-function render(services) {
-  rows = services.map(({ name, searchName, description, health, routes, internal }) => {
-    const row = rowTemplate.content.firstElementChild.cloneNode(true);
-    row.querySelector("h2").textContent = name;
-
-    const dot = row.querySelector(".dot");
-    dot.dataset.health = health;
-    dot.title = healthLabels[health];
-    dot.setAttribute("aria-label", healthLabels[health]);
-
-    const descriptionNode = row.querySelector(".desc");
-    descriptionNode.textContent = description;
-    descriptionNode.hidden = !description;
-
-    const clusterDetails = row.querySelector("details");
-    let hasRoute = false;
-    for (const [label, address] of routes) {
-      if (!address) continue;
-      const link = document.createElement("a");
-      link.href = address;
-      link.textContent = hasRoute ? label.toUpperCase() : address.replace(/^https?:\/\//, "").replace(/\/$/, "");
-      link.setAttribute("aria-label", name + " via " + label);
-      link.title = address;
-      if (hasRoute) link.className = "alt";
-      clusterDetails.before(link);
-      hasRoute = true;
-    }
-
-    if (!hasRoute) {
-      const route = document.createElement("span");
-      route.textContent = internal ? "CLUSTER INTERNAL" : "NO BROWSER ROUTE";
-      clusterDetails.before(route);
-    }
-
-    if (internal) {
-      clusterDetails.hidden = false;
-      clusterDetails.querySelector("code").textContent = internal;
-    }
-
-    const searchable = [name, searchName, description].join(" ").toLowerCase();
-    return { row, searchable };
-  });
-  directory.replaceChildren(...rows.map(({ row }) => row));
+function hostButton(name) {
+  const b = el("button", name, "host-link");
+  b.onclick = () => select("host", name);
+  return b;
 }
-
-function filter() {
-  const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  let visible = 0;
-  for (const { row, searchable } of rows) {
-    row.hidden = !terms.every((term) => searchable.includes(term));
-    if (!row.hidden) visible += 1;
-  }
-
-  const loaded = directoryKey !== undefined;
-  if (loaded) {
-    count.textContent = terms.length ? `${visible} OF ${rows.length}` : `${rows.length} REGISTERED`;
-  }
-
-  let status = "";
-  if (failed) {
-    status = loaded
-      ? "Couldn’t refresh. Showing the last loaded directory."
-      : "Couldn’t load the service directory. Try refreshing.";
-  } else if (!loaded) {
-    status = "Loading services…";
-  } else if (!rows.length) {
-    status = "No services are published.";
-  } else if (!visible) {
-    status = "No services match your search.";
-  }
-  if (message.textContent !== status) message.textContent = status;
-}
-
-async function refresh() {
-  if (inFlight) return;
-  inFlight = true;
-  refreshButton.setAttribute("aria-disabled", "true");
-  updateTimer();
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
-  try {
-    const response = await fetch("/services.json", { cache: "no-store", signal: controller.signal });
-    if (!response.ok) throw new Error("Directory request failed");
-    const data = await response.json();
-    const services = readServices(data);
-    const key = JSON.stringify(services);
-    if (key !== directoryKey) {
-      render(services);
-      directoryKey = key;
-    }
-    failed = false;
-    const generatedAt = typeof data.generatedAt === "string" ? Date.parse(data.generatedAt) : NaN;
-    if (Number.isFinite(generatedAt)) {
-      updated.dateTime = new Date(generatedAt).toISOString();
-      updated.textContent = "REPORT GENERATED: " + updated.dateTime.slice(0, 19).replace("T", " ") + " UTC";
+function render() {
+  if (!data) return;
+  const services = data.services,
+    hosts = data.hosts,
+    groups = [...new Set(services.map((s) => s.group))].sort();
+  const problems =
+    services.filter((s) => s.state === "issue").length +
+    hosts.filter((h) => h.state === "issue").length;
+  $("views").replaceChildren(
+    navButton("all", "All services", services.length),
+    navButton("hosts", "Hosts", hosts.length),
+    navButton("attention", "Needs attention", problems),
+  );
+  $("groups").replaceChildren(
+    ...groups.map((g) =>
+      navButton("group", g, services.filter((s) => s.group === g).length),
+    ),
+  );
+  $("heading").textContent = current.name;
+  $("view-icon").replaceChildren(
+    icon(current.kind === "host" ? "Hosts" : current.name, 2),
+  );
+  const q = $("query").value.toLowerCase().trim(),
+    isHosts = current.kind === "hosts",
+    attention = current.kind === "attention";
+  $("query").placeholder = isHosts ? "Search hosts…" : "Search this view…";
+  let rows = services.filter(
+    (s) =>
+      !isHosts &&
+      (!attention || s.state === "issue") &&
+      (current.kind !== "host" || s.hosts.includes(current.name)) &&
+      (current.kind !== "group" || s.group === current.name),
+  );
+  if (isHosts || attention)
+    rows = rows.concat(hosts.filter((h) => !attention || h.state === "issue"));
+  rows = rows.filter((s) =>
+    [s.name, s.group, s.role, ...(s.hosts || [])]
+      .join(" ")
+      .toLowerCase()
+      .includes(q),
+  );
+  const list = $("listing"),
+    head = el("div", undefined, "list-head");
+  for (const t of [
+    isHosts ? "Host" : attention ? "Resource" : "Service",
+    isHosts ? "Role" : attention ? "Host / role" : "Host",
+    "Health",
+  ])
+    head.append(el("span", t));
+  list.replaceChildren(head);
+  for (const item of rows) {
+    const row = el("div", undefined, "entry"),
+      title = el("div", undefined, "namewrap"),
+      host = el("div", undefined, "route-links");
+    if (item.routes) {
+      const entries = Object.entries(item.routes).sort(
+        ([a], [b]) =>
+          ["Tailnet", "LAN", "Cluster"].indexOf(a) -
+          ["Tailnet", "LAN", "Cluster"].indexOf(b),
+      );
+      const first = link(entries[0][1], item.name, "name");
+      first.prepend(icon(item.group));
+      title.append(first);
+      for (const [label, url] of entries.slice(1))
+        title.append(link(url, label, "alternate"));
+      host.append(
+        ...(item.hosts.length
+          ? item.hosts.map(hostButton)
+          : [el("span", "—", "host-label")]),
+      );
     } else {
-      updated.removeAttribute("datetime");
-      updated.textContent = "REPORT TIME UNAVAILABLE";
+      const b = hostButton(item.name);
+      b.classList.add("name");
+      b.prepend(icon("Hosts"));
+      title.append(b);
+      host.append(el("span", item.role, "host-label"));
     }
+    row.append(title, host, health(item, item.checkedRoute));
+    list.append(row);
+  }
+  const warnings = [];
+  if (failed) warnings.push("Refresh failed. Showing the last snapshot.");
+  if (stale()) warnings.push("Checks are stale.");
+  if (current.kind === "host") {
+    const h = hosts.find((h) => h.name === current.name);
+    if (h)
+      warnings.push(
+        h.role +
+          " · " +
+          (stale() ? "Stale" : states[h.state]) +
+          " · " +
+          h.detail,
+      );
+  }
+  if (!rows.length)
+    warnings.push(
+      q
+        ? "No matches."
+        : attention
+          ? "No issues in the last checks."
+          : "No published services on this host.",
+    );
+  $("notice").textContent = warnings.join(" ");
+  $("summary").textContent =
+    rows.length +
+    " " +
+    (isHosts ? "host" : attention ? "resource" : "service") +
+    (rows.length === 1 ? "" : "s");
+  $("checked").textContent =
+    "Checked " +
+    new Date(data.generatedAt).toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+}
+async function refresh() {
+  if (fetching) return;
+  fetching = true;
+  $("refresh").disabled = true;
+  try {
+    const r = await fetch("/services.json", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) throw Error();
+    const next = await r.json();
+    if (
+      !Array.isArray(next.services) ||
+      !Array.isArray(next.hosts) ||
+      !Number.isFinite(Date.parse(next.generatedAt))
+    )
+      throw Error();
+    failed = false;
+    if (!data || data.generatedAt !== next.generatedAt) {
+      data = next;
+      render();
+    } else if (stale() || $("notice").textContent.includes("Refresh failed"))
+      render();
   } catch {
     failed = true;
+    if (data) render();
+    else $("notice").textContent = "Directory unavailable. Try Refresh.";
   } finally {
-    clearTimeout(timeout);
-    refreshButton.removeAttribute("aria-disabled");
-    inFlight = false;
-    nextRefreshAt = Date.now() + refreshInterval;
-    updateTimer();
-    filter();
+    fetching = false;
+    $("refresh").disabled = false;
   }
 }
-
-function updateTimer() {
-  const remaining = Math.max(0, Math.ceil((nextRefreshAt - Date.now()) / 1000));
-  refreshButton.textContent = inFlight ? "REFRESHING…" : `NEXT REFRESH: ${remaining}s`;
-}
-
-filterToggle.addEventListener("click", () => {
-  filterPanel.hidden = !filterPanel.hidden;
-  filterToggle.setAttribute("aria-expanded", String(!filterPanel.hidden));
-  if (filterPanel.hidden) {
-    query.value = "";
-    filter();
-  } else {
-    query.focus();
-  }
+$("query").addEventListener("input", render);
+$("refresh").onclick = refresh;
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refresh();
 });
-query.addEventListener("input", filter);
-refreshButton.addEventListener("click", refresh);
 setInterval(() => {
-  if (document.hidden) return;
-  if (Date.now() >= nextRefreshAt) refresh();
-  updateTimer();
-}, 1000);
+  if (!document.hidden) refresh();
+}, 15000);
 refresh();

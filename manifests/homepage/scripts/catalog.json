@@ -1,0 +1,52 @@
+{
+  "groups": {
+    "Infrastructure": {
+      "argocd": "Argo CD",
+      "k9s": "K9s",
+      "litellm": "LiteLLM",
+      "opencode": "OpenCode",
+      "router": "Router"
+    },
+    "Media library": {
+      "audiobookshelf": "Audiobookshelf",
+      "feishin": "Feishin",
+      "grimmory": "Grimmory",
+      "navidrome": "Navidrome",
+      "podgrab": "Podgrab",
+      "pushread": "PushRead",
+      "romm": "RomM"
+    },
+    "Downloads": {
+      "audiobookbay-automated": "AudiobookBay",
+      "lidarr": "Lidarr",
+      "prowlarr": "Prowlarr",
+      "qbittorrent": "qBittorrent",
+      "radarr": "Radarr",
+      "readarr": "Readarr",
+      "sabnzbd": "SABnzbd",
+      "shelfmark": "Shelfmark",
+      "slskd": "slskd",
+      "sonarr": "Sonarr"
+    },
+    "Personal": {
+      "docent": "Docent",
+      "finances": "Finances",
+      "frame-art": "Frame Art",
+      "portfolio": "Portfolio"
+    }
+  },
+  "checks": {
+    "argocd": "/healthz",
+    "litellm": "/health/readiness",
+    "opencode": "/api/info",
+    "radarr": "/ping",
+    "sonarr": "/ping",
+    "lidarr": "/ping",
+    "readarr": "/ping",
+    "prowlarr": "/ping",
+    "navidrome": "/ping",
+    "audiobookshelf": "/healthcheck"
+  },
+  "extraServices": [{ "name": "k9s", "host": "vorgossos" }],
+  "workstations": ["hyperion", "lv426"]
+}
