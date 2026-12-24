@@ -5,6 +5,19 @@ metadata:
 spec:
   statefulSet:
     pod:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: DoesNotExist
+      tolerations:
+        - key: homelab.local/compute
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
       tailscaleContainer:
         env:
           - name: TS_DEBUG_DISABLE_UDP_GSO
