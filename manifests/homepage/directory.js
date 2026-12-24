@@ -6,92 +6,6 @@ function el(tag, text, cls) {
   if (cls) node.className = cls;
   return node;
 }
-const patterns = {
-  folder: [
-    "..........",
-    ".####.....",
-    ".#..#####.",
-    "##########",
-    "#........#",
-    "#........#",
-    "#........#",
-    "##########",
-  ],
-  host: [
-    ".########.",
-    "##......##",
-    "##......##",
-    "##......##",
-    ".########.",
-    "....##....",
-    "..######..",
-    "..........",
-  ],
-  stack: [
-    "##########",
-    "#......#.#",
-    "##########",
-    "..........",
-    "##########",
-    "#......#.#",
-    "##########",
-    "..........",
-  ],
-  media: [
-    "..######..",
-    ".##....##.",
-    "##..##..##",
-    "#..#..#..#",
-    "#..#..#..#",
-    "##..##..##",
-    ".##....##.",
-    "..######..",
-  ],
-  down: [
-    "....##....",
-    "....##....",
-    "....##....",
-    "..######..",
-    "...####...",
-    "....##....",
-    "#........#",
-    "##########",
-  ],
-  alert: [
-    "....##....",
-    "...####...",
-    "...#..#...",
-    "..##..##..",
-    ".###..###.",
-    ".########.",
-    "####..####",
-    "##########",
-  ],
-};
-const glyphs = {
-  "All services": "folder",
-  Hosts: "host",
-  "Needs attention": "alert",
-  Infrastructure: "stack",
-  "Media library": "media",
-  Downloads: "down",
-};
-function icon(label, scale = 1) {
-  const canvas = el("canvas");
-  canvas.width = 12;
-  canvas.height = 10;
-  canvas.style.width = 12 * scale + "px";
-  canvas.style.height = 10 * scale + "px";
-  canvas.setAttribute("aria-hidden", "true");
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#647c72";
-  (patterns[glyphs[label]] || patterns.folder).forEach((row, y) =>
-    [...row].forEach((ch, x) => {
-      if (ch === "#") ctx.fillRect(x + 1, y + 1, 1, 1);
-    }),
-  );
-  return canvas;
-}
 const states = {
   online: "Online",
   issue: "Issue",
@@ -115,7 +29,7 @@ function select(kind, name) {
 function navButton(kind, name, total) {
   const b = el("button");
   b.type = "button";
-  b.append(icon(name), el("span", name), el("span", String(total), "total"));
+  b.append(el("span", name), el("span", String(total), "total"));
   if (current.kind === kind && current.name === name)
     b.setAttribute("aria-current", "page");
   b.onclick = () => select(kind, name);
@@ -139,6 +53,8 @@ function health(item, source) {
     state = stale() ? "stale" : item.state;
   const s = el("summary", states[state] || "Unknown", "status");
   s.dataset.state = state;
+  const http = item.detail?.match(/^HTTP (\d{3})\b/);
+  if (http) s.append(el("span", http[1], "code"));
   d.append(
     s,
     el(
@@ -165,13 +81,9 @@ function render() {
   const services = data.services,
     hosts = data.hosts,
     groups = [...new Set(services.map((s) => s.group))].sort();
-  const problems =
-    services.filter((s) => s.state === "issue").length +
-    hosts.filter((h) => h.state === "issue").length;
   $("views").replaceChildren(
     navButton("all", "All services", services.length),
     navButton("hosts", "Hosts", hosts.length),
-    navButton("attention", "Needs attention", problems),
   );
   $("groups").replaceChildren(
     ...groups.map((g) =>
@@ -179,41 +91,45 @@ function render() {
     ),
   );
   $("heading").textContent = current.name;
-  $("view-icon").replaceChildren(
-    icon(current.kind === "host" ? "Hosts" : current.name, 2),
-  );
   const q = $("query").value.toLowerCase().trim(),
-    isHosts = current.kind === "hosts",
-    attention = current.kind === "attention";
+    isHosts = current.kind === "hosts";
   $("query").placeholder = isHosts ? "Search hosts…" : "Search this view…";
-  let rows = services.filter(
-    (s) =>
-      !isHosts &&
-      (!attention || s.state === "issue") &&
-      (current.kind !== "host" || s.hosts.includes(current.name)) &&
-      (current.kind !== "group" || s.group === current.name),
-  );
-  if (isHosts || attention)
-    rows = rows.concat(hosts.filter((h) => !attention || h.state === "issue"));
+  let rows = isHosts
+    ? hosts
+    : services.filter(
+        (s) =>
+          (current.kind !== "host" || s.hosts.includes(current.name)) &&
+          (current.kind !== "group" || s.group === current.name),
+      );
   rows = rows.filter((s) =>
     [s.name, s.group, s.role, ...(s.hosts || [])]
       .join(" ")
       .toLowerCase()
       .includes(q),
   );
-  const list = $("listing"),
-    head = el("div", undefined, "list-head");
-  for (const t of [
-    isHosts ? "Host" : attention ? "Resource" : "Service",
-    isHosts ? "Role" : attention ? "Host / role" : "Host",
-    "Health",
-  ])
-    head.append(el("span", t));
-  list.replaceChildren(head);
+  const list = $("listing");
+  const expanded = new Set(
+    Array.from(
+      list.querySelectorAll("details[open]"),
+      (d) => d.closest("tr").dataset.name,
+    ),
+  );
+  const head = el("tr");
+  for (const label of isHosts
+    ? ["Host", "Role", "Node health"]
+    : ["Service", "Host", "HTTP check", "Latency"]) {
+    const cell = el("th", label);
+    cell.scope = "col";
+    head.append(cell);
+  }
+  $("columns").replaceChildren(head);
+  list.replaceChildren();
   for (const item of rows) {
-    const row = el("div", undefined, "entry"),
-      title = el("div", undefined, "namewrap"),
-      host = el("div", undefined, "route-links");
+    const row = el("tr", undefined, "entry"),
+      title = el("th"),
+      host = el("td");
+    title.scope = "row";
+    row.dataset.name = item.name;
     if (item.routes) {
       const entries = Object.entries(item.routes).sort(
         ([a], [b]) =>
@@ -221,7 +137,6 @@ function render() {
           ["Tailnet", "LAN", "Cluster"].indexOf(b),
       );
       const first = link(entries[0][1], item.name, "name");
-      first.prepend(icon(item.group));
       title.append(first);
       for (const [label, url] of entries.slice(1))
         title.append(link(url, label, "alternate"));
@@ -233,11 +148,16 @@ function render() {
     } else {
       const b = hostButton(item.name);
       b.classList.add("name");
-      b.prepend(icon("Hosts"));
       title.append(b);
       host.append(el("span", item.role, "host-label"));
     }
-    row.append(title, host, health(item, item.checkedRoute));
+    const check = health(item, item.checkedRoute);
+    check.open = expanded.has(item.name);
+    const state = el("td");
+    state.append(check);
+    row.append(title, host, state);
+    if (!isHosts)
+      row.append(el("td", item.ms == null ? "—" : item.ms + " ms", "latency"));
     list.append(row);
   }
   const warnings = [];
@@ -255,19 +175,9 @@ function render() {
       );
   }
   if (!rows.length)
-    warnings.push(
-      q
-        ? "No matches."
-        : attention
-          ? "No issues in the last checks."
-          : "No published services on this host.",
-    );
+    warnings.push(q ? "No matches." : "No published services on this host.");
   $("notice").textContent = warnings.join(" ");
-  $("summary").textContent =
-    rows.length +
-    " " +
-    (isHosts ? "host" : attention ? "resource" : "service") +
-    (rows.length === 1 ? "" : "s");
+  $("checked").dateTime = data.generatedAt;
   $("checked").textContent =
     "Checked " +
     new Date(data.generatedAt).toLocaleTimeString([], {

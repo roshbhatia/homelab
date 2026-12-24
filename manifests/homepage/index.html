@@ -10,12 +10,18 @@
     <script defer src="/directory.js"></script>
   </head>
   <body>
-    <main class="window portal">
-      <header class="title-bar"><h1 class="title">Homelab</h1></header>
+    <main>
+      <header class="masthead">
+        <h1>Homelab directory</h1>
+        <div class="sync">
+          <time id="checked"></time
+          ><button id="refresh" type="button">Refresh</button>
+        </div>
+      </header>
       <div class="layout">
-        <nav aria-label="Directory navigation" id="navigation">
+        <nav aria-label="Directory navigation">
           <section>
-            <h2>Directory</h2>
+            <h2>Index</h2>
             <div id="views"></div>
           </section>
           <section>
@@ -25,10 +31,7 @@
         </nav>
         <section class="content" aria-labelledby="heading">
           <div class="toolbar">
-            <div class="heading-line">
-              <span id="view-icon" aria-hidden="true"></span>
-              <h2 id="heading">All services</h2>
-            </div>
+            <h2 id="heading">All services</h2>
             <input
               id="query"
               type="search"
@@ -38,16 +41,13 @@
             />
           </div>
           <p id="notice" role="status">Loading directory…</p>
-          <div id="listing"></div>
+          <table aria-labelledby="heading">
+            <thead id="columns"></thead>
+            <tbody id="listing"></tbody>
+          </table>
         </section>
       </div>
-      <footer>
-        <span id="summary"></span><span id="checked"></span
-        ><button class="btn" id="refresh" type="button">Refresh</button>
-      </footer>
     </main>
-    <noscript
-      >Enable JavaScript to load the service and host directory.</noscript
-    >
+    <noscript>Enable JavaScript to load the directory.</noscript>
   </body>
 </html>
