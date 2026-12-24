@@ -18,6 +18,13 @@ spec:
           operator: Equal
           value: "true"
           effect: NoSchedule
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              tailscale.com/managed: "true"
       tailscaleContainer:
         env:
           - name: TS_DEBUG_DISABLE_UDP_GSO
